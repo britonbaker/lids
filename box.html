@@ -146,16 +146,38 @@ button:active:enabled{opacity:.72}
 #sbMake{width:100%;height:56px;font-size:19px}
 .sb-foot #sbPhoto{background:var(--fill);color:var(--ink);height:48px;font-size:17px;margin-top:10px}
 #make{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:var(--ink);background:var(--stage);overflow:hidden}
-#make[open]{display:grid;grid-template:60px 46px minmax(0,1fr)/minmax(0,1fr) 460px;grid-template-areas:"head side" "jobs side" "view side"}
+#make[open]{display:grid;grid-template:60px minmax(0,1fr)/244px minmax(0,1fr) 460px;grid-template-areas:"head head side" "jobs view side"}
 #make::backdrop{background:var(--stage)}
 .mk-head{grid-area:head;display:flex;align-items:center;justify-content:space-between;padding:0 28px}
 .mk-head h2{font:700 30px/1 var(--ui);letter-spacing:-.02em;outline:none}
 .mk-head button{height:44px;font-weight:600}
-#mkJobs{grid-area:jobs;display:flex;gap:26px;padding:0 28px}
 #mkSide footer,.mk-head button,#mkJobs button,.mk-row button,.mk-go button{user-select:none}
-#mkJobs button{height:46px;font-weight:600;font-size:18px;color:#46534d;border-block:3px solid transparent;white-space:nowrap}
-#mkJobs button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--ink)}
-#mkJobs button:disabled{color:#75857e}
+#mkJobs{grid-area:jobs;overflow:auto;scrollbar-width:thin;padding:6px 0 20px 28px}
+#mkJobs button{display:flex;width:100%;justify-content:flex-start;text-align:left;font-weight:600;font-size:18px;line-height:1.2;min-height:40px;color:#37443e}
+#mkJobs button:disabled{color:#6a7a73}
+#mkJobs [data-stage]{position:relative;min-height:36px;padding-left:30px;font-size:17px;font-weight:500}
+#mkJobs [data-stage]::before{content:"";position:absolute;left:3px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;box-shadow:inset 0 0 0 2px currentColor}
+#mkJobs [data-done]::before{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 12.5 4 4L18 8'/%3E%3C/svg%3E") center/13px no-repeat;box-shadow:none}
+#mkJobs [aria-current],#mkJobs [aria-pressed=true]{color:var(--ink);font-weight:700}
+#mkJobs [data-stage][aria-current]::before{box-shadow:inset 0 0 0 5px var(--ink)}
+#mkJobs p{margin:8px 0 2px;padding-left:30px;font-size:15px;font-weight:600;color:var(--soft)}
+#mkWhere{display:none}
+.mk-slide{padding:10px 0 4px;border-bottom:1px solid var(--rule)}
+.mk-slide>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.mk-slide label{font-weight:600;font-size:18px;line-height:1.2}.mk-slide small{display:block;font-size:15px;font-weight:500;color:var(--soft);margin-top:2px}
+.mk-slide output{font-size:25px;line-height:1;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mk-track{display:flex;align-items:center;gap:12px;margin-top:2px}
+.mk-track button{width:44px;height:44px;flex:none;border-radius:6px;background:var(--fill);font-size:26px;line-height:1;user-select:none}
+.mk-track input{appearance:none;flex:1;min-width:0;height:44px;margin:0;background:none;cursor:pointer}
+.mk-track input::-webkit-slider-runnable-track{height:4px;background:#aeb8b3;border-radius:2px}
+.mk-track input::-moz-range-track{height:4px;background:#aeb8b3;border-radius:2px}
+.mk-track input::-webkit-slider-thumb{appearance:none;width:18px;height:32px;margin-top:-14px;background:var(--ink);border-radius:4px}
+.mk-track input::-moz-range-thumb{width:18px;height:32px;background:var(--ink);border:0;border-radius:4px}
+.mk-chips button{padding:0 6px!important}
+#mkPage .mk-small{font-size:16px;margin-top:8px}
+#mkPage .mk-lines li[data-on]::before{color:var(--blue)}
+.mk-lines button{display:inline;color:var(--blue);font-weight:600;text-decoration:underline;text-underline-offset:4px;white-space:nowrap;padding:4px 2px}
+.mk-lines button[aria-pressed=true]{text-decoration:none}
 #mkView{grid-area:view;position:relative;min-height:0}
 #mkCanvas{position:absolute;inset:0;width:100%;height:100%}
 #mk3d{position:absolute;inset:0;touch-action:none;cursor:grab}#mk3d:active{cursor:grabbing}
@@ -167,17 +189,11 @@ button:active:enabled{opacity:.72}
 .cut{flex:1;display:flex;justify-content:space-between;gap:12px;align-items:baseline}.cut small{display:block;font-size:15px;color:var(--soft)}.cut b{white-space:nowrap;font-size:19px}
 .ticks label:has(input:checked) .cut{color:#69756f;text-decoration:line-through;text-decoration-thickness:1.5px}
 #mkCuts{margin-top:0}#mkCuts label:first-child{border-top:0}
-.mk-step{display:flex;justify-content:space-between;font-weight:600;color:var(--soft);font-size:17px}
-.mk-bar{height:4px;background:var(--rule);margin:10px 0 22px}.mk-bar i{display:block;height:100%;background:var(--ink)}
 #mkPage p.big{font-size:21px;line-height:1.42;color:var(--ink);margin-top:14px}
 #mkSide{grid-area:side;background:var(--paper);display:flex;flex-direction:column;min-height:0}
 #mkPage{flex:1;min-height:0;overflow:auto;padding:26px 28px 14px;scrollbar-width:thin}
 #mkPage h3{font-size:28px;display:block;outline:none}
 #mkPage p{margin-top:10px;color:#3b4540;font-size:18px}
-#mkPage .line{min-height:72px}
-#mkPage .line:first-of-type{margin-top:16px}
-#mkPage .line input{width:138px;height:50px;border:2px solid #8d9893;border-radius:6px;background:#fff;text-align:center;font-size:21px;font-weight:600;flex:none}
-#mkPage .line input[aria-invalid=true]{border-color:#b3261e}
 .ticks{margin-top:18px}
 .ticks label{display:flex;gap:14px;align-items:flex-start;padding:13px 0;border-top:1px solid var(--rule);font-size:18px;line-height:1.35;cursor:pointer}
 .ticks input{appearance:none;width:28px;height:28px;flex:none;margin:0;border:2px solid #69756f;border-radius:5px;background:#fff;cursor:pointer}
@@ -201,11 +217,17 @@ button:active:enabled{opacity:.72}
 #mkNext{flex:1}
 #mkNext:disabled{background:#c5ccc8;color:#56605b}
 #paper{display:none}
-@media(hover:hover){#mkClose:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}.mk-row button:not(.solid,[aria-pressed=true]):hover,#mkBack:hover,.sb-foot #sbPhoto:hover{background:var(--press)}#sbMake:hover,#mkNext:hover:enabled{background:#333a36}}
-@media(max-width:1100px){#make[open]{grid-template-columns:minmax(0,1fr) 400px}}
+@media(hover:hover){#mkClose:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}.mk-row button:not(.solid,[aria-pressed=true]):hover,#mkBack:hover,.mk-track button:hover,.sb-foot #sbPhoto:hover{background:var(--press)}#sbMake:hover,#mkNext:hover:enabled{background:#333a36}}
+@media(max-width:1100px){
+ #make[open]{grid-template:60px 46px minmax(0,1fr)/minmax(0,1fr) 400px;grid-template-areas:"head side" "where side" "view side"}
+ #mkWhere{grid-area:where;display:flex;justify-content:flex-start;gap:6px;padding:0 28px;font-size:18px;font-weight:500}
+ #mkWhere::after{content:"";width:9px;height:9px;margin:-5px 0 0 6px;border:solid currentColor;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+ #mkJobs{display:none;grid-area:view;z-index:3;background:var(--stage)}#mkJobs[data-open]{display:block}
+}
 @media(max-width:820px){
- #make[open]{grid-template:52px 42px 32% minmax(0,1fr)/100%;grid-template-areas:"head" "jobs" "view" "side"}
- .mk-head{padding:0 16px}.mk-head h2{font-size:26px}#mkJobs{padding:0 16px;gap:16px;overflow-x:auto;scrollbar-width:none}#mkJobs button{height:42px;font-size:16px}
+ #make[open]{grid-template:52px 42px 30% minmax(0,1fr)/100%;grid-template-areas:"head" "where" "view" "side"}
+ #mkWhere{padding:0 16px}#mkJobs[data-open]{grid-row:3/5;padding:4px 16px 20px}#mkJobs button{min-height:44px}
+ .mk-head{padding:0 16px}.mk-head h2{font-size:26px}
  #mkPage p.big{font-size:19px}#mkPage{padding:18px 16px 10px}#mkPage h3{font-size:24px}#mkSide footer{padding:8px 16px max(14px,env(safe-area-inset-bottom))}#mkNote{min-height:40px}.mk-go button{height:52px}
 }
 @media print{
@@ -256,7 +278,8 @@ button:active:enabled{opacity:.72}
 <div id="start"><h1>Lids</h1><p>Save this file to your computer and open it in Chrome or Edge.</p><p>It works without the internet. It makes files for a TTC450 router with the 500 W motor.</p></div>
 <dialog id="make" aria-labelledby="mkTitle">
   <header class="mk-head"><h2 id="mkTitle" tabindex="-1">Make it</h2><button type="button" id="mkClose">Back to the design</button></header>
-  <div id="mkJobs" role="group" aria-label="What to cut"></div>
+  <button type="button" id="mkWhere" aria-controls="mkJobs"></button>
+  <nav id="mkJobs" aria-label="All the steps"></nav>
   <div id="mkView"><canvas id="mkCanvas" role="img"></canvas><div id="mk3d" role="img" aria-label="The box, going together. Drag to turn it." hidden></div></div>
   <section id="mkSide" aria-live="off">
     <div id="mkPage"></div>
@@ -10936,7 +10959,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     if(T3.JOINTS.some(j=>j.id===k?.joint))kept.joint=k.joint;
     if(n(obj(k?.mine).thick,6,21))kept.mine.thick=k.mine.thick;
     if(n(obj(k?.mine).lid,9,25.5))kept.mine.lid=k.mine.lid;
-    const g=obj(k?.going);if(['corner','box','lid'].includes(g.kind)&&Number.isInteger(g.step)&&g.step>=0&&['key','stem'].every(q=>typeof g[q]==='string'))kept.going={kind:g.kind,step:g.step,fine:g.fine===true,key:g.key,stem:g.stem};
+    const g=obj(k?.going);if(['corner','box','lid'].includes(g.kind)&&Number.isInteger(g.stage)&&g.stage>=0&&['key','stem'].every(q=>typeof g[q]==='string'))kept.going={kind:g.kind,stage:g.stage,fine:g.fine===true,key:g.key,stem:g.stem};
     for(const q of ['tested','waiting']){const j=obj(k?.[q]);if(n(j.h,10,500)&&n(j.t,5,21)&&n(j.fit,0,.8)&&['em3','em6'].includes(j.bit)&&typeof j.wood==='string')kept[q]={h:j.h,wood:j.wood,bit:j.bit,fit:j.fit,t:j.t};}
   }catch{}
   const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(kept));}catch{}};
@@ -10998,24 +11021,22 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
       if(kind==='lid'&&J.lidRange(s))return tooOdd(s);
       if(name==='wood'){
         if(kind!=='lid'){
-          if(!w.long||!w.wide)return 'Type how long and how wide the board is.';
-          if(!w.thick||!w.thin)return 'Type the thickest and the thinnest spot.';
-          if(w.thin>w.thick)return 'The thinnest spot can’t be thicker than the thickest.';
-          if(w.thick-w.thin>.25)return 'That board is too uneven. Plane it flat to within '+either('0.01 in','0.25 mm')+'.';
+          if(!w.thin)return rough?UNEVEN():'Is it the same thickness all over? Pick one.';
+          if(w.thick-w.thin>.25)return UNEVEN();
           if(Math.abs(w.thick-s.t)>1.6)return 'This box is drawn for '+thickName()+' wood. Change the thickness in the design, or use another board.';
           if(kind==='box'&&Math.abs(w.thick-kept.tested.t)>.15)return 'This wood is a different thickness from your test corner. Cut a new test corner from it first.';
           if(Math.max(w.long,w.wide)>J.BED+.5)return 'Cut it down first. The router can take a board up to '+either('18 1/8 in','460 mm')+' each way.';
           const p=J.lay(s,kind==='corner',setup());
           if(!p.fits)return 'Too small. It needs at least '+pair(p.need.long,p.need.wide)+', grain along the first number.';
         }else{
-          if(!w.thin)return 'Type how thick the board is at its thinnest spot.';
+          if(!w.thin)return rough?UNEVEN():'Is it the same thickness all over? Pick one.';
           if(w.thin<9)return 'Too thin to carve. Use a board at least '+either('3/8 in','9 mm')+' thick.';
           if(w.thin>25.5)return 'Too thick for the router to clear. Use a board up to '+either('1 in','25 mm')+'.';
         }
       }
       if(name==='bit'){
         const e=kept.edge[bitId()];
-        if(!e)return 'Measure the cutting edge and type it in.';
+        if(!e)return 'Set how long the cutting edge is.';
         if(e<needEdge()-1e-6)return 'Too short for this wood. The cutting edge has to be at least '+least(needEdge())+'.';
         if(e>38)return 'That’s longer than any bit this app knows. Measure just the cutting part.';
         if(!ok.bit)return 'Tick the box when the bit is right.';
@@ -11054,12 +11075,45 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
 
   // ---- Pages ----
   const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-  const field=(id,label,hint,value)=>'<div class="line"><label for="mk-'+id+'">'+label+(hint?'<small>'+hint+'</small>':'')+'</label><input id="mk-'+id+'" type="text" inputmode="text" autocomplete="off" spellcheck="false" maxlength="14" value="'+esc(value)+'"></div>';
+  // Every measurement starts at a sensible value and slides from there.
+  // Sliders count whole steps, so nothing drifts.
+  const UNEVEN=()=>'That board is too uneven. Plane it flat to within '+either('0.01 in','0.25 mm')+'.';
+  let rough=false;const moved=new Set();
+  const caliper=mm=>inch()?(mm/IN).toFixed(3)+' in':(+mm.toFixed(2)).toFixed(1)+' mm';
+  const SLIDE={
+    long:()=>({by:either(3.175,1),min:102,max:460.4,say:v=>len(v)}),
+    wide:()=>({by:either(3.175,1),min:102,max:460.4,say:v=>len(v)}),
+    thick:()=>({by:either(.127,.1),min:kind==='lid'?9:s.t-1.59,max:kind==='lid'?25.5:Math.min(20,s.t+1.59),say:caliper}),
+    edge:()=>({by:either(IN/16,.5),min:6.35,max:38,say:v=>either(frac(v,16)+'\u00a0in',+v.toFixed(1)+' mm')}),
+    mine:()=>({by:either(IN/64,.1),min:s.t-1.59,max:s.t+1.59,say:v=>either(frac(v,64)+'\u00a0in',v.toFixed(1)+' mm')}),
+    plan:()=>({by:either(IN/64,.1),min:9,max:25.5,say:v=>either(frac(v,64)+'\u00a0in',v.toFixed(1)+' mm')})
+  };
+  const slide=(id,label,hint,v)=>{
+    const q=SLIDE[id](),name=label.toLowerCase();
+    return '<div class="mk-slide"><div><label for="mk-'+id+'">'+label+(hint?'<small>'+hint+'</small>':'')+'</label><output id="out-'+id+'" for="mk-'+id+'">'+q.say(v)+'</output></div><div class="mk-track"><button type="button" data-nudge="-1" data-for="'+id+'" aria-label="Less '+name+'">−</button><input type="range" id="mk-'+id+'" min="'+Math.ceil(q.min/q.by-1e-6)+'" max="'+Math.floor(q.max/q.by+1e-6)+'" step="1" value="'+Math.round(v/q.by)+'" aria-valuetext="'+q.say(v)+'"><button type="button" data-nudge="1" data-for="'+id+'" aria-label="More '+name+'">+</button></div></div>';
+  };
+  // Until he says how flat it is, the board on the page is only a suggestion
+  // and follows the design.
+  function suggest(){
+    const w=slot(),mine=q=>moved.has(kind+q);
+    if(kind!=='lid'&&w.thick&&Math.abs(w.thick-s.t)>1.6){delete w.thick;delete w.thin;moved.delete(kind+'thick');}
+    if(kind==='lid'&&w.thin&&!w.thick)w.thick=w.thin;
+    if(w.thin&&w.thick&&w.thin<=w.thick&&w.thick-w.thin<=.25+1e-6&&(kind==='lid'||w.long&&w.wide))return;
+    delete w.thin;
+    if(!w.thick||!mine('thick'))w.thick=kind==='lid'?planned():kind==='box'&&speaks(kept.tested)?kept.tested.t:s.t;
+    if(kind==='lid')return;
+    const n=smallest(),e=either(IN/2,10),fit=v=>Math.min(either(460.375,460),Math.max(either(4.5*IN,110),J.up(v,e)));
+    if(n){if(!w.long||!mine('long'))w.long=fit(n.long);if(!w.wide||!mine('wide'))w.wide=fit(n.wide);}
+    else{w.long=w.long||either(12*IN,300);w.wide=w.wide||either(12*IN,300);}
+  }
+  const even=()=>{const w=slot(),is=!w.thin?(rough?2:-1):w.thick-w.thin<.01?0:1;return '<h4 id="mkEvenName">Is it the same thickness all over?</h4><div class="mk-row" role="group" aria-labelledby="mkEvenName">'+['Yes','Slightly off','No'].map((t,i)=>'<button type="button" data-even="'+i+'" aria-pressed="'+(is===i)+'">'+t+'</button>').join('')+'</div><p class="mk-small">Check all four corners. Slightly off means '+either('0.01 in','0.25 mm')+' or less.</p>';};
+  const edgeStart=()=>{const id=bitId();if(!kept.edge[id]){const by=SLIDE.edge().by;kept.edge[id]=Math.max(either(12.7,13),Math.ceil(needEdge()/by-1e-6)*by);}return kept.edge[id];};
+  const bitTick=id=>'It’s a sharp <b>'+bitName(id)+'</b> made to plunge straight down, its cutting edge is <b>'+SLIDE.edge().say(kept.edge[id])+'</b>, and I have the '+collet(id)+' collet for it.';
   const tick=(id,text)=>'<label><input type="checkbox" data-ok="'+id+'"'+(ok[id]?' checked':'')+'><span>'+text+'</span></label>';
   const said=mm=>!mm?'':inch()?ss.bench.formatLength(mm,'in',false).replace(/^(\d*\.\d{3})\d+$/,'$1'):String(+mm.toFixed(2));
   const smallest=()=>{try{const w=slot();return J.smallest(s,kind==='corner',{...near(),bit:bitId(),...(w.thick&&w.thin?{thick:w.thick,thin:w.thin}:{})});}catch{return null;}};
   function deep(){
-    const T=slot().thin;if(!T||T<9||T>25.5)return '';
+    const T=slot().thin||slot().thick;if(!T||T<9||T>25.5)return '';
     const d=J.lidDepth(T),screw=J.lidScrew(T);
     return 'The carving will be '+(inch()?(d/IN).toFixed(2)+' in':d+' mm')+' deep. '+(screw?'Hinge screws can be up to '+(inch()?screw.text:Math.floor(screw.mm)+' mm')+' long.':'That leaves <b>too little wood for hinge screws</b>. Use '+either('1/2 in','12 mm')+' or thicker if you want hinges.');
   }
@@ -11076,31 +11130,31 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     cuts(){
       const {rows,notes}=cutlist();
       return '<h3 tabindex="-1">Cut these</h3><div class="mk-row" role="group" aria-label="Corners">'+T3.JOINTS.map(j=>'<button type="button" data-joint="'+j.id+'" aria-pressed="'+(j.id===kept.joint)+'">'+j.name+'</button>').join('')+'</div>'+
-        field('mine','Your wood’s thickness','the sizes follow it',said(mine()))+(s.lid==='flat'?'':field('plan','Lid board’s thickness',either('1/2 to 3/4 in is best','12 to 19 mm is best'),said(planned())))+
+        slide('mine','Wood thickness','the sizes follow it',mine())+(s.lid==='flat'?'':slide('plan','Lid board thickness',either('1/2 to 3/4 in is best','12 to 19 mm is best'),planned()))+
         '<div class="ticks" id="mkCuts">'+rows.map(([a,b,c])=>'<label><input type="checkbox" data-cut="'+a+'|'+c+'"'+(done.has(a+'|'+c)?' checked':'')+'><span class="cut"><span>'+a+'<small>'+b+'</small></span><b>'+c+'</b></span></label>').join('')+'</div><ul>'+notes.map(t=>'<li>'+t+'</li>').join('')+'</ul><div class="mk-row"><button type="button" id="mkPrint">Print the cut list</button></div>';
     },
     build(){
       const l=moves(),q=l[step];
-      return stepped('Build it',l.length)+'<h3 tabindex="-1">'+q.name+'</h3>'+(q.rows?'<div class="ticks">'+q.rows.map(([a,b])=>'<label><input type="checkbox" data-cut="'+a+'|'+b+'"'+(done.has(a+'|'+b)?' checked':'')+'><span class="cut"><span>'+a+'</span><b>'+b+'</b></span></label>').join('')+'</div>':'')+q.text.map(t=>'<p class="big">'+t+'</p>').join('')+
+      return '<h3 tabindex="-1">'+q.name+'</h3>'+(q.rows?'<div class="ticks">'+q.rows.map(([a,b])=>'<label><input type="checkbox" data-cut="'+a+'|'+b+'"'+(done.has(a+'|'+b)?' checked':'')+'><span class="cut"><span>'+a+'</span><b>'+b+'</b></span></label>').join('')+'</div>':'')+q.text.map(t=>'<p class="big">'+t+'</p>').join('')+
         (q.go?'<div class="mk-row"><button type="button" data-go="'+q.go+'">'+q.goes+'</button></div>':'')+(step===0?'<div class="mk-row"><button type="button" id="mkPrint">Print these steps</button></div>':'');
     },
     ask(){return '<h3 tabindex="-1">How did the corner fit?</h3><p>The two pieces should slide together by hand and not wobble. The edge of an offcut should slide into the groove.</p>'+FIT+'<div class="mk-row"><button type="button" id="mkNot">I haven’t cut it yet</button></div>';},
     wood(){
-      const w=slot();
+      suggest();const w=slot();
       if(kind==='lid'){
-        const l=J.lidBoard(s,w.thin||planned());
+        const l=J.lidBoard(s,w.thin||w.thick);
         return '<h3 tabindex="-1">Cut a board for the lid</h3><p>The carved lid gets its own board: <b>'+pair(l.board.w,l.board.h,16)+'</b>, with the grain along the first number. The extra all around is for the clamps. You saw it off after.'+(kept.how==='hand'?' <b>First time on the router? Carve one in scrap this size before you use good wood.</b> Your sides are cut for a lid '+said(planned())+(inch()?' in':' mm')+' thick.':'')+'</p>'+
-          field('thin','Thinnest spot',either('1/2 to 3/4 in is best','12 to 19 mm is best'),said(w.thin))+'<p id="mkDeep">'+deep()+'</p>';
+          '<div class="mk-row mk-chips" role="group" aria-label="Common thicknesses">'+[['3/8 in',9.525],['1/2 in',12.7],['5/8 in',15.875],['3/4 in',19.05]].map(([n,v])=>'<button type="button" data-chip="'+v+'" aria-pressed="'+(Math.abs(w.thick-v)<.01)+'">'+either(n,Math.round(v)+' mm')+'</button>').join('')+'</div>'+slide('thick','Exact thickness','use calipers, at the thickest spot',w.thick)+'<p id="mkDeep">'+deep()+'</p>'+even();
       }
       const n=smallest(),test=kind==='corner';
       return '<h3 tabindex="-1">'+(test?'Find a piece of scrap':'Get the board for the box')+'</h3><p>'+(test?'First cut one small corner, to see how it fits. ':'All six pieces come out of one board. ')+'Use '+thickName()+' '+woodName()+(n?', at least <b>'+pair(n.long,n.wide)+'</b>.':'.')+(!test&&s.lid!=='flat'?' With the carved lid on, it comes out about '+fine32(kit().tall)+' tall.':'')+'</p>'+
-        field('long','Length','along the grain',said(w.long))+field('wide','Width','across the grain',said(w.wide))+field('thick','Thickest spot','use calipers',said(w.thick))+field('thin','Thinnest spot','check all four corners',said(w.thin));
+        slide('long','Length','along the grain',w.long)+slide('wide','Width','across the grain',w.wide)+slide('thick','Thickness','use calipers, at the thickest spot',w.thick)+even();
     },
     bit(){
-      const id=bitId(),e=kept.edge[id];
-      return '<h3 tabindex="-1">'+bitName(id)+'</h3><p>Measure just the cutting part, shown in blue. It has to be at least '+least(needEdge())+'.</p>'+
-        field('edge','Cutting edge','from the tip up',said(e))+
-        '<div class="ticks">'+tick('bit','It’s a sharp <b>'+bitName(id)+'</b> made to plunge straight down, and I have the '+collet(id)+' collet for it.')+'</div>';
+      const id=bitId(),e=edgeStart();
+      return '<h3 tabindex="-1">'+bitName(id)+'</h3><p>Measure just the cutting part, shown in blue, and slide to match. It has to be at least '+least(needEdge())+'.</p>'+
+        slide('edge','Cutting edge','from the tip up',e)+
+        '<div class="ticks">'+tick('bit',bitTick(id))+'</div>';
     },
     clamps(){
       const lid=kind==='lid';
@@ -11113,10 +11167,10 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
       return '<h3 tabindex="-1">Save the '+(kind==='lid'?'files':'file')+'</h3><p id="mkFacts"></p>'+(kind==='lid'?'<div class="mk-row" role="group" aria-label="Finish"><button type="button" data-fine="0" aria-pressed="'+!fine+'">Quicker</button><button type="button" data-fine="1" aria-pressed="'+fine+'">Smoother</button></div>':'')+'<div class="ticks" id="mkTicks"></div>';
     },
     router(){
-      const l=flat(),q=l[step];
-      return stepped('At the router',l.length)+'<h3 tabindex="-1">'+q.group+'</h3><p class="big">'+q.text+'</p>'+
-        (step===0||q.pic==='run'?'<p class="stopbox">This has never been run on a real TTC450. Go slowly and be ready to stop it.</p>':'')+
-        (step===0?'<div class="mk-row"><button type="button" id="mkPrint">Print all '+l.length+' steps</button>'+(saved?'<button type="button" id="mkAgain">Save again</button>':'')+'</div>':'');
+      const l=steps(),[name,list]=l[step],pics=shots(),many=pics.filter(Boolean).length>1;
+      return '<h3 tabindex="-1">'+name+'</h3>'+(step===0||pics.includes('run')?'<p class="stopbox">This has never been run on a real TTC450. Go slowly and be ready to stop it.</p>':'')+
+        '<ol class="mk-lines">'+list.map((t,i)=>'<li'+(i===line?' data-on':'')+'>'+t+(many&&pics[i]?' <button type="button" data-line="'+i+'" aria-pressed="'+(i===line)+'">'+(i===line?'Showing':'Show me')+'</button>':'')+'</li>').join('')+'</ol>'+
+        (step===0?'<div class="mk-row"><button type="button" id="mkPrint">Print all the steps</button>'+(saved?'<button type="button" id="mkAgain">Save again</button>':'')+'</div>':'');
     }
   };
   function facts(){
@@ -11175,13 +11229,14 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     ];
   }
   const listed=h=>steps().map(([name,list])=>'<'+h+'>'+name+'</'+h+'><ol>'+list.map(t=>'<li>'+t+'</li>').join('')+'</ol>').join('');
-  // One step at a time, each with its own picture.
-  const flat=()=>{const pics=PICS[kind==='lid'?'lid':'board'];return steps().flatMap(([group,list],i)=>list.map((text,j)=>({group,text,pic:pics[i]?.[j]||''})));};
+  // Each part is one page. A line can bring up its own picture.
+  const PARTS=['Get ready','Set zero, motor off','Try it in the air','Set it for real','Cut it','When it’s done'];
+  const shots=()=>PICS[kind==='lid'?'lid':'board'][step]||[];
+  let line=0;
   const PICS={
-    board:[['','','bit','clamps','clamps'],['corner','route','spoil','inset'],['run','',''],['corner','inset'],['','run','',''],['tabs','','','']],
-    lid:[['','','bit','clamps','clamps'],['corner','route','sweep','inset'],['run','',''],['corner','inset'],['','run','',''],['','saw','hinge']]
+    board:[['','','bit','clamps',''],['corner','route','spoil','inset'],['run','',''],['corner','inset'],['','run','',''],['tabs','','','']],
+    lid:[['','','bit','clamps',''],['corner','route','sweep','inset'],['run','',''],['corner','inset'],['','run','',''],['','saw','hinge']]
   };
-  const stepped=(name,n)=>'<div class="mk-step"><span>'+name+'</span><span>'+(step+1)+' of '+n+'</span></div><div class="mk-bar" aria-hidden="true"><i style="width:'+((step+1)/n*100).toFixed(1)+'%"></i></div>';
 
   // ---- Putting it together ----
   const kit=()=>{
@@ -11209,31 +11264,48 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   }
   const cross=()=>fine32(Math.hypot(s.w,s.d));
   function show(focus){
-    if(PAGES[at]==='router'&&kept.going?.kind===kind&&kept.going.step!==step){kept.going.step=step;store();}
+    line=Math.max(0,shots().findIndex(Boolean));
+    if(PAGES[at]==='router'&&kept.going?.kind===kind&&kept.going.stage!==step){kept.going.stage=step;store();}
     page.innerHTML=VIEW[PAGES[at]]();page.scrollTop=0;
     dlg.dataset.page=PAGES[at];
     tabs();touched=false;
     if(PAGES[at]==='save'){if(!made&&!busy)work();facts();}
     foot();draw();if(focus)page.querySelector('h3').focus({preventScroll:true});
   }
-  function tabs(){
-    const wrap=$('mkJobs'),list=kind==='how'?[]:jobs();
-    if([...wrap.children].map(b=>b.dataset.job).join()!==list.join())wrap.replaceChildren(...list.map((k,i)=>{const b=document.createElement('button');b.type='button';b.dataset.job=k;b.textContent=(i+1)+'  '+LABEL[k];b.onclick=()=>go(k);return b;}));
-    for(const b of wrap.children){
-      const k=b.dataset.job,why=k==='box'&&!passed()||k==='lid'&&kept.how!=='hand'&&!proved();
-      b.disabled=why;b.title=why?'Cut the test corner first':'';b.setAttribute('aria-pressed',String(k===kind));
-    }
+  // The whole job, always in sight: what is done, where he is, what comes next.
+  const NAMES={wood:()=>kind==='lid'?'Lid board':'Wood',bit:()=>'Bit',clamps:()=>'Clamps',save:()=>kind==='lid'?'Save the files':'Save the file',ask:()=>'Check the fit'};
+  const stages=()=>PAGES.flatMap((p,i)=>p==='router'?PARTS.map((name,j)=>({name,at:i,step:j,shop:!j})):p==='build'?moves().map((m,j)=>({name:m.name,at:i,step:j})):NAMES[p]?[{name:NAMES[p](),at:i,step:0}]:[]);
+  function jump(e){
+    $('mkJobs').removeAttribute('data-open');
+    if(e.at===at)step=e.step;
+    else{if(PAGES[at]==='router'){kept.going=null;store();}at=e.at;step=0;if(PAGES[at]!=='save')drop();}
+    show(true);
   }
-  function go(k,p=0){const was=[kind,PAGES,at,step];kind=k;PAGES=SETS[k];at=p;step=0;try{VIEW[PAGES[at]]();}catch(e){[kind,PAGES,at,step]=was;$('mkNote').dataset.tone='bad';$('mkNote').textContent=plain(e);return;}ok={};fine=false;drop();show(true);}
+  function tabs(){
+    const wrap=$('mkJobs'),list=kept.how?jobs():[],l=stages(),now=l.findIndex(e=>e.at===at&&e.step===step),out=[];
+    const add=(text,q,on,off,f)=>{const b=document.createElement('button');b.type='button';b.textContent=text;Object.assign(b.dataset,q);if(on)b.setAttribute('aria-current','step');b.disabled=!!off;b.onclick=f;out.push(b);return b;};
+    add('Who cuts the box',{top:'how'},kind==='how',false,()=>{wrap.removeAttribute('data-open');if(kind!=='how')go('how');});
+    for(const k of list){
+      const why=k==='box'&&!passed()||k==='lid'&&kept.how!=='hand'&&!proved(),b=add(LABEL[k],{job:k},false,why,()=>{wrap.removeAttribute('data-open');go(k);});
+      b.setAttribute('aria-pressed',String(k===kind));if(why){b.title='Cut the test corner first';}
+      if(k===kind)l.forEach((e,i)=>{if(e.shop){const p=document.createElement('p');p.textContent='At the router';out.push(p);}add(e.name,{stage:i,...(i<now?{done:''}:{})},i===now,e.at>at,()=>jump(e));});
+    }
+    wrap.replaceChildren(...out);out.find(b=>b.hasAttribute('aria-current'))?.scrollIntoView({block:'nearest'});
+    dlg.dataset.step=(now+1)+' of '+l.length;
+    $('mkWhere').innerHTML=kind==='how'?'Who cuts the box':'<b>'+LABEL[kind]+'</b>'+(l.length?' '+(now+1)+' of '+l.length:'');$('mkWhere').hidden=kind==='how';
+  }
+  function go(k,p=0){const was=[kind,PAGES,at,step];kind=k;PAGES=SETS[k];at=p;step=0;try{VIEW[PAGES[at]]();}catch(e){[kind,PAGES,at,step]=was;$('mkNote').dataset.tone='bad';$('mkNote').textContent=plain(e);return;}ok={};fine=false;rough=false;drop();show(true);}
   // What comes after this job.
   const after=()=>{const l=jobs();return l[l.indexOf(kind)+1];};
-  const last=()=>PAGES[at]==='router'?flat().length-1:PAGES[at]==='build'?moves().length-1:0;
+  const last=()=>PAGES[at]==='router'?PARTS.length-1:PAGES[at]==='build'?moves().length-1:0;
+  // Say where the button goes.
+  const coming=()=>{if(kind==='how')return kept.how?': '+LABEL[jobs()[0]]:'';const l=stages(),e=l[l.findIndex(e=>e.at===at&&e.step===step)+1],n=e?e.name:after()&&LABEL[after()];return n?': '+n:'';};
   function foot(){
     const name=PAGES[at],why=trouble(),n=$('mkNote'),waiting=name==='save'&&busy;
     const end=step>=last();
     back.textContent=name==='ask'||name==='how'?'Close':'Back';
     next.hidden=name==='ask';
-    next.textContent=name==='save'?(kind==='lid'?'Save the files':'Save the file'):name==='build'&&end?'Done':'Next';
+    next.textContent=name==='save'?(kind==='lid'?'Save the files':'Save the file'):name==='build'&&end?'Done':'Next'+coming();
     next.disabled=waiting||name==='save'&&!!why||name==='how'&&!kept.how;
     let t=name==='router'?(saved&&!step?'Saved to your Downloads.':''):name==='save'||touched?why:'';
     n.dataset.tone=t&&!waiting&&(touched||err)&&name!=='router'?'bad':'';
@@ -11250,7 +11322,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     const list=J.files(made,setup(),{...ok,tested:same()});
     if(list.length===1)give(list[0].name,list[0].data,'text/plain');
     else give(made.job.stem+'.zip',ss.zip.make([{name:'Read this first.txt',data:'LIDS  /  '+LABEL[kind]+'\r\n\r\nThis has never been run on a real TTC450. Go slowly and be ready to stop it.\r\n\r\n'+steps().map(([h,list])=>h.toUpperCase()+'\r\n\r\n'+list.map((t,i)=>(i+1)+'. '+bare(t)).join('\r\n\r\n')).join('\r\n\r\n')+'\r\n'},...list.map(f=>({name:f.name,data:f.data}))]),'application/zip');
-    saved=true;kept.going={kind,step:0,fine,key:place(),stem:made.job.stem};store();if(kind==='corner'){kept.waiting=J.joint(s,setup());store();}
+    saved=true;kept.going={kind,stage:0,fine,key:place(),stem:made.job.stem};store();if(kind==='corner'){kept.waiting=J.joint(s,setup());store();}
   }
   // Which file the router steps belong to: this design with these measurements.
   const place=()=>JSON.stringify([s.w,s.d,s.h,s.t,s.wood,s.lid,s.units,setup()]);
@@ -11261,7 +11333,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     // The second half of a double click belongs to the page before.
     if(performance.now()-turned<600)return;
     touched=true;const why=trouble();foot();
-    if(why){page.querySelector('input[aria-invalid=true],input:not(:checked)')?.focus();return;}
+    if(why){page.querySelector('input[type=checkbox]:not(:checked)')?.focus();return;}
     const name=PAGES[at];
     turned=performance.now();
     if(name==='router'&&step>=last()){kept.going=null;held=null;store();}
@@ -11275,6 +11347,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   };
   back.onclick=e=>{if(e.detail>1)return;const name=PAGES[at];if(name==='ask'||name==='how'){leave();return;}if(step){step--;show(true);return;}if(name==='router'){kept.going=null;store();}if(!at){go(name==='build'?(kept.how==='hand'?'cuts':'how'):'how');return;}at--;if(PAGES[at]!=='save')drop();show(true);};
   $('mkClose').onclick=()=>leave();
+  $('mkWhere').onclick=()=>$('mkJobs').toggleAttribute('data-open');
   dlg.addEventListener('close',()=>{
     live=null;held=kept.going&&made?.job.stem===kept.going.stem?made:held;drop();ok={};$('paper').replaceChildren();
   });
@@ -11286,28 +11359,39 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     else{at=PAGES.indexOf('save');step=0;show();await work();}
     if(!dlg.open||kind!==g.kind)return true;
     if(made?.job.stem!==g.stem){kept.going=null;store();go(kind);return true;}
-    at=PAGES.indexOf('router');step=Math.min(g.step,last());saved=false;show(true);return true;
+    at=PAGES.indexOf('router');step=Math.min(g.stage,last());saved=false;show(true);return true;
   }
-  page.addEventListener('input',e=>{
-    const el=e.target;if(!el.id?.startsWith('mk-'))return;
-    const key=el.id.slice(3),v=ss.bench.parseLength(el.value,s.units),good=v>0&&v<2000;
+  function put(key,v){
     if(key==='mine'||key==='plan'){
-      const wood=key==='mine',near=good&&(wood?Math.abs(v-s.t)<=1.6&&v>=6:v>=9&&v<=25.5),name=wood?'thick':'lid';if(near)kept.mine[name]=v;else delete kept.mine[name];
-      el.setAttribute('aria-invalid',String(!near));store();const c=cutlist();
+      kept.mine[key==='mine'?'thick':'lid']=v;store();const c=cutlist();
       c.rows.forEach((q,i)=>{const e=$('mkCuts').children[i],b=e.querySelector('input'),id=q[0]+'|'+q[2];e.querySelector('b').textContent=q[2];b.dataset.cut=id;b.checked=done.has(id);});
-      $('mkNote').dataset.tone=near?'':'bad';$('mkNote').textContent=near?'':wood?'The box is drawn for '+thickName()+' wood. Change that in the design first.':'The lid board can be '+either('3/8 to 1 in','9 to 25 mm')+' thick.';
       [...page.querySelectorAll('ul li')].forEach((e,i)=>{e.innerHTML=c.notes[i];});draw();return;
     }
-    if(key==='edge'){if(good)kept.edge[bitId()]=v;else delete kept.edge[bitId()];ok.bit=false;const c=page.querySelector('[data-ok=bit]');if(c)c.checked=false;}
-    else{if(good)slot()[key]=v;else delete slot()[key];ok={};}
-    el.setAttribute('aria-invalid',String(!!el.value.trim()&&!good));store();drop();if($('mkDeep'))$('mkDeep').innerHTML=deep();foot();draw();
+    if(key==='edge'){kept.edge[bitId()]=v;ok.bit=false;const c=page.querySelector('[data-ok=bit]');c.checked=false;c.nextElementSibling.innerHTML=bitTick(bitId());}
+    else{
+      const w=slot(),gap=w.thin?w.thick-w.thin:null;w[key]=v;moved.add(kind+key);
+      if(key==='thick'&&gap!==null)w.thin=v-gap;
+      ok={};
+      for(const b of page.querySelectorAll('[data-chip]'))b.setAttribute('aria-pressed',String(Math.abs(w.thick-b.dataset.chip)<.01));
+    }
+    store();drop();if($('mkDeep'))$('mkDeep').innerHTML=deep();
+    if(key!=='edge')touched=slot().thin>0;
+    foot();draw();
+  }
+  page.addEventListener('input',e=>{
+    const el=e.target;if(el.type!=='range')return;
+    const key=el.id.slice(3),q=SLIDE[key](),v=+(el.value*q.by).toFixed(4),t=q.say(v);
+    $('out-'+key).textContent=t;el.setAttribute('aria-valuetext',t);put(key,v);
   });
-  page.addEventListener('change',e=>{const q=e.target.dataset?.cut;if(q){e.target.checked?done.add(q):done.delete(q);return;}const k=e.target.dataset?.ok;if(k){ok[k]=e.target.checked;foot();}else if(e.target.id?.startsWith('mk-')){touched=true;foot();}});
-  page.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.type==='text'){e.preventDefault();const all=[...page.querySelectorAll('input[type=text]')],i=all.indexOf(e.target);if(all[i+1])all[i+1].focus();else next.click();}});
+  page.addEventListener('change',e=>{const q=e.target.dataset?.cut;if(q){e.target.checked?done.add(q):done.delete(q);return;}const k=e.target.dataset?.ok;if(k){ok[k]=e.target.checked;foot();}});
   page.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
     if(b.dataset.fine){const f=b.dataset.fine==='1';if(f===fine)return;fine=f;ok={...ok,stay:false};drop();show();}
-    if(b.dataset.how){kept.how=b.dataset.how;store();for(const q of page.querySelectorAll('[data-how]'))q.setAttribute('aria-pressed',String(q===b));foot();draw();}
+    if(b.dataset.nudge){const el=$('mk-'+b.dataset.for),was=el.value;el.value=+was+ +b.dataset.nudge;if(el.value!==was)el.dispatchEvent(new Event('input',{bubbles:true}));return;}
+    if(b.dataset.chip){const el=$('mk-thick'),by=SLIDE.thick().by;el.value=Math.round(b.dataset.chip/by);el.dispatchEvent(new Event('input',{bubbles:true}));return;}
+    if(b.dataset.even){const w=slot(),i=+b.dataset.even;rough=i===2;if(rough)delete w.thin;else w.thin=+(w.thick-(i?.249:0)).toFixed(4);ok={};store();drop();for(const q of page.querySelectorAll('[data-even]'))q.setAttribute('aria-pressed',String(q===b));if($('mkDeep'))$('mkDeep').innerHTML=deep();touched=true;foot();draw();return;}
+    if(b.dataset.line){line=+b.dataset.line;const y=page.scrollTop;page.innerHTML=VIEW.router();page.scrollTop=y;page.querySelector('[data-line="'+line+'"]').focus({preventScroll:true});draw();return;}
+    if(b.dataset.how){kept.how=b.dataset.how;store();for(const q of page.querySelectorAll('[data-how]'))q.setAttribute('aria-pressed',String(q===b));tabs();foot();draw();}
     if(b.dataset.joint){kept.joint=b.dataset.joint;store();const y=page.scrollTop;show();page.scrollTop=y;page.querySelector('[data-joint='+kept.joint+']').focus();}
     if(b.dataset.go)go(b.dataset.go);
     if(b.id==='mkNot')go('corner');
@@ -11380,7 +11464,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     canvas.width=w;canvas.height=h;
     const c=canvas.getContext('2d'),small=canvas.clientWidth<560||canvas.clientHeight<330,F=(small?14:17)*k,font=(z=1,b=600)=>c.font=b+' '+F*z+'px '+ss.ground.FONT;
     if(name==='cuts')return cutPicture(c,w,h,k);
-    const pic=name==='router'&&made&&clean!==true?flat()[step].pic:'';
+    const pic=name==='router'&&made&&clean!==true?shots()[line]||'':'';
     if(name==='bit'||pic==='bit')return bitPicture(c,w,h,k,font);
     const q=scene();
     if(!q){canvas.setAttribute('aria-label','No layout yet');return;}
@@ -11618,7 +11702,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   function open(state){
     s=state;image=null;mat=ss.sheetView.material(s.wood);ss.sheetView.loadWood(s.wood,q=>{mat.image=q;draw();});turn={a:0,t:0,z:1};
     const img=new Image();img.onload=()=>{image=img;draw();};img.src=timbers[s.wood].albedo;
-    at=0;step=0;ok={};fine=false;drop();
+    at=0;step=0;ok={};fine=false;rough=false;drop();$('mkJobs').removeAttribute('data-open');
     if(s.fits===false&&kept.how==='router')kept.how=null;
     kind=!kept.how?'how':kept.how==='hand'?'cuts':passed()?'box':'corner';PAGES=SETS[kind];
     dlg.showModal();$('mkTitle').focus({preventScroll:true});document.fonts?.ready.then(()=>draw());

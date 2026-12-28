@@ -262,7 +262,7 @@ window.SignShop={demoPlan:{"s":{"x":460,"y":460,"t":9.525,"thin":9.525,"w":203.2
       float spec=pow(max(dot(n,normalize(eye+sun)),0.),35.)*occl*.065;
       float fresnel=pow(1.-max(dot(n,eye),0.),4.)*.043;
       displayColor+=vec3(1.,.91,.79)*(spec+fresnel);
-      if(focus>=0&&focus!=piece)displayColor=mix(displayColor,vec3(0.7255,0.7961,0.7725),.6);
+      if(focus>=0&&focus!=piece)displayColor=mix(displayColor,vec3(0.1686,0.2157,0.2039),.6);
       color=vec4(displayColor,1.);
     }`;
   function renderer(canvas){
@@ -379,7 +379,7 @@ window.SignShop={demoPlan:{"s":{"x":460,"y":460,"t":9.525,"thin":9.525,"w":203.2
           }
           for(let j=0;j<3;j++){
             const base=255*mat.rgb[j],color=(img?.[texel+j]??base)*.78+base*.22;
-            pixels[idx*4+j]=focus<0?color*light:focus===id?color*light:color*light*.4+[185,203,197][j]*.6;
+            pixels[idx*4+j]=focus<0?color*light:focus===id?color*light:color*light*.4+[43,55,52][j]*.6;
           }
           pixels[idx*4+3]=255;
         }
@@ -571,7 +571,7 @@ window.SignShop={demoPlan:{"s":{"x":460,"y":460,"t":9.525,"thin":9.525,"w":203.2
 // measurement lines. Both are worked out from the same solid as the picture.
 (function(ss){
   'use strict';
-  const INK='#1b3fae',sun=[.62/1.68,.95/1.68];
+  const INK='#9db8ff',sun=[.62/1.68,.95/1.68];
   const FONT='Barlow,"Segoe UI",system-ui,sans-serif';
   const bounds=new WeakMap();
   function extents(m){
@@ -592,7 +592,7 @@ window.SignShop={demoPlan:{"s":{"x":460,"y":460,"t":9.525,"thin":9.525,"w":203.2
     if(V.up[2]>.997||V.eye[2]<.06)return;
     const at=place(V),far=V.w*3;
     const fill=(blur,alpha,reach)=>{
-      c.save();c.shadowBlur=blur;c.shadowOffsetX=far;c.shadowColor='rgba(20,32,30,'+alpha+')';c.fillStyle='#000';c.beginPath();
+      c.save();c.shadowBlur=blur;c.shadowOffsetX=far;c.shadowColor='rgba(3,7,6,'+alpha+')';c.fillStyle='#000';c.beginPath();
       for(const [i,b] of extents(V.model).entries()){
         const o=V.offset[i],pts=[];
         for(const x of [b[0],b[3]])for(const y of [b[1],b[4]])for(const z of [b[2],b[5]]){const q=(z+o[2])*reach;pts.push(at([x+o[0]+sun[0]*q,y+o[1]+sun[1]*q,0]));}
@@ -601,7 +601,7 @@ window.SignShop={demoPlan:{"s":{"x":460,"y":460,"t":9.525,"thin":9.525,"w":203.2
       c.fill();c.restore();
     };
     const u=V.scale*V.model.span;
-    fill(u*.055,.3,.8);
+    fill(u*.055,.52,.8);
   }
   // Only while the box is together, so a line never measures thin air.
   function measures(c,V,text,px,strength){

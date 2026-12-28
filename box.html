@@ -305,11 +305,15 @@ button:active:enabled{opacity:.72}
 #artMidX,#artMidY{position:absolute;background:var(--blue)}#artMidX{left:calc(50% - 1px);width:2px;top:0;bottom:0}#artMidY{top:calc(50% - 1px);height:2px;left:0;right:0}
 #artRow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#artRow button{width:44px;height:44px;border-radius:6px;background:var(--fill);font-weight:600}
 #artRow button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.artAdd{display:grid;grid-template-columns:1fr auto;gap:6px}.artAdd button{height:48px;padding:0 16px;border-radius:6px;background:var(--fill);font-weight:600;white-space:nowrap}
+.artAdd{display:grid;grid-template-columns:1fr auto auto;gap:6px}.artAdd button{height:48px;padding:0 16px;border-radius:6px;background:var(--fill);font-weight:600;white-space:nowrap}
 .artAdd.three{grid-template-columns:1fr auto auto;margin-top:12px}.artAdd.three button{height:44px;padding:0 11px;font-size:16px}
+.artAdd.two{grid-template-columns:1fr 1fr;margin-bottom:12px}#artDone{background:var(--ink)!important;color:var(--paper)}
+#artPen p{font-size:17px;line-height:1.4;color:var(--soft)}#artPen b{color:var(--ink)}
+#artInk{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#sbPreview[data-pen] .rule{visibility:hidden}#sbPreview .ink{z-index:3;pointer-events:none}
+#art[data-pen] #artPad{cursor:crosshair}#sbSolid[data-pen=over]{cursor:crosshair}
 .artAdd button:disabled{opacity:.45}
 #artTools .line{min-height:60px}#artTools .mk-slide output{font-size:19px}#artLevel[hidden]{display:none}
-#art[hidden],#artPad[hidden],#artTools[hidden],#artRow[hidden],#artHow[hidden]{display:none}
+#art[hidden],#artPad[hidden],#artTools[hidden],#artRow[hidden],#artHow[hidden],#artPen[hidden],#artBox[hidden],.artAdd[hidden]{display:none}
 @media(hover:hover){.artAdd button:hover:enabled,#artRow button[aria-pressed=false]:hover{background:var(--press)}}
 </style></head><body>
 <div id="start"><h1>Lids</h1><p>Save this file to your computer and open it in Chrome or Edge.</p><p>It works without the internet. It makes files for a TTC450 router with the 500 W motor.</p></div>
@@ -364,10 +368,15 @@ button:active:enabled{opacity:.72}
         <h3>Which lid?</h3>
         <div id="lidTray" role="group" aria-label="Which lid?"></div>
         <section id="art" hidden aria-label="Your pictures">
-          <p id="artHow">Copy a picture and press <b>Ctrl+V</b>, or choose one. Logos, silhouettes and simple drawings carve best.</p>
-          <div id="artPad" hidden><canvas id="artCanvas" role="img" aria-label="The lid from above, front edge at the bottom"></canvas><i id="artMidX" hidden></i><i id="artMidY" hidden></i><div id="artBox" tabindex="0" role="group"><span data-grip="turn"></span><span data-grip="size"></span></div></div>
+          <p id="artHow">Copy a picture and press <b>Ctrl+V</b>, choose one, or draw your own. Logos, silhouettes and simple drawings carve best.</p>
+          <div id="artPad" hidden><canvas id="artCanvas" role="img" aria-label="The lid from above, front edge at the bottom"></canvas><canvas id="artInk" aria-hidden="true"></canvas><i id="artMidX" hidden></i><i id="artMidY" hidden></i><div id="artBox" tabindex="0" role="group"><span data-grip="turn"></span><span data-grip="size"></span></div></div>
           <div id="artRow" role="group" aria-label="Which picture?" hidden></div>
-          <div class="artAdd"><button type="button" id="artAdd">Choose a picture</button><button type="button" id="artPaste">Paste</button></div>
+          <div class="artAdd"><button type="button" id="artAdd">Choose a picture</button><button type="button" id="artPaste">Paste</button><button type="button" id="artDraw">Draw</button></div>
+          <div id="artPen" hidden>
+            <div class="artAdd two"><button type="button" id="artBack">Undo line</button><button type="button" id="artDone">Done drawing</button></div>
+            <p>Draw on the box or up here. Each line is carved when you let go. Hold <b>Shift</b> for a straight line.</p>
+            <div class="mk-slide"><div><label for="art-line">Line thickness</label><output id="artOut-line" for="art-line"></output></div><div class="mk-track"><button type="button" data-art-step="line" data-by="-1" aria-label="Less line thickness">−</button><input type="range" id="art-line" min="2" max="12" step="1"><button type="button" data-art-step="line" data-by="1" aria-label="More line thickness">+</button></div></div>
+          </div>
           <input type="file" id="artFile" accept="image/*" hidden>
           <div id="artTools" hidden>
             <div class="line"><span id="artUpName">Carving</span><div class="sb-pair" role="group" aria-labelledby="artUpName"><button type="button" data-art="up:0">Cut in</button><button type="button" data-art="up:1">Stands up</button></div></div>
@@ -11014,7 +11023,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   // Only pictures and numbers that make sense get through.
   function clean(l){
     const n=(v,a,b,d)=>Number.isFinite(v)?clamp(v,a,b):d;
-    return (Array.isArray(l)?l:[]).filter(q=>q&&images.has(q.id)).slice(0,MOST).map(q=>({id:q.id,x:n(q.x,0,1,.5),y:n(q.y,0,1,.5),size:n(q.size,.1,2.5,.6),turn:n(q.turn,-180,180,0),depth:n(q.depth,LEAST,1,.5),up:q.up===true,shaded:q.shaded===true,swap:q.swap===true,level:n(q.level,.05,.95,.5)}));
+    return (Array.isArray(l)?l:[]).filter(q=>q&&images.has(q.id)).slice(0,MOST).map(q=>({id:q.id,x:n(q.x,0,1,.5),y:n(q.y,0,1,.5),size:n(q.size,.1,4,.6),turn:n(q.turn,-180,180,0),depth:n(q.depth,LEAST,1,.5),up:q.up===true,shaded:q.shaded===true,swap:q.swap===true,level:n(q.level,.05,.95,.5)}));
   }
   // One number per dot: how different it is from the picture's background.
   // Photos have no plain background, so there the dark parts count.
@@ -11087,7 +11096,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   // For flat pictures of the lid: the whole of it, or the middle when the shape differs.
   function view(w,h){const f=field(lidW,lidD),k=Math.min(lidW/w,lidD/h)*w/220,ox=(lidW-220*k)/2,oy=(lidD-220*h/w*k)/2;return (x,y)=>f(ox+x*k,oy+y*k);}
   const lowest=(w,d)=>list.length?map(w,d).low:0;
-  const no=l=>!l?.length?'Add a picture first. Copy one and press Ctrl+V, or choose a file.':'';
+  const no=l=>!l?.length?'Add a picture first. Copy one and press Ctrl+V, choose a file, or draw one.':'';
 
   // ---- The panel under the lids ----
   const $=id=>document.getElementById(id),load=()=>{try{take(JSON.parse(localStorage.getItem(KEY)));}catch{}};
@@ -11101,16 +11110,21 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   const valueOf=(k,q)=>k==='turn'?q.turn:k==='level'?100-q.level*100:q[k]*100,fromSlide=(k,v)=>k==='turn'?v:k==='level'?1-v/100:v/100;
   const set=(part,done)=>{const l=api.list().map((q,i)=>i===sel?{...q,...part}:q);api.live(l,done);};
   function sync(){
-    const l=api.list(),on=api.on();$('art').hidden=!on;tile();if(!on)return;
+    const l=api.list(),here=api.on();$('art').hidden=!here;tile();if(!here){stopPen();return;}
     sel=clamp(sel,0,Math.max(0,l.length-1));const q=l[sel],[w,d]=api.lid();
-    $('artPad').hidden=$('artTools').hidden=!l.length;$('artHow').hidden=!!l.length;$('artAdd').textContent=l.length?'Add another':'Choose a picture';$('artAdd').disabled=$('artPaste').disabled=l.length>=MOST;
-    const row=$('artRow');row.hidden=l.length<2;row.replaceChildren(...l.map((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i+1;b.setAttribute('aria-label','Picture '+(i+1));b.setAttribute('aria-pressed',String(i===sel));b.onclick=()=>{sel=i;sync();};return b;}));
+    if(pen&&(pen.w!==w||pen.d!==d))stopPen();const mine=pen?l.findIndex(p=>inks.get(p.id)?.n===pen.n):-1;if(mine>=0)sel=mine;
+    $('artPad').hidden=!l.length&&!pen;$('artTools').hidden=!l.length||!!pen;$('artHow').hidden=!!l.length||!!pen;$('artPen').hidden=!pen;$('artAdd').parentElement.hidden=$('artBox').hidden=!!pen;$('artBack').disabled=mine<0;$('art').toggleAttribute('data-pen',!!pen);$('sbPreview').toggleAttribute('data-pen',!!pen);
+    if(pen){$('art-line').value=thick;$('artOut-line').textContent=api.units()==='in'?ss.bench.formatLength(thick*1.5875,'in',false)+' in':(thick*1.5875).toFixed(1)+' mm';}
+    $('artAdd').textContent=l.length?'Add another':'Choose a picture';$('artAdd').disabled=$('artPaste').disabled=$('artDraw').disabled=l.length>=MOST;
+    const row=$('artRow');row.hidden=l.length<2||!!pen;row.replaceChildren(...l.map((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i+1;b.setAttribute('aria-label','Picture '+(i+1));b.setAttribute('aria-pressed',String(i===sel));b.onclick=()=>{sel=i;sync();};return b;}));
+    if(!$('artPad').hidden){
+      const c=$('artCanvas'),r=2,W=$('artPad').clientWidth||320;c.width=Math.round(W*(rough?1:r));c.height=Math.round(c.width*d/w);$('artPad').style.aspectRatio=w+'/'+d;
+      const m=api.mat();if(m)ss.lids.picture(c,'art',m.image,m.tone,m.id);
+    }
     if(!q)return;
     for(const b of $('artTools').querySelectorAll('[data-art]')){const [k,v]=b.dataset.art.split(':');b.setAttribute('aria-pressed',String(q[k]===(v==='1')));}
     for(const k in SL){const e=$('art-'+k),t=shows(k,q);if(document.activeElement!==e||!drag)e.value=valueOf(k,q);$('artOut-'+k).textContent=t;if(t)e.setAttribute('aria-valuetext',t);}
-    $('artLevel').hidden=q.shaded;
-    const c=$('artCanvas'),r=2,W=$('artPad').clientWidth||320;c.width=Math.round(W*(rough?1:r));c.height=Math.round(c.width*d/w);$('artPad').style.aspectRatio=w+'/'+d;
-    const m=api.mat();if(m)ss.lids.picture(c,'art',m.image,m.tone,m.id);
+    $('artLevel').hidden=q.shaded||q.id[0]==='d';
     const [pw,ph]=sizeOf(q,w,d),s=$('artBox').style;s.width=pw/w*100+'%';s.height=ph/d*100+'%';s.left=q.x*100+'%';s.top=q.y*100+'%';s.transform='translate(-50%,-50%) rotate('+q.turn+'deg)';
     $('artBox').setAttribute('aria-label','Picture '+(sel+1)+'. Drag it, or use the arrow keys.');
     $('artMidX').hidden=!drag||Math.abs(q.x-.5)>1e-6;$('artMidY').hidden=!drag||Math.abs(q.y-.5)>1e-6;
@@ -11136,8 +11150,76 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     }catch{api.say('That file isn’t a picture this can open. Try a PNG or a JPG.');}
     finally{URL.revokeObjectURL(url);}
   }
+  // ---- Drawing with the mouse, on the box itself or on the flat view ----
+  // Lines are kept in millimeters from the back left corner of the lid.
+  const inks=new Map(),laps=new WeakMap();let pen=null,thick=4,line=null,over=null,count=0;
+  const curve=(g,pts,put,wide)=>{
+    const p=pts.map(q=>put(q[0],q[1]));g.lineCap=g.lineJoin='round';g.lineWidth=wide;g.beginPath();g.moveTo(...p[0]);
+    if(p.length<3)g.lineTo(...(p[1]||[p[0][0]+.01,p[0][1]]));else{for(let i=1;i<p.length-1;i++)g.quadraticCurveTo(p[i][0],p[i][1],(p[i][0]+p[i+1][0])/2,(p[i][1]+p[i+1][1])/2);g.lineTo(...p.at(-1));}
+    g.stroke();
+  };
+  function drawing(lines,w,d,n){
+    let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const l of lines)for(const [x,y] of l.pts){const e=l.t/2+1;x0=Math.min(x0,x-e);y0=Math.min(y0,y-e);x1=Math.max(x1,x+e);y1=Math.max(y1,y+e);}
+    const least=Math.max(0,Math.min(w,d)*.11-Math.max(x1-x0,y1-y0))/2;x0-=least;y0-=least;x1+=least;y1+=least;
+    const long=Math.max(x1-x0,y1-y0),k=SIDE/long,c=document.createElement('canvas');c.width=Math.max(2,Math.round((x1-x0)*k));c.height=Math.max(2,Math.round((y1-y0)*k));
+    const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.strokeStyle='#000';for(const l of lines)curve(g,l.pts,(x,y)=>[(x-x0)*k,(y-y0)*k],l.t*k);
+    const px=g.getImageData(0,0,c.width,c.height).data,a=new Uint8Array(c.width*c.height);for(let i=0;i<a.length;i++)a[i]=255-px[i*4];
+    const id=hold('d'+Date.now().toString(36)+(++count).toString(36),c.width,c.height,a,.5);inks.set(id,{n,lines});
+    return {id,x:round(clamp((x0+x1)/2/w,0,1)),y:round(clamp((y0+y1)/2/d,0,1)),size:round(long/Math.min(w,d))};
+  }
+  // The top of the lid as it sits on the screen, and back again.
+  function face(){
+    const V=api.view(),m=V?.model;if(!m)return null;let b=laps.get(m);
+    if(!b){b=[1e9,-1e9,1e9,-1e9,-1e9];for(let i=0;i<m.data.length;i+=10){const [x,y,z]=[m.data[i],m.data[i+1],m.data[i+2]];b=[Math.min(b[0],x),Math.max(b[1],x),Math.min(b[2],y),Math.max(b[3],y),Math.max(b[4],z)];}laps.set(m,b);}
+    const [w,d]=api.lid(),at=(x,y)=>V.at([b[0]+x/w*(b[1]-b[0]),b[3]-y/d*(b[3]-b[2]),b[4]]);return {V,w,d,at};
+  }
+  function hit(e){
+    const f=face();if(!f)return null;const r=$('sbSolid').getBoundingClientRect(),X=(e.clientX-r.left)/r.width*f.V.w,Y=(e.clientY-r.top)/r.height*f.V.h;let x=f.w/2,y=f.d/2;
+    for(let i=0;i<14;i++){const p=f.at(x,y),a=f.at(x+.5,y),b=f.at(x,y+.5),ax=(a[0]-p[0])*2,ay=(a[1]-p[1])*2,bx=(b[0]-p[0])*2,by=(b[1]-p[1])*2,D=ax*by-bx*ay;if(Math.abs(D)<1e-6)return null;const u=X-p[0],v=Y-p[1];x=clamp(x+(u*by-v*bx)/D,-3*f.w,4*f.w);y=clamp(y+(v*ax-u*ay)/D,-3*f.d,4*f.d);}
+    const p=f.at(x,y);return Math.hypot(p[0]-X,p[1]-Y)<2?[x,y]:null;
+  }
+  const on=(p,w,d)=>p&&p[0]>=0&&p[1]>=0&&p[0]<=w&&p[1]<=d;
+  function wet(){
+    raf=0;const pad=$('artInk'),big=over;for(const c of [pad,big]){const k=Math.min(2,devicePixelRatio||1);c.width=Math.max(1,Math.round(c.clientWidth*k));c.height=Math.max(1,Math.round(c.clientHeight*k));}
+    if(!line)return;const [w,d]=api.lid(),dark=api.mat()?.id==='walnut',f=face();
+    for(const c of [pad,big]){const g=c.getContext('2d');g.globalAlpha=.6;g.strokeStyle=dark?'#fff1e2':'#24170d';if(c===pad)curve(g,line.pts,(x,y)=>[x/w*c.width,y/d*c.height],line.t/w*c.width);else if(f){const s=c.width/f.V.w,m=line.pts[line.pts.length>>1],a=f.at(...m),b=f.at(m[0]+1,m[1]);curve(g,line.pts,(x,y)=>f.at(x,y).slice(0,2).map(n=>n*s),line.t*s*Math.hypot(b[0]-a[0],b[1]-a[1]));}}
+  }
+  const inkSoon=()=>{if(!raf)raf=requestAnimationFrame(wet);};
+  function startPen(){
+    const [w,d]=api.lid();pen={n:Date.now()+':'+(++count),w,d};api.aim(true);sync();api.say('Draw right on the lid.');
+  }
+  function stopPen(){if(!pen)return;pen=null;line=null;$('sbPreview').removeAttribute('data-pen');$('sbSolid').removeAttribute('data-pen');inkSoon();api.aim(false);}
+  function finish(){
+    const l=api.list(),[w,d]=api.lid(),i=l.findIndex(p=>inks.get(p.id)?.n===pen.n),was=i<0?null:l[i],q={...(was||{turn:0,depth:.5,up:false,shaded:false,swap:false,level:.5}),...drawing([...(was?inks.get(was.id).lines:[]),line],w,d,pen.n)},to=was?l.map((p,j)=>j===i?q:p):[...l,q];
+    line=null;if(!store(to)){inkSoon();api.say('There isn’t room to keep another drawing. Take a picture off first.');return;}
+    api.start();api.live(to,true);requestAnimationFrame(inkSoon);
+  }
+  // Both places to draw work the same way.
+  function surface(el,where){
+    const move=e=>{
+      if(!line||line.by!==e.pointerId)return;e.stopImmediatePropagation();const [w,d]=api.lid();
+      for(const q of e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e]){let p=where(q);if(!p)continue;p=[clamp(p[0],0,w),clamp(p[1],0,d)];if(e.shiftKey){line.pts=[line.pts[0],p];continue;}const z=line.pts.at(-1);if(Math.hypot(p[0]-z[0],p[1]-z[1])>.5)line.pts.push(p);}
+      inkSoon();
+    };
+    el.addEventListener('pointerdown',e=>{
+      if(!pen||e.button||!e.isPrimary)return;const p=where(e),[w,d]=api.lid();if(!on(p,w,d))return;
+      e.stopImmediatePropagation();e.preventDefault();line={pts:[p],t:thick*1.5875,by:e.pointerId};el.setPointerCapture(e.pointerId);inkSoon();
+    },true);
+    el.addEventListener('pointermove',e=>{if(pen&&!line&&el.id==='sbSolid')el.dataset.pen=on(where(e),...api.lid())?'over':'';move(e);},true);
+    el.addEventListener('pointerup',e=>{if(!line||line.by!==e.pointerId)return;move(e);e.stopImmediatePropagation();finish();},true);
+    el.addEventListener('pointercancel',e=>{if(!line||line.by!==e.pointerId)return;e.stopImmediatePropagation();line=null;inkSoon();},true);
+  }
   function ui(q){
-    api=q;$('artAdd').onclick=()=>{$('artFile').value='';$('artFile').click();};$('artFile').onchange=e=>add(e.target.files?.[0]);
+    api=q;over=document.createElement('canvas');over.className='ink';over.setAttribute('aria-hidden','true');$('sbPreview').append(over);
+    surface($('sbSolid'),hit);surface($('artPad'),e=>{const r=$('artPad').getBoundingClientRect(),[w,d]=api.lid();return [(e.clientX-r.left)/r.width*w,(e.clientY-r.top)/r.height*d];});
+    $('artDraw').onclick=()=>{startPen();$('artPen').scrollIntoView({block:'nearest'});};$('artBack').onclick=()=>api.undo();
+    $('artDone').onclick=()=>{const drew=!$('artBack').disabled;stopPen();sync();if(drew)api.say('Now set how deep it goes, or drag it somewhere else.');$('artDraw').focus({preventScroll:true});};
+    $('art-line').oninput=e=>{thick=+e.target.value;sync();};for(const b of document.querySelectorAll('[data-art-step=line]'))b.onclick=()=>{thick=clamp(thick+ +b.dataset.by,2,12);sync();};
+    // Anything that takes him somewhere else puts the pencil down.
+    document.addEventListener('click',e=>{if(pen&&e.target.closest?.('#sbPlay,#sbMake,#sbReady,#sbMore,#sbHelp,[data-sb-view],[data-what],[data-lid]')){stopPen();sync();}},true);
+    $('sbTime').addEventListener('input',()=>{if(pen){stopPen();sync();}},true);
+    addEventListener('keydown',e=>{if(e.key==='Escape'&&pen){stopPen();sync();}});
+    $('artAdd').onclick=()=>{$('artFile').value='';$('artFile').click();};$('artFile').onchange=e=>add(e.target.files?.[0]);
     $('artPaste').onclick=async()=>{try{for(const i of await navigator.clipboard.read()){const t=i.types.find(t=>t.startsWith('image/'));if(t){add(await i.getType(t));return;}}api.say('There’s no picture to paste. Right-click one and choose Copy image first.');}catch{api.say('Press Ctrl+V to paste your picture.');}};
     const open=()=>!document.querySelector('dialog[open]:not(#sheetBox)');
     addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(!f||!open())return;e.preventDefault();add(f);});
@@ -11157,7 +11239,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     const pad=$('artPad'),at=e=>{const r=pad.getBoundingClientRect(),[w,d]=api.lid();return [(e.clientX-r.left)/r.width*w,(e.clientY-r.top)/r.height*d];};
     const inside=(q,x,y)=>{const [w,d]=api.lid(),[a,b]=sizeOf(q,w,d),t=q.turn*Math.PI/180,dx=x-q.x*w,dy=y-q.y*d;return Math.abs(dx*Math.cos(t)+dy*Math.sin(t))<=a/2&&Math.abs(dy*Math.cos(t)-dx*Math.sin(t))<=b/2;};
     pad.addEventListener('pointerdown',e=>{
-      if(e.button||!e.isPrimary)return;const [x,y]=at(e),l=api.list(),how=e.target.dataset.grip||'move';
+      if(pen||e.button||!e.isPrimary)return;const [x,y]=at(e),l=api.list(),how=e.target.dataset.grip||'move';
       if(how==='move'&&!inside(l[sel],x,y)){const i=l.findLastIndex(q=>inside(q,x,y));if(i<0)return;sel=i;sync();}
       const q=l[sel],[w,d]=api.lid();drag={how,x,y,q,r:Math.hypot(x-q.x*w,y-q.y*d),a:Math.atan2(y-q.y*d,x-q.x*w),began:false};pad.setPointerCapture(e.pointerId);e.preventDefault();$('artBox').focus({preventScroll:true});
     });
@@ -11173,7 +11255,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     for(const n of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(n,end);
     $('artBox').addEventListener('keydown',e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!m){if(e.key==='Delete')$('artOff').click();return;}e.preventDefault();const [w,d]=api.lid(),q=api.list()[sel];api.start('art-move');set({x:round(clamp(q.x+m[0]/w,0,1)),y:round(clamp(q.y+m[1]/d,0,1))},true);});
   }
-  ss.art={use,view,quick:()=>rough,key,field,lowest,no,clean,take,give,make,load,store,ui,sync,add,MOST};
+  ss.art={drawing:()=>!!pen,use,view,quick:()=>rough,key,field,lowest,no,clean,take,give,make,load,store,ui,sync,add,MOST};
 })(typeof window==='undefined'?globalThis:window);
 
 </script>
@@ -12937,7 +13019,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     legend.toggleAttribute('data-tabs',view==='board'&&!p&&at.board>=1&&plan.fits);
     const t=only_()?'Drag the lid to turn it':p?p.name+' · '+(s.corner==='miter'&&p.role==='end'&&view==='solid'?size(s.units,s.d,p.h):size(s.units,p.w,p.h)):view==='solid'?'Drag the box to turn it':
       !plan.fits?'Shrink the box to preview the cut':at.board<1?'A preview of the cut':s.corner==='miter'?'The router can’t cut miters, so this shows rabbets':'Small tabs hold each piece until you saw it free';
-    if(legend.textContent!==t)legend.textContent=t;
+    const tip=ss.art.drawing()?'Draw on the lid. Drag beside it to turn it':t;if(legend.textContent!==tip)legend.textContent=tip;
     const together=at.solid>=.995,name=busy&&!opening?'Pause':view==='solid'?(at.solid>.5?'Take apart':'Put together'):'Preview the cut';
     const b=$('sbPlay');b.querySelector('span').textContent=name;
     b.querySelector('path').setAttribute('d',busy&&!opening?'M5 3h3.5v14H5zM11.5 3H15v14h-3.5z':'M5 3 16 10 5 17Z');
@@ -13137,7 +13219,14 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   for(const b of $('what').children)b.onclick=()=>{if(b.dataset.what===s.what)return;commit();remember();s={...s,what:b.dataset.what};camera=home();at.solid=1;look('solid');refresh();};
   for(const b of $('edge').children)b.onclick=()=>{if(b.dataset.edge===s.edge)return;commit();remember();s={...s,edge:b.dataset.edge};refresh();};
   $('sbReady').onclick=()=>{commit();ss.ready.open(s.units);};
-  ss.art.ui({list:()=>s.art,on:()=>s.lid==='art',lid:lid_,units:()=>s.units,mat:()=>mat,say,start:key=>remember(key),done:()=>refresh(),live(l,done){
+  let kept=null,aiming=0;
+  ss.art.ui({list:()=>s.art,on:()=>s.lid==='art',lid:lid_,units:()=>s.units,mat:()=>mat,say,undo:()=>$('sbUndo').click(),view:()=>view==='solid'&&at.solid===1?actor.view():null,
+    // Look down on the lid while he draws, then go back to how it was.
+    aim(on){
+      if(on){stop();at.solid=1;focus='';look('solid');kept=kept||{...camera};}else if(!kept)return;
+      const from={...camera},to=on?{...camera,angle:0,tilt:1.22,zoom:1}:kept,t0=performance.now();if(!on)kept=null;from.angle=Math.atan2(Math.sin(from.angle-to.angle),Math.cos(from.angle-to.angle))+to.angle;cancelAnimationFrame(aiming);
+      const go=now=>{const k=still.matches?1:clamp((now-t0)/320),e=k*(2-k);for(const n of ['angle','tilt','zoom'])camera[n]=from[n]+(to[n]-from[n])*e;queue();if(k<1)aiming=requestAnimationFrame(go);};go(t0);
+    },start:key=>remember(key),done:()=>refresh(),live(l,done){
     s={...s,art:l,lid:'art'};if(done){if(view!=='solid')look('solid');refresh();return;}
     // While he drags, a quick version of everything.
     pictures();top='art';plan={...plan,lid:'art',lidFrom:undefined,just:only_()?ss.jobs.justLid(s):null};queue();ss.art.sync();

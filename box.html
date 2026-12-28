@@ -294,6 +294,23 @@ button:active:enabled{opacity:.72}
 @media(hover:hover){#readyList button:hover{background:var(--fill)}#readyClose:hover,#sbReady:hover,#what button[aria-pressed=false]:hover{background:var(--press)}}
 @media(max-width:900px){#readyList{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){#ready{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}#ready header{padding:14px 16px 10px}#ready h2{font-size:25px}#readyList{padding:0 6px 14px;gap:4px}#readyList small{font-size:15px}#what button{height:48px}#sbReady{height:44px;margin-bottom:14px}}
+/* His own pictures: the lid from above, with one picture picked up. */
+#art{margin:4px 0 14px}#artHow{font-size:17px;line-height:1.4;color:var(--soft);margin-bottom:12px}#artHow b{color:var(--ink)}
+#artPad{position:relative;width:100%;overflow:hidden;border-radius:4px;touch-action:none;margin-bottom:10px;cursor:default}
+#artCanvas{position:absolute;inset:0;width:100%;height:100%}
+#artBox{position:absolute;border:2px solid var(--ink);box-shadow:0 0 0 1.5px #050807b0,inset 0 0 0 1.5px #050807b0;cursor:move;outline-offset:3px;min-width:20px;min-height:20px}
+#artBox span{position:absolute;width:26px;height:26px;background:var(--ink);border:5px solid var(--paper);background-clip:padding-box}
+#artBox span::after{content:"";position:absolute;inset:-14px}
+#artBox [data-grip=size]{right:-13px;bottom:-13px;cursor:nwse-resize}#artBox [data-grip=turn]{left:-13px;top:-13px;border-radius:50%;cursor:grab}
+#artMidX,#artMidY{position:absolute;background:var(--blue)}#artMidX{left:calc(50% - 1px);width:2px;top:0;bottom:0}#artMidY{top:calc(50% - 1px);height:2px;left:0;right:0}
+#artRow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}#artRow button{width:44px;height:44px;border-radius:6px;background:var(--fill);font-weight:600}
+#artRow button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.artAdd{display:grid;grid-template-columns:1fr auto;gap:6px}.artAdd button{height:48px;padding:0 16px;border-radius:6px;background:var(--fill);font-weight:600;white-space:nowrap}
+.artAdd.three{grid-template-columns:1fr auto auto;margin-top:12px}.artAdd.three button{height:44px;padding:0 11px;font-size:16px}
+.artAdd button:disabled{opacity:.45}
+#artTools .line{min-height:60px}#artTools .mk-slide output{font-size:19px}#artLevel[hidden]{display:none}
+#art[hidden],#artPad[hidden],#artTools[hidden],#artRow[hidden],#artHow[hidden]{display:none}
+@media(hover:hover){.artAdd button:hover:enabled,#artRow button[aria-pressed=false]:hover{background:var(--press)}}
 </style></head><body>
 <div id="start"><h1>Lids</h1><p>Save this file to your computer and open it in Chrome or Edge.</p><p>It works without the internet. It makes files for a TTC450 router with the 500 W motor.</p></div>
 <dialog id="make" aria-labelledby="mkTitle">
@@ -346,6 +363,20 @@ button:active:enabled{opacity:.72}
         <button type="button" id="sbReady" aria-haspopup="dialog">Ready-made boxes</button>
         <h3>Which lid?</h3>
         <div id="lidTray" role="group" aria-label="Which lid?"></div>
+        <section id="art" hidden aria-label="Your pictures">
+          <p id="artHow">Copy a picture and press <b>Ctrl+V</b>, or choose one. Logos, silhouettes and simple drawings carve best.</p>
+          <div id="artPad" hidden><canvas id="artCanvas" role="img" aria-label="The lid from above, front edge at the bottom"></canvas><i id="artMidX" hidden></i><i id="artMidY" hidden></i><div id="artBox" tabindex="0" role="group"><span data-grip="turn"></span><span data-grip="size"></span></div></div>
+          <div id="artRow" role="group" aria-label="Which picture?" hidden></div>
+          <div class="artAdd"><button type="button" id="artAdd">Choose a picture</button><button type="button" id="artPaste">Paste</button></div>
+          <input type="file" id="artFile" accept="image/*" hidden>
+          <div id="artTools" hidden>
+            <div class="line"><span id="artUpName">Carving</span><div class="sb-pair" role="group" aria-labelledby="artUpName"><button type="button" data-art="up:0">Cut in</button><button type="button" data-art="up:1">Stands up</button></div></div>
+            <div class="mk-slide"><div><label for="art-depth">Depth</label><output id="artOut-depth" for="art-depth"></output></div><div class="mk-track"><button type="button" data-art-step="depth" data-by="-1" aria-label="Less depth">−</button><input type="range" id="art-depth" min="20" max="100" step="1"><button type="button" data-art-step="depth" data-by="1" aria-label="More depth">+</button></div></div><div class="mk-slide"><div><label for="art-size">Size<small>the longest way</small></label><output id="artOut-size" for="art-size"></output></div><div class="mk-track"><button type="button" data-art-step="size" data-by="-1" aria-label="Less size">−</button><input type="range" id="art-size" min="10" max="250" step="1"><button type="button" data-art-step="size" data-by="1" aria-label="More size">+</button></div></div><div class="mk-slide"><div><label for="art-turn">Turn</label><output id="artOut-turn" for="art-turn"></output></div><div class="mk-track"><button type="button" data-art-step="turn" data-by="-1" aria-label="Less turn">−</button><input type="range" id="art-turn" min="-180" max="180" step="1"><button type="button" data-art-step="turn" data-by="1" aria-label="More turn">+</button></div></div>
+            <div class="line"><span id="artLookName">Look</span><div class="sb-pair" role="group" aria-labelledby="artLookName"><button type="button" data-art="shaded:0">Simple</button><button type="button" data-art="shaded:1">Shaded</button></div></div>
+            <div class="mk-slide" id="artLevel"><div><label for="art-level">How much shows</label><output id="artOut-level" for="art-level"></output></div><div class="mk-track"><button type="button" data-art-step="level" data-by="-1" aria-label="Less how much shows">−</button><input type="range" id="art-level" min="5" max="95" step="1"><button type="button" data-art-step="level" data-by="1" aria-label="More how much shows">+</button></div></div>
+            <div class="artAdd three"><button type="button" id="artSwap">Swap light and dark</button><button type="button" id="artCenter">Center</button><button type="button" id="artOff">Take off</button></div>
+          </div>
+        </section>
         <h3><b id="bigName">How big?</b><span id="unitWord">inches</span></h3>
         <div id="sizes"></div>
         <h3>Which wood?</h3>
@@ -6416,7 +6447,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
 // edge to edge, and never deeper than the lid can hold.
 (function(ss){
   'use strict';
-  const LIST=[['goosenecks','River bends'],['teton','Mountains'],['canyon','Canyon'],['ripple','Ripples'],['branches','Branches'],['panel','Raised panel'],['flat','Flat']].map(([id,name])=>({id,name}));
+  const LIST=[['goosenecks','River bends'],['teton','Mountains'],['canyon','Canyon'],['ripple','Ripples'],['branches','Branches'],['panel','Raised panel'],['flat','Flat'],['art','Your picture']].map(([id,name])=>({id,name}));
   // Half the lid. The step underneath takes a quarter, so a quarter is left.
   const DEEP=.5;
   const mix=(a,b,t)=>a+(b-a)*t,smooth=(a,b,x)=>{const k=Math.max(0,Math.min(1,(x-a)/(b-a)));return k*k*(3-2*k);};
@@ -6428,6 +6459,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   // Height 0 to 1 at x,y in mm from the back left corner of a w by d lid.
   function field(id,w,d){
     if(id==='flat'||id==='branches')return ()=>1;
+    if(id==='art')return ss.art.field(w,d);
     if(id==='panel'){
       const m=Math.min(w,d),edge=m*.17,step=m*.028;
       return (x,y)=>{const a=Math.min(x,w-x),b=Math.min(y,d-y),q=Math.min(a,b);return q<edge?mix(.1,.62,Math.pow(q/edge,1.5)):mix(.62,1,smooth(edge,edge+step,q));};
@@ -6446,10 +6478,10 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     };
   }
   const grids=new Map();
-  function grid(id,w,d){
-    const key=[id,w.toFixed(2),d.toFixed(2)].join();
+  function grid(id,w,d,fine){
+    const key=[id==='art'?'art'+ss.art.key():id,!!fine,w.toFixed(2),d.toFixed(2)].join();
     if(grids.has(key))return grids.get(key);
-    const big=Math.max(w,d),n=Math.max(24,Math.round(168*w/big)),m=Math.max(24,Math.round(168*d/big)),f=field(id,w,d),z=new Float32Array((n+1)*(m+1));
+    const big=Math.max(w,d),S=fine?ss.art.quick()?150:300:168,n=Math.max(24,Math.round(S*w/big)),m=Math.max(24,Math.round(S*d/big)),f=field(id,w,d),z=new Float32Array((n+1)*(m+1));
     for(let j=0;j<=m;j++)for(let i=0;i<=n;i++)z[j*(n+1)+i]=f(w*i/n,d*j/m);
     const g={n,m,z};if(grids.size>40)grids.clear();grids.set(key,g);return g;
   }
@@ -6468,7 +6500,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     if(plan.solid)return plan.solid;
     if(plan.just)return ss.together.lidOnly(plan.just,plan.lid||'flat');
     const id=plan.lid||'flat',from=plan.lidFrom||id,k=plan.lidFrom?plan.lidMix:1;
-    const b=base(plan),sheet=plan.parts.find(q=>q.id==='lid'),p=plan.rim?{...sheet,w:plan.s.w,h:plan.s.d,pocket:null}:sheet,{w,h:d}=p,t=plan.s.t,A=grid(from,w,d),B=grid(id,w,d),{n,m}=B,deep=t*DEEP;
+    const b=base(plan),sheet=plan.parts.find(q=>q.id==='lid'),p=plan.rim?{...sheet,w:plan.s.w,h:plan.s.d,pocket:null}:sheet,{w,h:d}=p,t=plan.s.t,fine=from==='art'||id==='art',A=grid(from,w,d,fine),B=grid(id,w,d,fine),{n,m}=B,deep=t*DEEP;
     const z=new Float32Array(B.z.length);for(let i=0;i<z.length;i++)z[i]=-deep*(1-mix(A.z[i],B.z[i],k));
     const N=n+1,dx=w/n,dy=d/m,box=b.boxes[b.row],x0=box[0],y1=box[4],side=t-(p.pocket?p.pocket.depth:0);
     const count=n*m*6+(n+m)*12,data=new Float32Array(b.data.length+count*10);data.set(b.data);
@@ -6497,11 +6529,11 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   }
   // A small picture of the lid from above, in the chosen wood.
   function picture(canvas,id,image,tone,wood){
-    const w=canvas.width,h=canvas.height,c=canvas.getContext('2d'),f=field(id,220,220*h/w),s=document.createElement('canvas');s.width=w;s.height=h;
+    const w=canvas.width,h=canvas.height,c=canvas.getContext('2d'),f=id==='art'?ss.art.view(w,h):field(id,220,220*h/w),s=document.createElement('canvas');s.width=w;s.height=h;
     const g=s.getContext('2d'),px=g.createImageData(w,h),z=new Float32Array((w+2)*(h+2)),k=220/w;
     for(let j=0;j<h+2;j++)for(let i=0;i<w+2;i++)z[j*(w+2)+i]=f(Math.min(220,Math.max(0,(i-.5)*k)),Math.min(220*h/w,Math.max(0,(j-.5)*k)));
     for(let j=0;j<h;j++)for(let i=0;i<w;i++){
-      const o=(j+1)*(w+2)+i+1,gx=(z[o+1]-z[o-1])*26/k/w*10,gy=(z[o+w+2]-z[o-w-2])*26/k/w*10,l=Math.hypot(gx,gy,1),v=(gx*.42-gy*.62+.72)/l;
+      const o=(j+1)*(w+2)+i+1,gx=(z[o+1]-z[o-1])*26/k/w*10,gy=(z[o+w+2]-z[o-w-2])*26/k/w*10,l=Math.hypot(gx,gy,1),v=(gx*.42+gy*.62+.72)/l;
       const e=4*(j*w+i),q=Math.max(0,Math.min(255,128+(v-.72)*170-(1-z[o])*26));px.data[e]=px.data[e+1]=px.data[e+2]=q;px.data[e+3]=255;
     }
     g.putImageData(px,0,0);c.globalCompositeOperation='source-over';c.fillStyle=tone;c.fillRect(0,0,w,h);
@@ -10959,6 +10991,193 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
 
 </script>
 <script>
+// His own pictures on the lid. Each one becomes a shape or a shaded relief with
+// its own place, size, turn and depth, and together they make one height map.
+// The map already has the round bit's limits in it, so the 3D view, the flat
+// view and the router all show the same thing. Nothing leaves this computer.
+(function(root){
+  'use strict';
+  const ss=root.SignShop,KEY='lids.pictures.v1',MOST=8,SIDE=400,CELL=.5,BALL=1.5875;
+  const clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),images=new Map(),cache=new Map();
+  let list=[],deep=4.7,rough=false;
+  const LEAST=.2,round=n=>+n.toFixed(4);
+
+  // ---- Pictures ----
+  const pack=a=>{let t='';for(let i=0;i<a.length;i+=8192)t+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(t);};
+  const unpack=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+  function hold(id,w,h,a,level){images.set(id,{w,h,a,level});return id;}
+  const sound=q=>q&&Number.isInteger(q.w)&&Number.isInteger(q.h)&&q.w>1&&q.h>1&&q.w<=SIDE&&q.h<=SIDE&&typeof q.a==='string'&&q.a.length<SIDE*SIDE*1.4;
+  function take(all){
+    for(const [id,q] of Object.entries(all&&typeof all==='object'?all:{}))try{if(sound(q)){const a=unpack(q.a);if(a.length===q.w*q.h)hold(id,q.w,q.h,a,clamp(+q.level||.5,.05,.95));}}catch{}
+  }
+  const give=l=>Object.fromEntries([...new Set(l.map(q=>q.id))].filter(id=>images.has(id)).map(id=>{const q=images.get(id);return [id,{w:q.w,h:q.h,a:pack(q.a),level:q.level}];}));
+  // Only pictures and numbers that make sense get through.
+  function clean(l){
+    const n=(v,a,b,d)=>Number.isFinite(v)?clamp(v,a,b):d;
+    return (Array.isArray(l)?l:[]).filter(q=>q&&images.has(q.id)).slice(0,MOST).map(q=>({id:q.id,x:n(q.x,0,1,.5),y:n(q.y,0,1,.5),size:n(q.size,.1,2.5,.6),turn:n(q.turn,-180,180,0),depth:n(q.depth,LEAST,1,.5),up:q.up===true,shaded:q.shaded===true,swap:q.swap===true,level:n(q.level,.05,.95,.5)}));
+  }
+  // One number per dot: how different it is from the picture's background.
+  // Photos have no plain background, so there the dark parts count.
+  function read(px,W,H){
+    const N=W*H,c=new Float32Array(N*3);let clear=0,lum=0,sum=0;
+    for(let i=0;i<N;i++){const a=px[i*4+3]/255;if(a<.5)clear++;lum+=a*(px[i*4]*.3+px[i*4+1]*.59+px[i*4+2]*.11);sum+=a;}
+    if(sum<1)return null;
+    const back=clear>N*.02&&lum/sum>170?0:255;
+    for(let i=0;i<N;i++){const a=px[i*4+3]/255;for(let k=0;k<3;k++)c[i*3+k]=px[i*4+k]*a+back*(1-a);}
+    const rim=[];for(let x=0;x<W;x++)rim.push(x,(H-1)*W+x);for(let y=0;y<H;y++)rim.push(y*W,y*W+W-1);
+    const mid=[0,1,2].map(k=>rim.map(i=>c[i*3+k]).sort((a,b)=>a-b)[rim.length>>1]),far=i=>Math.hypot(c[i*3]-mid[0],c[i*3+1]-mid[1],c[i*3+2]-mid[2])/441.7;
+    const plain=rim.filter(i=>far(i)<.1).length>rim.length*.8,v=new Float32Array(N);
+    for(let i=0;i<N;i++)v[i]=plain?far(i):1-(c[i*3]*.3+c[i*3+1]*.59+c[i*3+2]*.11)/255;
+    const s=v.slice().sort(),lo=plain?0:s[Math.floor(N*.01)],hi=s[Math.floor(N*.995)];if(hi-lo<.04)return null;
+    const a=new Uint8Array(N);for(let i=0;i<N;i++)a[i]=Math.round(255*clamp((v[i]-lo)/(hi-lo),0,1));
+    // The cut between picture and background that splits the dots best.
+    const bins=new Array(256).fill(0);for(const n of a)bins[n]++;let total=0;bins.forEach((n,i)=>{total+=n*i;});
+    let w0=0,s0=0,best=-1,first=127,last=127;for(let i=0;i<255;i++){w0+=bins[i];s0+=i*bins[i];if(!w0||w0===N)continue;const d=s0/w0-(total-s0)/(N-w0),m=w0*(N-w0)*d*d;if(m>best*(1+1e-9)){best=m;first=last=i;}else if(m>=best*(1-1e-9))last=i;}
+    return {a,plain,level:clamp(((first+last)/2+.5)/255,.12,.88)};
+  }
+  // Cut away empty space around a drawing, so its size means its own size.
+  function trim(r,W,H){
+    if(!r.plain)return {a:r.a,W,H};let x0=W,y0=H,x1=-1,y1=-1;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(r.a[y*W+x]>38){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+    x0=Math.max(0,x0-2);y0=Math.max(0,y0-2);x1=Math.min(W-1,x1+2);y1=Math.min(H-1,y1+2);
+    const w=x1-x0+1,h=y1-y0+1,a=new Uint8Array(w*h);for(let y=0;y<h;y++)a.set(r.a.subarray((y0+y)*W+x0,(y0+y)*W+x1+1),y*w);return {a,W:w,H:h};
+  }
+  function make(px,W,H){
+    const r=read(px,W,H);if(!r)return null;const t=trim(r,W,H);if(t.W<4||t.H<4)return null;
+    let n=2166136261;for(const v of t.a)n=Math.imul(n^v,16777619);const id='p'+(n>>>0).toString(36)+t.W+'x'+t.H;
+    hold(id,t.W,t.H,t.a,r.level);return {id,level:r.level,photo:!r.plain};
+  }
+
+  // ---- One height map ----
+  let lidW=150,lidD=100;const use=(l,d,w,h)=>{list=l||[];if(d)deep=d;if(w){lidW=w;lidD=h;}},key=()=>list.length?JSON.stringify([list,deep,rough]):'none';
+  const sizeOf=(q,w,d)=>{const p=images.get(q.id),L=q.size*Math.min(w,d),m=Math.max(p.w,p.h);return [L*p.w/m,L*p.h/m];};
+  function build(w,d){
+    const cell=rough?1:Math.max(CELL,Math.max(w,d)/520),W=Math.ceil(w/cell)+1,H=Math.ceil(d/cell)+1,ground=Math.max(0,...list.filter(q=>q.up).map(q=>q.depth)),z=new Float32Array(W*H).fill(-ground);
+    for(const up of [true,false])for(const q of list){
+      if(q.up!==up)continue;const p=images.get(q.id);if(!p)continue;
+      const [pw,ph]=sizeOf(q,w,d),a=q.turn*Math.PI/180,c=Math.cos(a),s=Math.sin(a),X=q.x*w,Y=q.y*d,rx=(Math.abs(c)*pw+Math.abs(s)*ph)/2+cell,ry=(Math.abs(s)*pw+Math.abs(c)*ph)/2+cell,k=p.w/pw,T=q.level*255;
+      const near=rough?1:3,dot=(u,v)=>{
+        if(u<-.5||v<-.5||u>p.w-.5||v>p.h-.5)return -1;const i=clamp(Math.floor(u),0,p.w-1),j=clamp(Math.floor(v),0,p.h-1),e=clamp(u-i,0,1),f=clamp(v-j,0,1),i1=Math.min(p.w-1,i+1),j1=Math.min(p.h-1,j+1);
+        return (p.a[j*p.w+i]*(1-e)+p.a[j*p.w+i1]*e)*(1-f)+(p.a[j1*p.w+i]*(1-e)+p.a[j1*p.w+i1]*e)*f;
+      };
+      for(let j=Math.max(0,Math.floor((Y-ry)/cell));j<=Math.min(H-1,(Y+ry)/cell);j++)for(let i=Math.max(0,Math.floor((X-rx)/cell));i<=Math.min(W-1,(X+rx)/cell);i++){
+        let sum=0;
+        for(let g=0;g<near;g++)for(let h=0;h<near;h++){
+          const dx=(i+(g+.5)/near-.5)*cell-X,dy=(j+(h+.5)/near-.5)*cell-Y,n=dot((dx*c+dy*s+pw/2)*k-.5,(dy*c-dx*s+ph/2)*k-.5);if(n<0)continue;
+          sum+=q.shaded?(q.swap?255-n:n)/255:(n>T)!==q.swap?1:0;
+        }
+        if(!sum)continue;const v=sum/near/near*q.depth,o=j*W+i;if(up)z[o]=Math.max(z[o],-ground+v);else z[o]=Math.max(-1,z[o]-v);
+      }
+    }
+    // What a round bit leaves behind in corners and thin lines.
+    if(!rough&&list.length){
+      const r=Math.floor(BALL/cell),O=[];for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){const m=Math.hypot(a,b)*cell;if(m<=BALL)O.push([a,b,(BALL-Math.sqrt(BALL*BALL-m*m))/deep]);}
+      const pass=(src,way)=>{const out=new Float32Array(W*H).fill(way>0?-9:9);for(const [a,b,h] of O)for(let j=Math.max(0,-b);j<Math.min(H,H-b);j++)for(let i=Math.max(0,-a),e=Math.min(W,W-a);i<e;i++){const n=src[(j+b)*W+i+a]-way*h,o=j*W+i;if(way>0?n>out[o]:n<out[o])out[o]=n;}return out;};
+      z.set(pass(pass(z,1),-1));
+    }
+    let low=0;for(let i=0;i<z.length;i++)if(z[i]<low)low=z[i];
+    return {z,W,H,cell,low:-low};
+  }
+  function map(w,d){const id=key()+[round(w),round(d)];let m=cache.get(id);if(!m){if(cache.size>8)cache.clear();cache.set(id,m=build(w,d));}return m;}
+  // 1 is the top of the wood, 0 is as deep as this lid can go.
+  function field(w,d){
+    if(!list.length)return ()=>1;const m=map(w,d);
+    return (x,y)=>{const X=clamp(x/m.cell,0,m.W-1),Y=clamp(y/m.cell,0,m.H-1),i=Math.min(m.W-2,Math.floor(X)),j=Math.min(m.H-2,Math.floor(Y)),a=X-i,b=Y-j,o=j*m.W+i;return 1+(m.z[o]*(1-a)+m.z[o+1]*a)*(1-b)+(m.z[o+m.W]*(1-a)+m.z[o+m.W+1]*a)*b;};
+  }
+  // For flat pictures of the lid: the whole of it, or the middle when the shape differs.
+  function view(w,h){const f=field(lidW,lidD),k=Math.min(lidW/w,lidD/h)*w/220,ox=(lidW-220*k)/2,oy=(lidD-220*h/w*k)/2;return (x,y)=>f(ox+x*k,oy+y*k);}
+  const lowest=(w,d)=>list.length?map(w,d).low:0;
+  const no=l=>!l?.length?'Add a picture first. Copy one and press Ctrl+V, or choose a file.':'';
+
+  // ---- The panel under the lids ----
+  const $=id=>document.getElementById(id),load=()=>{try{take(JSON.parse(localStorage.getItem(KEY)));}catch{}};
+  let stored='',sel=0,api=null,drag=null,raf=0;
+  function store(l){
+    const ids=[...new Set(l.map(q=>q.id))].sort().join();if(ids===stored)return true;
+    try{localStorage.setItem(KEY,JSON.stringify(give(l)));stored=ids;return true;}catch{return false;}
+  }
+  const SL={depth:['Depth',20,100,5],size:['Size',10,250,2],turn:['Turn',-180,180,5],level:['How much shows',5,95,2]};
+  const shows=(k,q)=>{const [w,d]=api.lid(),u=api.units();if(k==='depth')return u==='in'?(q.depth*deep/25.4).toFixed(2)+' in':(q.depth*deep).toFixed(1)+' mm';if(k==='size'){const n=Math.max(...sizeOf(q,w,d));return u==='in'?ss.bench.formatLength(Math.round(n/3.175)*3.175,'in',false)+' in':Math.round(n)+' mm';}return k==='turn'?Math.round(q.turn)+'°':'';};
+  const valueOf=(k,q)=>k==='turn'?q.turn:k==='level'?100-q.level*100:q[k]*100,fromSlide=(k,v)=>k==='turn'?v:k==='level'?1-v/100:v/100;
+  const set=(part,done)=>{const l=api.list().map((q,i)=>i===sel?{...q,...part}:q);api.live(l,done);};
+  function sync(){
+    const l=api.list(),on=api.on();$('art').hidden=!on;tile();if(!on)return;
+    sel=clamp(sel,0,Math.max(0,l.length-1));const q=l[sel],[w,d]=api.lid();
+    $('artPad').hidden=$('artTools').hidden=!l.length;$('artHow').hidden=!!l.length;$('artAdd').textContent=l.length?'Add another':'Choose a picture';$('artAdd').disabled=$('artPaste').disabled=l.length>=MOST;
+    const row=$('artRow');row.hidden=l.length<2;row.replaceChildren(...l.map((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i+1;b.setAttribute('aria-label','Picture '+(i+1));b.setAttribute('aria-pressed',String(i===sel));b.onclick=()=>{sel=i;sync();};return b;}));
+    if(!q)return;
+    for(const b of $('artTools').querySelectorAll('[data-art]')){const [k,v]=b.dataset.art.split(':');b.setAttribute('aria-pressed',String(q[k]===(v==='1')));}
+    for(const k in SL){const e=$('art-'+k),t=shows(k,q);if(document.activeElement!==e||!drag)e.value=valueOf(k,q);$('artOut-'+k).textContent=t;if(t)e.setAttribute('aria-valuetext',t);}
+    $('artLevel').hidden=q.shaded;
+    const c=$('artCanvas'),r=2,W=$('artPad').clientWidth||320;c.width=Math.round(W*(rough?1:r));c.height=Math.round(c.width*d/w);$('artPad').style.aspectRatio=w+'/'+d;
+    const m=api.mat();if(m)ss.lids.picture(c,'art',m.image,m.tone,m.id);
+    const [pw,ph]=sizeOf(q,w,d),s=$('artBox').style;s.width=pw/w*100+'%';s.height=ph/d*100+'%';s.left=q.x*100+'%';s.top=q.y*100+'%';s.transform='translate(-50%,-50%) rotate('+q.turn+'deg)';
+    $('artBox').setAttribute('aria-label','Picture '+(sel+1)+'. Drag it, or use the arrow keys.');
+    $('artMidX').hidden=!drag||Math.abs(q.x-.5)>1e-6;$('artMidY').hidden=!drag||Math.abs(q.y-.5)>1e-6;
+  }
+  // The tile with the other lids. Until there's a picture it shows a plus.
+  function tile(){
+    const c=document.querySelector('[data-lid=art] canvas'),m=api.mat();if(!c||!m||rough)return;ss.lids.picture(c,'art',m.image,m.tone,m.id);
+    if(api.list().length)return;const g=c.getContext('2d'),x=c.width/2,y=c.height/2;g.strokeStyle=m.id==='walnut'?'#fff1e2':'#24170d';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(x-20,y);g.lineTo(x+20,y);g.moveTo(x,y-20);g.lineTo(x,y+20);g.stroke();
+  }
+  async function add(blob){
+    if(!blob)return;if(api.list().length>=MOST){api.say('That’s the most pictures one lid can hold.');return;}
+    const url=URL.createObjectURL(blob);
+    try{
+      const img=new Image();img.src=url;await img.decode();
+      const iw=img.naturalWidth||SIDE,ih=img.naturalHeight||SIDE,k=Math.min(SIDE/iw,SIDE/ih,blob.type.includes('svg')?99:1),W=Math.max(2,Math.round(iw*k)),H=Math.max(2,Math.round(ih*k)),c=document.createElement('canvas');c.width=W;c.height=H;
+      const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingQuality='high';g.drawImage(img,0,0,W,H);
+      const p=make(g.getImageData(0,0,W,H).data,W,H);if(!p){api.say('That picture is all one shade, so there’s nothing to carve. Try another one.');return;}
+      const l=api.list(),q={id:p.id,x:.5,y:.5,size:l.length?.45:.7,turn:0,depth:.5,up:false,shaded:false,swap:false,level:round(p.level)};
+      if(l.length){const spots=[[.25,.5],[.75,.5],[.5,.25],[.5,.75],[.25,.25],[.75,.75],[.75,.25],[.25,.75]];[q.x,q.y]=spots.find(([x,y])=>!l.some(o=>Math.hypot(o.x-x,o.y-y)<.12))||[.5,.5];}
+      if(!store([...l,q])){api.say('There isn’t room to keep another picture. Take one off first.');return;}
+      sel=l.length;api.start();api.live([...l,q],true);api.say(p.photo?'It’s on. Photos are tricky, so try How much shows, or Shaded.':'It’s on the lid. Drag it where you want it.');
+      $('artPad').scrollIntoView({block:'nearest'});
+    }catch{api.say('That file isn’t a picture this can open. Try a PNG or a JPG.');}
+    finally{URL.revokeObjectURL(url);}
+  }
+  function ui(q){
+    api=q;$('artAdd').onclick=()=>{$('artFile').value='';$('artFile').click();};$('artFile').onchange=e=>add(e.target.files?.[0]);
+    $('artPaste').onclick=async()=>{try{for(const i of await navigator.clipboard.read()){const t=i.types.find(t=>t.startsWith('image/'));if(t){add(await i.getType(t));return;}}api.say('There’s no picture to paste. Right-click one and choose Copy image first.');}catch{api.say('Press Ctrl+V to paste your picture.');}};
+    const open=()=>!document.querySelector('dialog[open]:not(#sheetBox)');
+    addEventListener('paste',e=>{const f=[...(e.clipboardData?.files||[])].find(f=>f.type.startsWith('image/'));if(!f||!open())return;e.preventDefault();add(f);});
+    addEventListener('dragover',e=>{if([...(e.dataTransfer?.types||[])].includes('Files'))e.preventDefault();});
+    addEventListener('drop',e=>{const f=e.dataTransfer?.files?.[0];if(!f)return;e.preventDefault();if(open())add(f);});
+    for(const b of $('artTools').querySelectorAll('[data-art]'))b.onclick=()=>{const [k,v]=b.dataset.art.split(':');if(api.list()[sel][k]===(v==='1'))return;api.start();set({[k]:v==='1'},true);if(b.dataset.art==='up:1')api.say('The wood around it gets carved away, so this takes longer to cut.');};
+    for(const k in SL){
+      const e=$('art-'+k);let going=false;
+      e.oninput=()=>{if(!going){going=true;api.start();}rough=true;drag=drag||{slide:true};set({[k]:round(fromSlide(k,+e.value))},false);};
+      e.onchange=()=>{going=false;rough=false;drag=null;api.done();};
+      for(const b of document.querySelectorAll('[data-art-step="'+k+'"]'))b.onclick=()=>{const v=clamp(Math.round(valueOf(k,api.list()[sel]))+ +b.dataset.by*SL[k][3],SL[k][1],SL[k][2]);api.start('art-'+k);set({[k]:round(fromSlide(k,v))},true);};
+    }
+    $('artSwap').onclick=()=>{api.start();set({swap:!api.list()[sel].swap},true);};
+    $('artCenter').onclick=()=>{api.start();set({x:.5,y:.5},true);};
+    $('artOff').onclick=()=>{api.start();const l=api.list().filter((p,i)=>i!==sel);sel=Math.max(0,sel-1);api.live(l,true);api.say('Taken off. Undo brings it back.');$('artAdd').focus();};
+    // Drag to move. The corner sizes it, the round handle turns it.
+    const pad=$('artPad'),at=e=>{const r=pad.getBoundingClientRect(),[w,d]=api.lid();return [(e.clientX-r.left)/r.width*w,(e.clientY-r.top)/r.height*d];};
+    const inside=(q,x,y)=>{const [w,d]=api.lid(),[a,b]=sizeOf(q,w,d),t=q.turn*Math.PI/180,dx=x-q.x*w,dy=y-q.y*d;return Math.abs(dx*Math.cos(t)+dy*Math.sin(t))<=a/2&&Math.abs(dy*Math.cos(t)-dx*Math.sin(t))<=b/2;};
+    pad.addEventListener('pointerdown',e=>{
+      if(e.button||!e.isPrimary)return;const [x,y]=at(e),l=api.list(),how=e.target.dataset.grip||'move';
+      if(how==='move'&&!inside(l[sel],x,y)){const i=l.findLastIndex(q=>inside(q,x,y));if(i<0)return;sel=i;sync();}
+      const q=l[sel],[w,d]=api.lid();drag={how,x,y,q,r:Math.hypot(x-q.x*w,y-q.y*d),a:Math.atan2(y-q.y*d,x-q.x*w),began:false};pad.setPointerCapture(e.pointerId);e.preventDefault();$('artBox').focus({preventScroll:true});
+    });
+    pad.addEventListener('pointermove',e=>{
+      if(!drag?.how)return;const [x,y]=at(e),[w,d]=api.lid(),q=drag.q;let part;
+      if(!drag.began){if(Math.hypot(x-drag.x,y-drag.y)<Math.min(w,d)*.008)return;drag.began=true;api.start();rough=true;}
+      if(drag.how==='move'){let X=clamp(q.x+(x-drag.x)/w,0,1),Y=clamp(q.y+(y-drag.y)/d,0,1);if(Math.abs(X-.5)*w<w*.018)X=.5;if(Math.abs(Y-.5)*d<w*.018)Y=.5;part={x:round(X),y:round(Y)};}
+      if(drag.how==='size')part={size:round(clamp(q.size*Math.hypot(x-q.x*w,y-q.y*d)/Math.max(1,drag.r),.1,2.5))};
+      if(drag.how==='turn'){let t=q.turn+(Math.atan2(y-q.y*d,x-q.x*w)-drag.a)*180/Math.PI;t=((t+540)%360)-180;const s=Math.round(t/45)*45;if(Math.abs(t-s)<4)t=s;part={turn:round(clamp(t,-180,180))};}
+      drag.part=part;if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(drag?.part)set(drag.part,false);});
+    });
+    const end=()=>{if(!drag?.how)return;const g=drag;if(raf)cancelAnimationFrame(raf);raf=0;drag=null;rough=false;if(g.began)set(g.part||{},true);else sync();};
+    for(const n of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(n,end);
+    $('artBox').addEventListener('keydown',e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!m){if(e.key==='Delete')$('artOff').click();return;}e.preventDefault();const [w,d]=api.lid(),q=api.list()[sel];api.start('art-move');set({x:round(clamp(q.x+m[0]/w,0,1)),y:round(clamp(q.y+m[1]/d,0,1))},true);});
+  }
+  ss.art={use,view,quick:()=>rough,key,field,lowest,no,clean,take,give,make,load,store,ui,sync,add,MOST};
+})(typeof window==='undefined'?globalThis:window);
+
+</script>
+<script>
 // Real router files for one Lids design. Every move comes from the kit's own
 // planners and is read back by its own checkers. This file only chooses the
 // inputs and refuses anything that has not been measured or confirmed.
@@ -11076,7 +11295,13 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     if(!(o.thin>=9))fail('The lid needs a board at least 3/8 in thick.');
     const l=lidBoard(s,o.thin);
     if(l.problems.length)fail('This lid can’t be carved at that size.');
-    const depth=lidDepth(o.thin),design={board:l.board,thickness:o.thin,frame:l.frame,map:l.map,sawn:true,depth,top:.3,smooth:.4,seaLevel:false};
+    let depth=lidDepth(o.thin);
+    if(s.lid==='art'){
+      const no=ss.art.no(s.art);if(no)fail(no);
+      // Only as deep as he asked for. The carving is stretched to fill this.
+      ss.art.use(s.art,depth,l.lid.w,l.lid.h);const low=ss.art.lowest(l.lid.w,l.lid.h);if(low*depth<.5)fail('These pictures are too fine for the bit. Make them bigger, or slide How much shows.');depth=Math.max(1,+(low*depth).toFixed(2));
+    }
+    const design={board:l.board,thickness:o.thin,frame:l.frame,map:l.map,sawn:true,depth,top:.3,smooth:.4,seaLevel:false};
     const r=await ss.reliefJob.run(parts(),{key:'lid',land:land(s,l),design,spindle:MOTOR,bitId:'ball3',cutLength:o.flute,hardness:hard(s),quality:o.fine?'standard':'draft',stem:'lid',lid:l,words:null,cardMode:true},live||{});
     if(!r)return null;
     if(!r.ok)fail('The carving did not pass its checks, so no file was made.');
@@ -11233,7 +11458,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   const block=(id,x0,x1,y0,y1,z0,z1)=>({id,grain:'x',cross:210,solids:[{poly:[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],z0,z1}]});
   // The lid as it is really carved: its own thickness, a flat underside.
   function carved(id,w,d,T,depth,base){
-    const big=Math.max(w,d),n=Math.max(20,Math.round(120*w/big)),m=Math.max(20,Math.round(120*d/big)),f=ss.lids.field(id,w,d),N=n+1,z=new Float32Array(N*(m+1)),out=[];
+    const big=Math.max(w,d),S=id==='art'?ss.art.quick()?140:260:120,n=Math.max(20,Math.round(S*w/big)),m=Math.max(20,Math.round(S*d/big)),f=ss.lids.field(id,w,d),N=n+1,z=new Float32Array(N*(m+1)),out=[];
     for(let j=0;j<=m;j++)for(let i=0;i<=n;i++)z[j*N+i]=base+T-depth*(1-f(w*i/n,d*j/m));
     const q=(i,j)=>z[Math.max(0,Math.min(m,j))*N+Math.max(0,Math.min(n,i))],X=i=>w*i/n-w/2,Y=j=>d/2-d*j/m,V=[];
     for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
@@ -11324,7 +11549,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   // A lid by itself, sitting on the bench.
   let alone={};
   function lidOnly(q,id){
-    const s=id==='branches'?{...q,lid:'flat',branches:true}:{...q,lid:id},key=JSON.stringify([s.w,s.d,s.t,s.wood,s.units,id]);if(alone[key])return alone[key];
+    const s=id==='branches'?{...q,lid:'flat',branches:true}:{...q,lid:id},key=JSON.stringify([s.w,s.d,s.t,s.wood,s.units,id,id==='art'&&ss.art.key()]);if(alone[key])return alone[key];
     if(Object.keys(alone).length>16)alone={};
     const k=kit(s,'hand',{joint:'rabbet',thick:s.t,lid:s.t,lidT:s.t}),lid=k.parts.find(p=>p.id==='lid');for(let i=2;i<lid.data.length;i+=10)lid.data[i]-=k.wall;
     k.tall=s.t;return alone[key]=solid(k,['lid'],[-s.w/2,-s.d/2,0,s.w/2,s.d/2,s.t]);
@@ -11633,7 +11858,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   const smallest=()=>{try{const w=slot();return J.smallest(s,kind==='corner',{...near(),bit:bitId(),...(w.thick&&w.thin?{thick:w.thick,thin:w.thin}:{})});}catch{return null;}};
   function deep(){
     const T=slot().thin||slot().thick;if(!T||T<9||T>25.5)return '';
-    const d=J.lidDepth(T),screw=J.lidScrew(T);
+    const z=J.lidSize(s),d=s.lid==='art'?Math.max(1,Math.round(J.lidDepth(T)*ss.art.lowest(z.w,z.h)*10)/10):J.lidDepth(T),screw=J.lidScrew(T);
     return 'The carving will be '+(inch()?(d/IN).toFixed(2)+' in':d+' mm')+' deep. '+(closed()?'':screw?'Hinge screws can be up to '+(inch()?screw.text:Math.floor(screw.mm)+' mm')+' long.':'That leaves <b>too little wood for hinge screws</b>. Use '+either('1/2 in','12 mm')+' or thicker if you want hinges.');
   }
   const FIT='<div class="mk-row"><button type="button" data-fit="tight">Too tight</button><button type="button" data-fit="good">Fits well</button><button type="button" data-fit="loose">Too loose</button></div>';
@@ -11953,7 +12178,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     saved=true;kept.going={kind,stage:0,fine,key:place(),stem:made.job.stem};store();if(kind==='leaves'&&kept.leafCut!==leafKey()){kept.leafCut=leafKey();store();}if(kind==='corner'){kept.waiting=J.joint(s,setup());store();}
   }
   // Which file the router steps belong to: this design with these measurements.
-  const place=()=>JSON.stringify([s.w,s.d,s.h,s.t,s.wood,s.lid,s.units,s.corner,!!s.just,closed()&&[rim(),mine()],s.sides,s.branches,inlay()&&own().wall,setup()]);
+  const place=()=>JSON.stringify([s.w,s.d,s.h,s.t,s.wood,s.lid,s.units,s.corner,!!s.just,s.lid==='art'&&s.art,closed()&&[rim(),mine()],s.sides,s.branches,inlay()&&own().wall,setup()]);
   let turned=0,held=null;
   // The rest of a double click must not reach the design page.
   function leave(){const under=$('sheetBox');under.inert=true;setTimeout(()=>{under.inert=false;$('sbMake').focus({preventScroll:true});},500);dlg.close();}
@@ -12103,7 +12328,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     const {height,surface:f,depth}=made,c=document.createElement('canvas');c.width=f.W;c.height=f.H;
     const g=c.getContext('2d'),px=g.createImageData(f.W,f.H),z=(i,j)=>height[Math.min(f.H-1,Math.max(0,j))*f.W+Math.min(f.W-1,Math.max(0,i))],k=f.ppm/2;
     for(let j=0;j<f.H;j++)for(let i=0;i<f.W;i++){
-      const gx=(z(i+1,j)-z(i-1,j))*k,gy=(z(i,j+1)-z(i,j-1))*k,l=Math.hypot(gx,gy,1),v=(gx*.42*1+gy*.62*1)*-1/l+.72/l,e=4*(j*f.W+i),q=Math.max(0,Math.min(255,128+(v-.72)*170+z(i,j)/depth*26));
+      const gx=(z(i+1,j)-z(i-1,j))*k,gy=(z(i,j+1)-z(i,j-1))*k,l=Math.hypot(gx,gy,1),v=(gx*.42+gy*.62+.72)/l,e=4*(j*f.W+i),q=Math.max(0,Math.min(255,128+(v-.72)*170+z(i,j)/depth*26));
       px.data[e]=px.data[e+1]=px.data[e+2]=q;px.data[e+3]=255;
     }
     g.putImageData(px,0,0);return carved=c;
@@ -12396,12 +12621,13 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   }
   // What's wrong with a lid by itself, or nothing.
   function lidNo(q){
+    if(q.lid==='art'&&ss.art.no(q.art))return ss.art.no(q.art);
     if(q.lid==='branches')return Math.max(q.w,q.d)>330?'That’s too big for the router. A lid with branches can be up to '+(q.units==='in'?'13 in':'330 mm')+' each way.':L.no(q);
     const r=J.lidRange(q);if(!r)return '';const u=q.units==='in',n=(v,f)=>u?ss.bench.formatLength(f(v/3.175)*3.175,'in',false):f(v);
     return 'The router can carve a lid from '+n(r.least,Math.ceil)+' to '+n(r.most,Math.floor)+(u?' in':' mm')+' each way.';
   }
   // The design shows the saw line once he picks that way, and only then.
-  ss.make={open,refuse:q=>q.what==='lid'?lidNo(J.justLid(q)):L.no(q)||(q.lid==='flat'||q.lid==='branches')?L.no(q):tooOdd({...q,flush:closed()&&!closedNo(q)}),
+  ss.make={open,refuse:q=>q.what==='lid'?lidNo(J.justLid(q)):q.lid==='art'&&ss.art.no(q.art)?ss.art.no(q.art):L.no(q)||(q.lid==='flat'||q.lid==='branches')?L.no(q):tooOdd({...q,flush:closed()&&!closedNo(q)}),
     rim(q){if(q.what==='lid')return 0;if(q.lid==='branches')q={...q,lid:'flat'};if(!closed()||closedNo(q))return 0;return Math.max(RIM,Math.min(25.4,q.h-q.t-BASE,kept.mine.rim||19.05));}};
 })(window.SignShop);
 
@@ -12575,7 +12801,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
   const press=(b,on)=>b.setAttribute('aria-pressed',String(!!on));
   const CORNERS=[['rabbet','Rabbet'],['miter','Miter'],['finger','Finger']],cornerName=id=>CORNERS.find(c=>c[0]===id)[1];
-  const start=()=>({what:'box',edge:'over',lt:12.7,sides:'plain',corner:'rabbet',w:6*IN,d:4*IN,h:3*IN,t:9.525,wood:'maple',lid:'goosenecks',units:'in'});
+  const start=()=>({art:[],what:'box',edge:'over',lt:12.7,sides:'plain',corner:'rabbet',w:6*IN,d:4*IN,h:3*IN,t:9.525,wood:'maple',lid:'goosenecks',units:'in'});
   const still=matchMedia('(prefers-reduced-motion: reduce)');
 
   // ---- Working out the board ----
@@ -12671,7 +12897,8 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   const valid=q=>q&&dims.every(k=>Number.isFinite(q[k])&&q[k]>=range[k][0]-.01&&q[k]<=range[k][1]+.01)&&
     THICK.some(t=>t[1]===q.t)&&ss.wood.species.some(w=>w.id===q.wood)&&['in','mm'].includes(q.units)&&(q.lid===undefined||LIDS.some(l=>l.id===q.lid))&&(q.corner===undefined||CORNERS.some(c=>c[0]===q.corner))&&(q.sides===undefined||['plain','leaves'].includes(q.sides))&&['box','lid'].includes(q.what)&&['over','flush'].includes(q.edge);
   try{const raw={...start(),...JSON.parse(localStorage.getItem(KEY))};if(valid(raw)&&works(raw))s=raw;}catch{}
-  const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(s));}catch{}};
+  ss.art.load();s={...s,art:ss.art.clean(s.art)};
+  const store=()=>{ss.art.store(s.art);try{localStorage.setItem(KEY,JSON.stringify(s));}catch{}};
   const under=ss.ground.layer($('sbPreview'),'ground'),actor=ss.sheetView.create($('sbSolid')),over=ss.ground.layer($('sbPreview'),'rule'),canvas=$('sbBoard'),ctx=canvas.getContext('2d');
 
   // ---- Drawing ----
@@ -12756,7 +12983,8 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     group=key||'';$('sbUndo').disabled=false;
   }
   const show=k=>{const e=inputs[k];if(document.activeElement!==e||!e.dataset.typing)e.value=ss.bench.formatLength(s[k],s.units,false).replace(/^(\d+\.\d{3})\d+$/,'$1');};
-  const only_=()=>s.what==='lid';
+  const only_=()=>s.what==='lid',board_=()=>only_()?s.lt:Math.max(12.7,s.t),lid_=()=>{if(only_()){const j=ss.jobs.justLid(s);return [j.w,j.d];}const z=ss.jobs.lidSize(s);return [z.w,z.h];};
+  function pictures(){const [w,d]=lid_();ss.art.use(s.art,ss.jobs.lidDepth(board_()),w,d);}
   function refresh(){
     // A flat lid needs no router, so there is nothing to make here.
     if(only_()&&s.lid==='flat')s.lid='goosenecks';
@@ -12766,6 +12994,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     $('bigName').textContent=only_()?'How big is your box?':'How big?';$('edgeHint').textContent=s.units==='in'?'1/16 in past the box':'1.5 mm past the box';$('edgeHint').hidden=s.edge!=='over';
     clearTimeout(wait);clearTimeout(seek);wait=0;trouble=null;
     flash='';
+    pictures();
     changer.stop();top=s.lid;plan={...layout(s),lid:top,corner:s.corner,sides:s.sides,rim:ss.make.rim(s),just:only_()?ss.jobs.justLid(s):null};store();
     for(const k of dims)show(k);
     if(!plan.fits&&!only_()){
@@ -12777,7 +13006,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     }
     if(plan&&(!mat||mat.id!==s.wood)){
       const m=mat=ss.sheetView.material(s.wood);
-      ss.sheetView.loadWood(s.wood,img=>{m.image=img;if(m===mat){faces();queue();}});
+      ss.sheetView.loadWood(s.wood,img=>{m.image=img;if(m===mat){faces();queue();ss.art.sync();}});
     }
     focus='';if(busy&&view==='board')stop();at.board=1;
     for(const b of $('woodTray').children)press(b,b.dataset.wood===s.wood);
@@ -12794,12 +13023,13 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
       $('unitWord').textContent=s.units==='in'?'inches':'millimeters';
       $('less-'+k).disabled=s[k]<=a+.01||!!settled(k);$('plus-'+k).disabled=s[k]>=z-.01;
     }
-    enable();note();queue();
+    enable();note();queue();ss.art.sync();
   }
   function note(){
     const msg=$('sbMessage'),fix=$('sbFix'),box=$('note'),act=!flash&&!hint&&trouble?.fix;
     let text=s.sides==='leaves'||s.lid==='branches'?'The leaves are set flush into the wood. The router cuts both.':'Fits on one board, '+size(s.units,Math.min(plan.s.x,18*IN+3),Math.min(plan.s.y,18*IN+3))+' or bigger.',tone='good';
     if(only_()){const no=ss.make.refuse(s),j=plan.just;text=no||'Your lid comes out '+size(s.units,j.w,j.d)+'.';tone=no?'big':'good';}
+    if(s.lid==='art'&&!s.art.length){text='Add a picture and it goes on the lid.';tone='good';}
     if(hint){text=hint;tone='';}
     else if(flash){text=flash;tone='';}
     else if(trouble){text=trouble.text;tone='big';}
@@ -12880,7 +13110,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     b.onclick=()=>{
       if(view!=='solid')look('solid');
       if(s.lid===l.id)return;
-      remember();s.lid=l.id;store();wear(l.id);flash='';note();
+      remember();s.lid=l.id;store();wear(l.id);flash='';note();ss.art.sync();if(l.id==='art')$('art').scrollIntoView({block:'nearest'});
       for(const q of $('lidTray').children)press(q,q===b);
     };
     $('lidTray').append(b);
@@ -12907,6 +13137,11 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   for(const b of $('what').children)b.onclick=()=>{if(b.dataset.what===s.what)return;commit();remember();s={...s,what:b.dataset.what};camera=home();at.solid=1;look('solid');refresh();};
   for(const b of $('edge').children)b.onclick=()=>{if(b.dataset.edge===s.edge)return;commit();remember();s={...s,edge:b.dataset.edge};refresh();};
   $('sbReady').onclick=()=>{commit();ss.ready.open(s.units);};
+  ss.art.ui({list:()=>s.art,on:()=>s.lid==='art',lid:lid_,units:()=>s.units,mat:()=>mat,say,start:key=>remember(key),done:()=>refresh(),live(l,done){
+    s={...s,art:l,lid:'art'};if(done){if(view!=='solid')look('solid');refresh();return;}
+    // While he drags, a quick version of everything.
+    pictures();top='art';plan={...plan,lid:'art',lidFrom:undefined,just:only_()?ss.jobs.justLid(s):null};queue();ss.art.sync();
+  }});
   $('sbPlay').onclick=play;
   $('sbTime').oninput=()=>{stop();focus='';at[view]=+$('sbTime').value/1000;queue();};
   $('sbUndo').onclick=()=>{
@@ -12945,16 +13180,16 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   function give(name,url){const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();}
   function save(){
     commit();$('more').close();
-    const url=URL.createObjectURL(new Blob([JSON.stringify({...JSON.parse(math.serialize(plan.s,s.units)),lid:s.lid,corner:s.corner,sides:s.sides,what:s.what,edge:s.edge,lt:s.lt},null,2)+'\n'],{type:'application/json'}));
+    const url=URL.createObjectURL(new Blob([JSON.stringify({...JSON.parse(math.serialize(plan.s,s.units)),lid:s.lid,corner:s.corner,sides:s.sides,what:s.what,edge:s.edge,lt:s.lt,...(s.art.length?{art:s.art,pictures:ss.art.give(s.art)}:{})},null,2)+'\n'],{type:'application/json'}));
     give(woodName(s.wood)+' box.signbox',url);setTimeout(()=>URL.revokeObjectURL(url),60000);
     say('Saved. Look for it in Downloads.');
   }
   async function read(file){
     if(!file)return;
     try{
-      if(file.size>4096)throw 0;
-      const raw=JSON.parse(await file.text()),lid=raw.lid??'flat',corner=raw.corner??'rabbet',sides=raw.sides??'plain',{what='box',edge='over',lt=12.7}=raw;for(const k of ['what','edge','lt'])delete raw[k];delete raw.sides;delete raw.lid;delete raw.corner;const f=math.parse(JSON.stringify(raw)),t=THICK.reduce((a,b)=>Math.abs(b[1]-f.s.t)<Math.abs(a[1]-f.s.t)?b:a)[1];
-      const q={w:f.s.w,d:f.s.d,h:f.s.h,t,wood:f.s.wood,lid,corner,sides:corner==='miter'?sides:'plain',what,edge,lt,units:f.units};
+      if(file.size>4e6)throw 0;
+      const raw=JSON.parse(await file.text()),lid=raw.lid??'flat',corner=raw.corner??'rabbet',sides=raw.sides??'plain',{what='box',edge='over',lt=12.7}=raw;ss.art.take(raw.pictures);const art=ss.art.clean(raw.art);for(const k of ['what','edge','lt','art','pictures'])delete raw[k];delete raw.sides;delete raw.lid;delete raw.corner;const f=math.parse(JSON.stringify(raw)),t=THICK.reduce((a,b)=>Math.abs(b[1]-f.s.t)<Math.abs(a[1]-f.s.t)?b:a)[1];
+      const q={w:f.s.w,d:f.s.d,h:f.s.h,t,wood:f.s.wood,lid,corner,sides:corner==='miter'?sides:'plain',what,edge,lt,art,units:f.units};
       if(!valid(q)||!works(q))throw 0;
       remember();s=q;at.solid=1;look('solid');refresh();say('Opened your box.');
     }catch{say('That isn’t a box design file. Your box hasn’t changed.');}

@@ -347,7 +347,7 @@ button:active:enabled{opacity:.72}
 [data-table=wide] #penTools :is([data-tool=wide],[data-tool=carve],[data-tool=vee],[data-tool=flat]) i{clip-path:polygon(0 0,58% 0,100% 100%,42% 100%)}[data-table=wide] #penTools [data-tool=pencil] i{clip-path:polygon(60% 0,100% 0,40% 100%,0 100%)}
 
 /* The hand. */
-#penHand{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:64px;height:64px;flex:none;border-radius:8px;background:var(--press);font-size:16px;font-weight:600;line-height:1}#penHand svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#penHand[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+:is(#penHand,#penPic){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:64px;height:64px;flex:none;border-radius:8px;background:var(--press);font-size:16px;font-weight:600;line-height:1}:is(#penHand,#penPic) svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}:is(#penHand,#penPic)[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 #artPen{padding-left:12px;gap:18px}#penShape{display:flex;align-items:center;gap:20px}#penShape[hidden],#shapeMuch[hidden],#pullTag[hidden]{display:none}#artPen:has(#penShape:not([hidden])) #penHead{display:none}
 #shapeUp{display:block;min-height:0;border:0;padding:0;margin:0}#shapeUp>span{display:block;margin-bottom:6px}#shapeUp>div{display:flex;align-items:center;gap:4px}#shapeUp button{width:44px;height:44px;border-radius:6px;background:var(--press);font-size:22px;font-weight:600}#shapeUp output{width:150px;text-align:center;font-size:17px;font-weight:600;white-space:nowrap}
 #shapeTops{display:flex;gap:8px}#shapeTops button{display:block;text-align:center;height:auto;min-height:0;border-radius:8px;padding:5px 5px 7px;font-size:16px;font-weight:600;line-height:1;background:var(--press)}#shapeTops canvas{display:block;width:72px;height:46px;border-radius:5px;margin-bottom:7px}#shapeTops button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
@@ -355,10 +355,19 @@ button:active:enabled{opacity:.72}
 #pullTag{position:absolute;z-index:6;transform:translate(-50%,-100%);background:var(--paper);color:var(--ink);font-size:18px;font-weight:600;line-height:1;padding:10px 13px;border-radius:6px;white-space:nowrap;pointer-events:none}
 #sbPreview[data-bench] #sbSolid[data-pen=grab]{cursor:ns-resize}
 @media(max-width:1100px) and (min-width:761px){#artPen{gap:12px}#penShape{gap:12px}#shapeUp output{width:128px}#shapeTops canvas{width:60px;height:39px}#shapeMuch .mk-slide{width:170px}}
-@media(max-width:760px){#penHand{flex-direction:row;height:44px;width:auto;padding:0 14px;gap:8px}#penHand svg{width:22px;height:22px}#penHead{width:auto;flex:1}#penShape{width:100%;flex-wrap:wrap;gap:10px 14px}#shapeUp{flex:1}#shapeUp>span{display:none}#shapeUp>div{justify-content:space-between}#shapeTops{width:100%;gap:6px}#shapeTops button{flex:1;padding:4px 4px 7px}#shapeTops canvas{width:100%;height:auto}#shapeMuch{width:100%}#shapeMuch .mk-slide{width:auto}
- #artPen:has(#penShape:not([hidden])){gap:10px 14px}#artPen:has(#penShape:not([hidden])) #penHand{display:none}#artPen{padding-left:16px}#pullTag{font-size:16px}}
+@media(max-width:760px){:is(#penHand,#penPic){flex-direction:row;height:44px;width:auto;padding:0 14px;gap:8px}:is(#penHand,#penPic) svg{width:22px;height:22px}#penHead{width:auto;flex:1}#penShape{width:100%;flex-wrap:wrap;gap:10px 14px}#shapeUp{flex:1}#shapeUp>span{display:none}#shapeUp>div{justify-content:space-between}#shapeTops{width:100%;gap:6px}#shapeTops button{flex:1;padding:4px 4px 7px}#shapeTops canvas{width:100%;height:auto}#shapeMuch{width:100%}#shapeMuch .mk-slide{width:auto}
+ #artPen:has(#penShape:not([hidden])){gap:10px 14px}#artPen:has(#penShape:not([hidden])) :is(#penHand,#penPic),#artPen:has(#penPicture:not([hidden])) :is(#penHand,#penPic){display:none}#artPen{padding-left:16px}#pullTag{font-size:16px}}
 @media(max-width:900px) and (min-width:761px){#shapeUp output{width:112px;font-size:16px}#shapeTops canvas{width:54px;height:35px}#shapeTops{gap:6px}#shapeTops button{padding:4px 4px 6px;font-size:15px}#shapeMuch .mk-slide{width:150px}#shapeMuch output{font-size:15px}}
 @media(max-width:760px){#artPen:has(#penAll:not([hidden])) #penHead p,#artPen:has(#penClear:not([hidden])) #penHead{display:none}#artPen #penAll,#artPen #penClear{height:44px;flex:none;padding:0 14px;font-size:17px}#artPen #penClear{flex:1}#penCarve{order:2}}
+/* A picture on the bench. */
+#penPic{margin-left:-10px}#penPicture{display:flex;align-items:center;gap:18px}#penPicture[hidden]{display:none}#artPen:has(#penPicture:not([hidden])) #penHead{display:none}#picSide{width:150px;height:64px;display:block}
+#picDeep .mk-slide{margin:0;padding:0;border:0;width:236px}#picDeep .mk-slide>div:first-child{margin-bottom:0}#picDeep output{font-size:17px}#picLeft{margin:2px 0 0;font-size:16px;line-height:1.2;color:var(--soft);white-space:nowrap}
+#picPairs{display:flex;flex-direction:column;gap:6px}#picPairs .sb-pair{display:grid;grid-template-columns:1fr 1fr;gap:6px}#picPairs button{height:38px;min-height:0;padding:0 12px;font-size:16px;white-space:nowrap}
+#picCarve{height:56px;border-radius:6px;padding:0 20px;font-size:18px;font-weight:600;background:var(--ink);color:var(--paper);white-space:nowrap}#sbPreview[data-bench] #sbSolid[data-pen=move]{cursor:move}
+@media(max-width:1100px) and (min-width:761px){#penPic{margin-left:-4px}#picSide{display:none}#penPicture{gap:12px}#picDeep .mk-slide{width:200px}}
+@media(max-width:900px) and (min-width:761px){#picDeep .mk-slide{width:180px}#picPairs button{padding:0 8px;font-size:15px}#picCarve{padding:0 14px}}
+@media(max-width:760px){#penPic{margin-left:0}#penPicture{width:100%;flex-wrap:wrap;gap:10px 14px}#picSide{width:92px;height:56px;object-fit:fill}#picDeep{flex:1;min-width:0}#picDeep .mk-slide{width:auto}#picPairs{width:100%;flex-direction:row}#picPairs .sb-pair{flex:1}#picPairs button{padding:0 4px;font-size:15px;height:42px}#picCarve{width:100%;height:50px}}
+@media(max-width:760px){#artPen{gap:8px 10px}:is(#penHand,#penPic){padding:0 12px;gap:6px}#artPen:has(#penCarve[hidden]):has(#penAll[hidden]) #penHead{width:100%;flex:none;order:1}#artPen:has(#penAll:not([hidden])) #penHead{display:none}#artPen #penAll,#artPen #penClear{flex:1;padding:0 6px;font-size:16px}#penClear span{display:none}}
 /* A new box: the size, the wood, then straight to the pencil. */
 #fresh{width:min(1060px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:10px;background:var(--paper);color:var(--ink);overflow:auto}
 #fresh[open]{display:grid;grid-template-columns:1fr 420px}
@@ -444,6 +453,7 @@ button:active:enabled{opacity:.72}
             <div id="penTools" role="group" aria-label="Tools"><button type="button" data-tool="pencil"><i></i><span>Pencil</span></button><button type="button" data-tool="rub"><i></i><span>Eraser</span></button><button type="button" data-tool="sand"><i></i><span>Sanding block</span></button><button type="button" data-tool="brush"><i></i><span>Brush</span></button><button type="button" data-tool="wide"><i></i><span>Wide</span></button><button type="button" data-tool="carve"><i></i><span>Round</span></button><button type="button" data-tool="vee"><i></i><span>V</span></button><button type="button" data-tool="flat"><i></i><span>Flat</span></button></div>
             <button type="button" id="lamp" role="slider" aria-label="Lamp. Drag it to move the light" aria-valuemin="1" aria-valuemax="5" aria-valuenow="1"><span>Drag the lamp</span></button>
             <button type="button" id="penHand" data-tool="hand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>Hand</button>
+            <button type="button" id="penPic" data-tool="pic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>Picture</button>
             <div id="penHead"><b id="penName"></b><p id="penSay"></p></div>
             <div id="penCarve">
               <div class="mk-slide"><div><label for="art-line">How wide</label><output id="artOut-line" for="art-line"></output></div><div class="mk-track"><button type="button" data-art-step="line" data-by="-1" aria-label="Less how wide">−</button><input type="range" id="art-line" min="2" max="12" step="1"><button type="button" data-art-step="line" data-by="1" aria-label="More how wide">+</button></div></div>
@@ -454,14 +464,20 @@ button:active:enabled{opacity:.72}
               <div id="shapeTops" role="group" aria-label="The top"><button type="button" data-top="flat"><canvas width="124" height="80" aria-hidden="true"></canvas>Flat</button><button type="button" data-top="round"><canvas width="124" height="80" aria-hidden="true"></canvas>Rounded</button><button type="button" data-top="tilt"><canvas width="124" height="80" aria-hidden="true"></canvas>Tilted</button><button type="button" data-top="smooth"><canvas width="124" height="80" aria-hidden="true"></canvas>Smooth</button></div>
               <div id="shapeMuch"><div class="mk-slide"><div><label for="art-much">How round</label><output id="artOut-much" for="art-much"></output></div><div class="mk-track"><button type="button" data-art-step="much" data-by="-1" aria-label="Less how round">−</button><input type="range" id="art-much" min="5" max="100" step="1"><button type="button" data-art-step="much" data-by="1" aria-label="More how round">+</button></div></div></div>
             </div>
+            <div id="penPicture" hidden>
+              <canvas id="picSide" width="300" height="128" role="img"></canvas>
+              <div id="picDeep"><div class="mk-slide"><div><label for="art-deep">Depth</label><output id="artOut-deep" for="art-deep"></output></div><div class="mk-track"><button type="button" data-art-step="deep" data-by="-1" aria-label="Less depth">−</button><input type="range" id="art-deep" min="5" max="40" step="1"><button type="button" data-art-step="deep" data-by="1" aria-label="More depth">+</button></div></div><p id="picLeft"></p></div>
+              <div id="picPairs"><div class="sb-pair" role="group" aria-label="Carving"><button type="button" data-pic="up:0">Cut in</button><button type="button" data-pic="up:1">Stands up</button></div><div class="sb-pair" role="group" aria-label="Look"><button type="button" data-pic="shaded:0">Simple</button><button type="button" data-pic="shaded:1">Shaded</button></div></div>
+              <button type="button" id="picCarve">Start carving</button>
+            </div>
             <button type="button" id="penAll">Carve my sketch</button>
-            <button type="button" id="penClear">Lower the wood around it</button>
+            <button type="button" id="penClear">Lower <span>the wood </span>around it</button>
             <div id="penTop"><button type="button" id="penClose">Closer</button><button type="button" id="artBack">Undo</button><button type="button" id="artDone">Done</button></div>
           </div>
           <input type="file" id="artFile" accept="image/*" hidden>
           <div id="artTools" hidden>
             <div class="line"><span id="artUpName">Carving</span><div class="sb-pair" role="group" aria-labelledby="artUpName"><button type="button" data-art="up:0">Cut in</button><button type="button" data-art="up:1">Stands up</button></div></div>
-            <div class="mk-slide"><div><label for="art-depth">Depth</label><output id="artOut-depth" for="art-depth"></output></div><div class="mk-track"><button type="button" data-art-step="depth" data-by="-1" aria-label="Less depth">−</button><input type="range" id="art-depth" min="20" max="100" step="1"><button type="button" data-art-step="depth" data-by="1" aria-label="More depth">+</button></div></div><div class="mk-slide"><div><label for="art-size">Size<small>the longest way</small></label><output id="artOut-size" for="art-size"></output></div><div class="mk-track"><button type="button" data-art-step="size" data-by="-1" aria-label="Less size">−</button><input type="range" id="art-size" min="10" max="250" step="1"><button type="button" data-art-step="size" data-by="1" aria-label="More size">+</button></div></div><div class="mk-slide"><div><label for="art-turn">Turn</label><output id="artOut-turn" for="art-turn"></output></div><div class="mk-track"><button type="button" data-art-step="turn" data-by="-1" aria-label="Less turn">−</button><input type="range" id="art-turn" min="-180" max="180" step="1"><button type="button" data-art-step="turn" data-by="1" aria-label="More turn">+</button></div></div>
+            <div class="mk-slide"><div><label for="art-depth">Depth<small>how far through the wood</small></label><output id="artOut-depth" for="art-depth"></output></div><div class="mk-track"><button type="button" data-art-step="depth" data-by="-1" aria-label="Less depth">−</button><input type="range" id="art-depth" min="5" max="40" step="1"><button type="button" data-art-step="depth" data-by="1" aria-label="More depth">+</button></div></div><div class="mk-slide"><div><label for="art-size">Size<small>the longest way</small></label><output id="artOut-size" for="art-size"></output></div><div class="mk-track"><button type="button" data-art-step="size" data-by="-1" aria-label="Less size">−</button><input type="range" id="art-size" min="10" max="250" step="1"><button type="button" data-art-step="size" data-by="1" aria-label="More size">+</button></div></div><div class="mk-slide"><div><label for="art-turn">Turn</label><output id="artOut-turn" for="art-turn"></output></div><div class="mk-track"><button type="button" data-art-step="turn" data-by="-1" aria-label="Less turn">−</button><input type="range" id="art-turn" min="-180" max="180" step="1"><button type="button" data-art-step="turn" data-by="1" aria-label="More turn">+</button></div></div>
             <div class="line" id="artLook"><span id="artLookName">Look</span><div class="sb-pair" role="group" aria-labelledby="artLookName"><button type="button" data-art="shaded:0">Simple</button><button type="button" data-art="shaded:1">Shaded</button></div></div>
             <div class="mk-slide" id="artLevel"><div><label for="art-level">How much shows</label><output id="artOut-level" for="art-level"></output></div><div class="mk-track"><button type="button" data-art-step="level" data-by="-1" aria-label="Less how much shows">−</button><input type="range" id="art-level" min="5" max="95" step="1"><button type="button" data-art-step="level" data-by="1" aria-label="More how much shows">+</button></div></div>
             <div class="artAdd three"><button type="button" id="artSwap">Swap light and dark</button><button type="button" id="artCenter">Center</button><button type="button" id="artOff">Take off</button></div>
@@ -11136,7 +11152,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
 (function(ss){
   'use strict';
   const {info,pics}=ss.tablePics,$=id=>document.getElementById(id),clamp=(n,a,b)=>Math.min(b,Math.max(a,n)),IN=25.4;
-  const NAMES={hand:'Your hand',pencil:'Pencil',rub:'Eraser',sand:'Sanding block',brush:'Brush',wide:'Wide gouge',carve:'Round gouge',vee:'V gouge',flat:'Flat chisel'};
+  const NAMES={hand:'Your hand',pic:'Picture',pencil:'Pencil',rub:'Eraser',sand:'Sanding block',brush:'Brush',wide:'Wide gouge',carve:'Round gouge',vee:'V gouge',flat:'Flat chisel'};
   // How big a box can be on the bench, in inches of the picture. Every box is shown as big as fits.
   const ROOM={wide:[9.9,6.9,5],tall:[9.6,7.4,4.6]};
   const still=matchMedia('(prefers-reduced-motion: reduce)');
@@ -11443,8 +11459,8 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   // ---- One height map ----
   let lidW=150,lidD=100;const use=(l,d,w,h)=>{list=l||[];if(d)deep=d;if(w){lidW=w;lidD=h;}},key=()=>list.length?JSON.stringify([list,deep,rough]):'none';
   const sizeOf=(q,w,d)=>{const p=images.get(q.id),L=q.size*Math.min(w,d),m=Math.max(p.w,p.h);return [L*p.w/m,L*p.h/m];};
-  function build(w,d){
-    const cell=rough===2?.7:rough?1:Math.max(CELL,Math.max(w,d)/520),W=Math.ceil(w/cell)+1,H=Math.ceil(d/cell)+1,ground=Math.max(0,...list.filter(q=>q.up).map(q=>q.depth)),z=new Float32Array(W*H).fill(-ground);
+  function build(w,d,raw){
+    const cell=raw?CELL:rough===2?.7:rough?1:Math.max(CELL,Math.max(w,d)/520),W=Math.ceil(w/cell)+1,H=Math.ceil(d/cell)+1,ground=Math.max(0,...list.filter(q=>q.up).map(q=>q.depth)),z=new Float32Array(W*H).fill(-ground);
     for(const up of [true,false])for(const q of list){
       if(q.up!==up)continue;const p=images.get(q.id);if(!p)continue;
       const [pw,ph]=sizeOf(q,w,d),a=q.turn*Math.PI/180,c=Math.cos(a),s=Math.sin(a),X=q.x*w,Y=q.y*d,rx=(Math.abs(c)*pw+Math.abs(s)*ph)/2+cell,ry=(Math.abs(s)*pw+Math.abs(c)*ph)/2+cell,k=p.w/pw,T=q.level*255;
@@ -11462,7 +11478,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
       }
     }
     // What a round bit leaves behind in corners and thin lines.
-    if(!rough&&list.length){
+    if(!raw&&!rough&&list.length){
       const r=Math.floor(BALL/cell),O=[];for(let b=-r;b<=r;b++)for(let a=-r;a<=r;a++){const m=Math.hypot(a,b)*cell;if(m<=BALL)O.push([a,b,(BALL-Math.sqrt(BALL*BALL-m*m))/deep]);}
       const pass=(src,way)=>{const out=new Float32Array(W*H).fill(way>0?-9:9);for(const [a,b,h] of O)for(let j=Math.max(0,-b);j<Math.min(H,H-b);j++)for(let i=Math.max(0,-a),e=Math.min(W,W-a);i<e;i++){const n=src[(j+b)*W+i+a]-way*h,o=j*W+i;if(way>0?n>out[o]:n<out[o])out[o]=n;}return out;};
       z.set(pass(pass(z,1),-1));
@@ -11488,16 +11504,19 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
     const ids=[...new Set(l.map(q=>q.id))].sort().join();if(ids===stored)return true;
     try{localStorage.setItem(KEY,JSON.stringify(give(l)));stored=ids;return true;}catch{return false;}
   }
-  const SL={depth:['Depth',20,100,5],size:['Size',10,250,2],turn:['Turn',-180,180,5],level:['How much shows',5,95,2]};
-  const shows=(k,q)=>{const [w,d]=api.lid(),u=api.units();if(k==='depth')return u==='in'?ss.bench.formatLength(Math.max(1,Math.round(q.depth*deep/25.4*32))/32*25.4,'in',false)+' in':(q.depth*deep).toFixed(1)+' mm';if(k==='size'){const n=Math.max(...sizeOf(q,w,d));return u==='in'?ss.bench.formatLength(Math.round(n/3.175)*3.175,'in',false)+' in':Math.round(n)+' mm';}return k==='turn'?Math.round(q.turn)+'°':'';};
-  const valueOf=(k,q)=>k==='turn'?q.turn:k==='level'?100-q.level*100:q[k]*100,fromSlide=(k,v)=>k==='turn'?v:k==='level'?1-v/100:v/100;
+  // Depth is told as how far through the wood it goes. The most is whatever keeps the lid strong.
+  const through=n=>n*deep/api.thick()*100,most=()=>Math.floor(through(1)+1e-6),least=()=>Math.ceil(through(LEAST)-1e-6),pct=n=>Math.min(most(),Math.round(through(n))),share=v=>v>=most()?1:clamp(v/100*api.thick()/deep,LEAST,1);
+  const inches=v=>api.units()==='in'?ss.bench.formatLength(Math.max(1,Math.round(v/25.4*32))/32*25.4,'in',false)+' in':v.toFixed(1)+' mm';
+  const SL={depth:['Depth',0,100,1],size:['Size',10,250,2],turn:['Turn',-180,180,5],level:['How much shows',5,95,2]};
+  const shows=(k,q)=>{const [w,d]=api.lid(),u=api.units();if(k==='depth')return pct(q.depth)+'%, '+inches(q.depth*deep);if(k==='size'){const n=Math.max(...sizeOf(q,w,d));return u==='in'?ss.bench.formatLength(Math.round(n/3.175)*3.175,'in',false)+' in':Math.round(n)+' mm';}return k==='turn'?Math.round(q.turn)+'°':'';};
+  const valueOf=(k,q)=>k==='depth'?pct(q.depth):k==='turn'?q.turn:k==='level'?100-q.level*100:q[k]*100,fromSlide=(k,v)=>k==='depth'?share(v):k==='turn'?v:k==='level'?1-v/100:v/100;
   const set=(part,done)=>{const l=api.list().map((q,i)=>i===sel?{...q,...part}:q);api.live(l,done);};
   function sync(){
     const l=api.list(),here=api.on();$('art').hidden=!here;tile();drafted=here&&api.sketch().length>0;const mine=here&&!!pen||(l.length?l.every(q=>q.id[0]==='c'):drafted);
     for(const [b,v] of [[$('drawIt'),here&&mine],[document.querySelector('[data-lid=art]'),here&&!mine]])b?.setAttribute('aria-pressed',String(v));inkSoon();if(!here){stopPen();return;}
     sel=clamp(sel,0,Math.max(0,l.length-1));const q=l[sel],[w,d]=api.lid();
-    if(pen&&(pen.w!==w||pen.d!==d))stopPen();if(pen&&carved()>=0)sel=carved();
-    $('artPad').hidden=!l.length||!!pen;$('sheetBox').toggleAttribute('data-pen',!!pen);$('artTools').hidden=!l.length||!!pen;$('artHow').hidden=!!l.length||!!pen;$('artPen').hidden=!pen;$('artAdd').parentElement.hidden=$('artBox').hidden=!!pen;for(const b of $('penTools').children)b.setAttribute('aria-pressed',String(b.dataset.tool===pen?.tool));for(const b of $('penDeep').children)b.setAttribute('aria-pressed',String(+b.dataset.deep===force));$('penCarve').hidden=!cuts();$('penName').textContent=ss.table.NAMES[pen?.tool]||'';$('penClear').hidden=!drafted||pen?.tool!=='flat';regrip();handBar();$('penAll').hidden=!drafted||!['pencil','wide','carve','vee'].includes(pen?.tool);$('penSay').textContent=SAY[pen?.tool]||'';$('art').toggleAttribute('data-pen',!!pen);$('sbPreview').toggleAttribute('data-pen',!!pen);
+    if(pen&&(pen.w!==w||pen.d!==d))stopPen();if(pen?.tool==='pic'&&!flats(l).length){pen.tool='pencil';ss.table.pick('pencil');}if(pen){if(pen.tool!=='pic'){if(carved()>=0)sel=carved();}else if(l[sel]?.id[0]==='c')sel=l.findLastIndex(q=>q.id[0]!=='c');}
+    $('artPad').hidden=!l.length||!!pen;$('sheetBox').toggleAttribute('data-pen',!!pen);$('artTools').hidden=!l.length||!!pen;$('artHow').hidden=!!l.length||!!pen;$('artPen').hidden=!pen;$('artAdd').parentElement.hidden=$('artBox').hidden=!!pen;for(const b of $('penTools').children)b.setAttribute('aria-pressed',String(b.dataset.tool===pen?.tool));for(const b of $('penDeep').children)b.setAttribute('aria-pressed',String(+b.dataset.deep===force));$('penCarve').hidden=!cuts();$('penName').textContent=ss.table.NAMES[pen?.tool]||'';$('penClear').hidden=!drafted||pen?.tool!=='flat';regrip();handBar();picBar();$('penAll').hidden=!drafted||!['pencil','wide','carve','vee'].includes(pen?.tool);$('penSay').textContent=SAY[pen?.tool]||'';$('art').toggleAttribute('data-pen',!!pen);$('sbPreview').toggleAttribute('data-pen',!!pen);
     if(pen){const t=thick();$('art-line').value=t;$('artOut-line').textContent=api.units()==='in'?ss.bench.formatLength(t*1.5875,'in',false)+' in':(t*1.5875).toFixed(1)+' mm';}
     $('artAdd').textContent=l.length?'Add another':'Choose a picture';$('artAdd').disabled=$('artPaste').disabled=$('artDraw').disabled=l.length>=MOST;
     const row=$('artRow');row.hidden=l.length<2||!!pen;row.replaceChildren(...l.map((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i+1;b.setAttribute('aria-label','Picture '+(i+1));b.setAttribute('aria-pressed',String(i===sel));b.onclick=()=>{sel=i;sync();};return b;}));
@@ -11507,6 +11526,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
     }
     if(!q)return;
     for(const b of $('artTools').querySelectorAll('[data-art]')){const [k,v]=b.dataset.art.split(':');b.setAttribute('aria-pressed',String(q[k]===(v==='1')));}
+    for(const e of [$('art-depth'),$('art-deep')]){e.min=least();e.max=most();}
     for(const k in SL){const e=$('art-'+k),t=shows(k,q);if(document.activeElement!==e||!drag)e.value=valueOf(k,q);$('artOut-'+k).textContent=t;if(t)e.setAttribute('aria-valuetext',t);}
     $('artLevel').hidden=q.shaded||q.id[0]==='d';$('artLook').hidden=$('artSwap').hidden=q.id[0]==='c';
     const [pw,ph]=sizeOf(q,w,d),s=$('artBox').style;s.width=pw/w*100+'%';s.height=ph/d*100+'%';s.left=q.x*100+'%';s.top=q.y*100+'%';s.transform='translate(-50%,-50%) rotate('+q.turn+'deg)';
@@ -11529,8 +11549,8 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
       const l=api.list(),q={id:p.id,x:.5,y:.5,size:l.length?.45:.7,turn:0,depth:.5,up:false,shaded:false,swap:false,level:round(p.level)};
       if(l.length){const spots=[[.25,.5],[.75,.5],[.5,.25],[.5,.75],[.25,.25],[.75,.75],[.75,.25],[.25,.75]];[q.x,q.y]=spots.find(([x,y])=>!l.some(o=>Math.hypot(o.x-x,o.y-y)<.12))||[.5,.5];}
       if(!store([...l,q])){api.say('There isn’t room to keep another picture. Take one off first.');return;}
-      sel=l.length;api.start();api.live([...l,q],true);api.say(p.photo?'It’s on. Photos are tricky, so try How much shows, or Shaded.':'It’s on the lid. Drag it where you want it.');
-      $('artPad').scrollIntoView({block:'nearest'});
+      sel=l.length;api.start();if(pen){pen.tool='pic';grab=null;ss.table.pick('pic',true);}api.live([...l,q],true);api.say(p.photo?pen?'It’s on. For a photo, try Shaded.':'It’s on. Photos are tricky, so try How much shows, or Shaded.':'It’s on the lid. Drag it where you want it.');
+      if(!pen)$('artPad').scrollIntoView({block:'nearest'});
     }catch{api.say('That file isn’t a picture this can open. Try a PNG or a JPG.');}
     finally{URL.revokeObjectURL(url);}
   }
@@ -11676,17 +11696,17 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
     inking=0;const c=over,k=Math.min(2,devicePixelRatio||1),W=Math.max(1,Math.round(c.clientWidth*k)),H=Math.max(1,Math.round(c.clientHeight*k));if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
     const g=c.getContext('2d');g.clearRect(0,0,W,H);const f=api.on()&&face();if(!f||!above(f))return;const s=W/f.V.w,lines=api.sketch().map(toMm);
     if(line&&pen?.tool==='pencil')lines.push(line.pts);if(lines.length)pencil(g,f,lines,s);
-    if(pen?.tool==='hand')lit(g,f,s,k);tag(f);
-    if(pen&&mouse&&!['pencil','brush','hand'].includes(pen.tool)){const R=reach();g.beginPath();for(let i=0;i<=40;i++){const q=f.at(mouse[0]+R*Math.cos(i*Math.PI/20),mouse[1]+R*Math.sin(i*Math.PI/20));g[i?'lineTo':'moveTo'](q[0]*s,q[1]*s);}g.lineWidth=3.5*k;g.strokeStyle='#24170d';g.globalAlpha=.75;g.stroke();g.lineWidth=1.5*k;g.strokeStyle='#eef2f0';g.globalAlpha=1;g.stroke();}
+    if(pen?.tool==='hand')lit(g,f,s,k);if(pen?.tool==='pic')frame(g,f,s,k);tag(f);
+    if(pen&&mouse&&!['pencil','brush','hand','pic'].includes(pen.tool)){const R=reach();g.beginPath();for(let i=0;i<=40;i++){const q=f.at(mouse[0]+R*Math.cos(i*Math.PI/20),mouse[1]+R*Math.sin(i*Math.PI/20));g[i?'lineTo':'moveTo'](q[0]*s,q[1]*s);}g.lineWidth=3.5*k;g.strokeStyle='#24170d';g.globalAlpha=.75;g.stroke();g.lineWidth=1.5*k;g.strokeStyle='#eef2f0';g.globalAlpha=1;g.stroke();}
     ss.table.flying(g,k);
   }
   let inking=0;const inkSoon=()=>{if(!inking)inking=requestAnimationFrame(wet);};
   function shave(p,from){const f=face();if(!f)return;const a=f.at(...p),b=f.at(...from),r=$('sbSolid').clientWidth/f.V.w;ss.table.shave(a[0]*r,a[1]*r,a[0]-b[0],a[1]-b[1],.55+thick()*.07);}
 
-  const SAY={hand:'Touch a part of the lid. Pull it up or push it down.',pencil:'Sketch right on the lid. Pencil never gets cut.',rub:'Rubs out pencil. Undo takes back a cut.',sand:'Rub an edge to soften it.',brush:'Sweep the shavings off the bench.',wide:'Broad, shallow cuts. Go over one again to make it deeper.',carve:'The everyday gouge. Go over a cut again to make it deeper.',vee:'Fine lines and veins.',flat:'Takes the wood down to an even level, so shapes stand up.'};
+  const SAY={pic:'Drag it where you want it.',hand:'Touch a part of the lid. Pull it up or push it down.',pencil:'Sketch right on the lid. Pencil never gets cut.',rub:'Rubs out pencil. Undo takes back a cut.',sand:'Rub an edge to soften it.',brush:'Sweep the shavings off the bench.',wide:'Broad, shallow cuts. Go over one again to make it deeper.',carve:'The everyday gouge. Go over a cut again to make it deeper.',vee:'Fine lines and veins.',flat:'Takes the wood down to an even level, so shapes stand up.'};
   function startPen(tool){
     if(full()){api.say('That’s the most pictures one lid can hold. Take one off to draw.');return false;}
-    const [w,d]=api.lid();pen={tool:tool||(api.sketch().length||carved()>=0?'carve':'pencil'),w,d};ss.table.open();api.aim(true);ss.table.pick(pen.tool);sync();api.note();$('sbFields').scrollTop=0;return true;
+    const [w,d]=api.lid();pen={tool:tool||(flats(api.list()).length?'pic':api.sketch().length||carved()>=0?'carve':'pencil'),w,d};ss.table.open();api.aim(true);ss.table.pick(pen.tool);sync();api.note();$('sbFields').scrollTop=0;return true;
   }
   function stopPen(){if(!pen)return;pen=null;line=null;grab=pull=null;mouse=null;rough=false;$('sbSolid').removeAttribute('data-pen');ss.table.close();api.aim(false);api.note();inkSoon();}
   // One stroke, from the first touch to letting go.
@@ -11725,6 +11745,68 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
     const s=api.sketch();if(!s.length)return;const was=pen.tool;if(!cuts()||was==='flat')pen.tool='carve';if(full()){pen.tool=was;api.say('That’s the most pictures one lid can hold. Take one off first.');return;}
     api.start();commitCut(plane(),s.map(toMm),[]);ss.table.pick(pen.tool);sync();api.say('Carved. Undo brings the pencil back.');
   }
+  // ---- A picture on the bench: place it, choose how deep, then carve on ----
+  const flats=l=>l.filter(q=>q.id[0]!=='c'),DOT={size:[1,1],turn:[0,-1],off:[1,-1]};let shift=null;
+  // The corners of a picture and the dots for changing it, on the lid.
+  function corner(q,u,v,out=0){const {w,d}=mid(),[pw,ph]=sizeOf(q,w,d),t=q.turn*Math.PI/180,x=u*pw/2,y=v*ph/2+v*out;return [q.x*w+x*Math.cos(t)-y*Math.sin(t),q.y*d+x*Math.sin(t)+y*Math.cos(t)];}
+  const dot=(f,q,n)=>f.at(...corner(q,...DOT[n],n==='turn'?Math.min(f.w,f.d)*.07:0));
+  function frame(g,f,s,k){
+    const q=api.list()[sel];if(!q||q.id[0]==='c')return;const line=p=>{g.beginPath();p.forEach((a,i)=>g[i?'lineTo':'moveTo'](a[0]*s,a[1]*s));};
+    const c=[[-1,-1],[1,-1],[1,1],[-1,1],[-1,-1]].map(([u,v])=>f.at(...corner(q,u,v))),stalk=[f.at(...corner(q,0,-1)),dot(f,q,'turn')];g.lineJoin='round';
+    for(const [w,c_] of [[4.5,'rgba(12,18,34,.6)'],[2,'rgba(178,204,255,1)']]){g.lineWidth=w*k;g.strokeStyle=c_;line(c);g.stroke();line(stalk);g.stroke();}
+    if(shift?.began)return;for(const n in DOT){const p=dot(f,q,n),x=p[0]*s,y=p[1]*s;g.beginPath();g.arc(x,y,12*k,0,7);g.fillStyle='rgba(178,204,255,1)';g.fill();g.lineWidth=2.2*k;g.strokeStyle='rgba(12,18,34,.85)';g.stroke();g.beginPath();
+      const L=(...l)=>l.forEach((v,i)=>g[i%3===0?'moveTo':'lineTo'](x+v[0]*k,y+v[1]*k));if(n==='off'){L([-4,-4],[4,4],[4,4]);L([4,-4],[-4,4],[-4,4]);}else if(n==='size'){L([-1,-4.5],[-4.5,-4.5],[-4.5,-1]);L([1,4.5],[4.5,4.5],[4.5,1]);g.moveTo(x-4*k,y-4*k);g.lineTo(x+4*k,y+4*k);}else{g.arc(x,y,5*k,-2.2,2.4);g.moveTo(x-6*k,y+1*k);g.lineTo(x-3.4*k,y+3.8*k);g.lineTo(x-.6*k,y+.8*k);}g.stroke();}
+  }
+  const within=(q,x,y)=>{const [w,d]=api.lid(),[a,b]=sizeOf(q,w,d),t=q.turn*Math.PI/180,dx=x-q.x*w,dy=y-q.y*d;return Math.abs(dx*Math.cos(t)+dy*Math.sin(t))<=a/2&&Math.abs(dy*Math.cos(t)-dx*Math.sin(t))<=b/2;};
+  function picDown(e){
+    const f=face(),p=hit(e);if(!f||!p)return false;const r=$('sbSolid').getBoundingClientRect(),z=r.width/f.V.w,X=e.clientX-r.left,Y=e.clientY-r.top,l=api.list(),[w,d]=api.lid();let how='';
+    const q0=l[sel];if(q0&&q0.id[0]!=='c'){let best=e.pointerType==='mouse'?20:28;for(const n in DOT){const a=dot(f,q0,n),m=Math.hypot(a[0]*z-X,a[1]*z-Y);if(m<best){best=m;how=n;}}}
+    if(how==='off'){takeOff();return true;}
+    if(!how){if(!q0||!within(q0,...p)){const i=l.findLastIndex(q=>q.id[0]!=='c'&&within(q,...p));if(i<0)return on(p,w,d);sel=i;sync();}how='move';}
+    const q=l[sel];shift={by:e.pointerId,how,p,q,r:Math.hypot(p[0]-q.x*w,p[1]-q.y*d),a:Math.atan2(p[1]-q.y*d,p[0]-q.x*w)};return true;
+  }
+  function picMove(e){
+    const p=hit(e),g=shift;if(!p)return;const [w,d]=api.lid(),q=g.q;if(!g.began){if(Math.hypot(p[0]-g.p[0],p[1]-g.p[1])<Math.min(w,d)*.008)return;g.began=true;api.start();rough=true;}
+    if(g.how==='move'){let x=clamp(q.x+(p[0]-g.p[0])/w,0,1),y=clamp(q.y+(p[1]-g.p[1])/d,0,1);if(Math.abs(x-.5)*w<w*.018)x=.5;if(Math.abs(y-.5)*d<w*.018)y=.5;g.part={x:round(x),y:round(y)};}
+    if(g.how==='size')g.part={size:round(clamp(q.size*Math.hypot(p[0]-q.x*w,p[1]-q.y*d)/Math.max(1,g.r),.1,2.5))};
+    if(g.how==='turn'){let t=q.turn+(Math.atan2(p[1]-q.y*d,p[0]-q.x*w)-g.a)*180/Math.PI;t=((t+540)%360)-180;const s=Math.round(t/45)*45;if(Math.abs(t-s)<4)t=s;g.part={turn:round(clamp(t,-180,180))};}
+    if(!g.raf)g.raf=requestAnimationFrame(()=>{g.raf=0;if(shift===g)set(g.part,false);});
+  }
+  function picUp(lost){const g=shift;if(!g)return;if(g.raf)cancelAnimationFrame(g.raf);shift=null;rough=false;if(!g.began)return;if(lost)api.back();else set(g.part||{},true);}
+  function takeOff(){api.start();const l=api.list().filter((q,i)=>i!==sel);sel=Math.max(0,sel-1);api.live(l,true);api.say('Taken off. Undo brings it back.');}
+  // The edges of a picture, so the hand can take hold of its parts.
+  function rims(P){
+    const {w,d}=mid(),{W,H}=P,k=W/w,out=[];
+    for(const q of flats(api.list())){
+      const p=images.get(q.id),id=new Int16Array(W*H),[pw,ph]=sizeOf(q,w,d),t=q.turn*Math.PI/180,c=Math.cos(t),s=Math.sin(t),z=p.w/pw,T=q.level*255;
+      for(let o=0;o<id.length;o++){const x=((o%W)+.5)/k-q.x*w,y=(Math.floor(o/W)+.5)/k-q.y*d,u=Math.floor((x*c+y*s+pw/2)*z),v=Math.floor((y*c-x*s+ph/2)*z);if(u>=0&&v>=0&&u<p.w&&v<p.h&&(p.a[v*p.w+u]>T)!==q.swap)id[o]=1;}
+      for(const l of ss.hand.outline({W,H,k,id,shapes:new Map()},1)){let n=0;for(let i=1;i<l.length;i++)n+=Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]);if(n>14)out.push([n,[...l,l[0]]]);}
+    }
+    return out.sort((a,b)=>b[0]-a[0]).slice(0,80).map(q=>q[1]);
+  }
+  // Pictures become part of the wood, so every tool works on them. Undo lets him move them again.
+  function settle(){
+    const l=api.list();if(!flats(l).length)return true;const {w,d}=mid(),k=SIDE/Math.max(w,d),W=Math.max(2,Math.round(w*k)),H=Math.max(2,Math.round(d*k)),m=build(w,d,true),a=new Uint8Array(W*H);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const X=clamp((x+.5)/k/m.cell,0,m.W-1),Y=clamp((y+.5)/k/m.cell,0,m.H-1),i=Math.min(m.W-2,Math.floor(X)),j=Math.min(m.H-2,Math.floor(Y)),e=X-i,f=Y-j,o=j*m.W+i;a[y*W+x]=clamp(Math.round(-255*((m.z[o]*(1-e)+m.z[o+1]*e)*(1-f)+(m.z[o+m.W]*(1-e)+m.z[o+m.W+1]*e)*f)),0,255);}
+    const id=fresh();hold(id,W,H,a,.5);const n=clean([{id,x:.5,y:.5,size:round(Math.max(w,d)/Math.min(w,d)),turn:0,depth:1,up:false,level:.5,shaded:true,swap:false}]),edge=rims({W,H});
+    if(!store(n)){api.say('There isn’t room to keep this carving. Take a picture off first.');return false;}
+    api.start();known(edge);sel=0;api.live(n,true);keepOld();return true;
+  }
+  const wood=t=>CUTS.includes(t)||t==='sand'||t==='hand';
+  function carveOn(tool){if(!settle())return;pen.tool=tool;ss.table.pick(tool,true);sync();api.note();api.say('It’s wood now, so every tool works on it. Undo lets you move the picture again.');}
+  // The lid from the side: how deep it goes, and what's left under it.
+  function side(q){
+    const c=$('picSide'),g=c.getContext('2d'),W=c.width,H=c.height,m=api.mat(),T=api.thick(),top=12,tall=H-24,cut=q.depth*deep/T*tall,rgb=/^#(..)(..)(..)/.exec(m?.tone)?.slice(1).map(v=>parseInt(v,16))||[200,160,110],shade=n=>'rgb('+rgb.map(v=>Math.round(clamp(v*n,0,255))).join()+')';
+    const a=W*.27,b=W*.73,e=Math.min(12,cut*.5),shape=()=>{g.beginPath();if(q.up){g.moveTo(0,top+cut);g.lineTo(a-e,top+cut);g.quadraticCurveTo(a,top+cut,a,top+cut-e);g.lineTo(a,top);g.lineTo(b,top);g.lineTo(b,top+cut-e);g.quadraticCurveTo(b,top+cut,b+e,top+cut);g.lineTo(W,top+cut);}else{g.moveTo(0,top);g.lineTo(a,top);g.lineTo(a,top+cut-e);g.quadraticCurveTo(a,top+cut,a+e,top+cut);g.lineTo(b-e,top+cut);g.quadraticCurveTo(b,top+cut,b,top+cut-e);g.lineTo(b,top);g.lineTo(W,top);}g.lineTo(W,top+tall);g.lineTo(0,top+tall);g.closePath();};
+    g.clearRect(0,0,W,H);shape();g.save();g.clip();g.fillStyle=shade(1);g.fillRect(0,0,W,H);g.lineWidth=2;for(let i=0;i<9;i++){g.strokeStyle=shade(i%3?.88:.78);g.beginPath();for(let x=0;x<=W;x+=10)g[x?'lineTo':'moveTo'](x,top+(i+.6)*tall/9+3*Math.sin(x*.021+i*1.7));g.stroke();}g.restore();shape();g.lineWidth=3;g.strokeStyle=shade(.45);g.stroke();
+    c.setAttribute('aria-label','The lid from the side, cut '+pct(q.depth)+'% through');
+  }
+  function picBar(){
+    const q=api.list()[sel],yes=pen?.tool==='pic'&&q&&q.id[0]!=='c';$('penPicture').hidden=!yes;$('penPic').setAttribute('aria-pressed',String(pen?.tool==='pic'));if(!yes)return;side(q);
+    const e=$('art-deep');e.min=least();e.max=most();if(!picBar.sliding)e.value=valueOf('depth',q);$('artOut-deep').textContent=pct(q.depth)+'% through';e.setAttribute('aria-valuetext',pct(q.depth)+'% through the wood');
+    const full=q.depth>=.999;$('picLeft').textContent=full?inches(api.thick()-deep)+' left. That’s the deepest.':inches(q.depth*deep)+' cut, '+inches(api.thick()-q.depth*deep)+' left';
+    for(const b of $('picPairs').querySelectorAll('[data-pic]')){const [k,v]=b.dataset.pic.split(':');b.setAttribute('aria-pressed',String(q[k]===(v==='1')));}
+  }
   // ---- By hand: touch a part of the lid, then pull it up or push it down ----
   let cut=null;
   function parts(P){const a=api.sketch(),b=api.shapes(),{w,d}=mid();if(!cut||cut.s!==a||cut.b!==b||cut.w!==w||cut.d!==d||cut.W!==P.W)cut={s:a,b,w,d,W:P.W,A:ss.hand.areas(P.W,P.H,w,d,[...a,...b].map(toMm))};return cut.A;}
@@ -11758,7 +11840,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   }
   function tag(f){
     const t=$('pullTag'),yes=pen?.tool==='hand'&&grab&&pull?.began&&!pull.turn;t.hidden=!yes;if(!yes)return;const g=grab,r=$('sbSolid').clientWidth/f.V.w,p=f.at(g.mid[0],g.box[1]/g.A.k,deepOf(g)),even=g.level>2&&g.tops.some(q=>Math.abs(q-g.level)<1);
-    t.textContent=words(g)+(even?', level with next to it':'');t.style.left=clamp(p[0]*r,110,$('sbSolid').clientWidth-110)+'px';t.style.top=Math.max(70,p[1]*r-14)+'px';
+    t.textContent=words(g)+(g.level>2?', '+Math.round(through(g.level/255))+'% through':'')+(even?', level with next to it':'');t.style.left=clamp(p[0]*r,110,$('sbSolid').clientWidth-110)+'px';t.style.top=Math.max(70,p[1]*r-14)+'px';
   }
   function gripDown(e){
     const p=hit(e),[w,d]=api.lid(),f=face();if(!f)return false;const r=$('sbSolid').getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;
@@ -11789,16 +11871,17 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
       later();
     };
     // The brush works anywhere on the bench.
+    for(const [n,go] of [['pointermove',e=>picMove(e)],['pointerup',()=>picUp()],['pointercancel',()=>picUp(true)]])el.addEventListener(n,e=>{if(!shift||shift.by!==e.pointerId)return;e.stopImmediatePropagation();go(e);},true);
     for(const [n,go] of [['pointermove',e=>gripMove(e)],['pointerup',()=>gripUp()],['pointercancel',()=>gripUp(true)]])el.addEventListener(n,e=>{if(!pull||pull.by!==e.pointerId)return;e.stopImmediatePropagation();go(e);if(n!=='pointermove'&&e.pointerType!=='mouse')mouse=null;},true);
     let broom=null;const spot=e=>{const r=el.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
     el.addEventListener('pointerdown',e=>{
-      if(!pen||e.button||!e.isPrimary)return;if(pen.tool==='hand'){if(gripDown(e)){e.stopImmediatePropagation();e.preventDefault();el.setPointerCapture(e.pointerId);}return;}if(pen.tool==='brush'){e.stopImmediatePropagation();broom=spot(e);el.setPointerCapture(e.pointerId);return;}const p=hit(e),[w,d]=api.lid();if(!on(p,w,d))return;
+      if(!pen||e.button||!e.isPrimary)return;if(pen.tool==='pic'){if(picDown(e)){e.stopImmediatePropagation();e.preventDefault();if(shift)el.setPointerCapture(e.pointerId);}return;}if(wood(pen.tool)&&flats(api.list()).length){e.stopImmediatePropagation();carveOn(pen.tool);return;}if(pen.tool==='hand'){if(gripDown(e)){e.stopImmediatePropagation();e.preventDefault();el.setPointerCapture(e.pointerId);}return;}if(pen.tool==='brush'){e.stopImmediatePropagation();broom=spot(e);el.setPointerCapture(e.pointerId);return;}const p=hit(e),[w,d]=api.lid();if(!on(p,w,d))return;
       e.stopImmediatePropagation();e.preventDefault();mouse=p;begin(p,e.pointerId);el.setPointerCapture(e.pointerId);later();
     },true);
     el.addEventListener('pointermove',e=>{if(!pen)return;const at=spot(e);if(e.pointerType==='mouse'||line||broom)ss.table.hold(at,!!(line||broom));if(broom){e.stopImmediatePropagation();ss.table.sweep(...at,at[0]-broom[0],at[1]-broom[1]);broom=at;return;}},true);
     for(const n of ['pointerup','pointercancel'])el.addEventListener(n,e=>{if(broom){broom=null;e.stopImmediatePropagation();}if(e.pointerType!=='mouse')ss.table.hold(null);},true);
     el.addEventListener('pointerleave',()=>{if(!line&&!broom)ss.table.hold(null);});
-    el.addEventListener('pointermove',e=>{if(pen&&!line&&!e.buttons){const p=hit(e);mouse=on(p,...api.lid())?p:null;el.dataset.pen=mouse?pen.tool==='hand'?'grab':pen.tool==='pencil'?'over':'ring':'';inkSoon();}move(e);},true);
+    el.addEventListener('pointermove',e=>{if(pen&&!line&&!e.buttons){const p=hit(e);mouse=on(p,...api.lid())?p:null;el.dataset.pen=mouse?pen.tool==='pic'?'move':pen.tool==='hand'?'grab':pen.tool==='pencil'?'over':'ring':'';inkSoon();}move(e);},true);
     el.addEventListener('pointerleave',()=>{if(!line&&mouse){mouse=null;inkSoon();}});
     el.addEventListener('pointerup',e=>{if(!line||line.by!==e.pointerId)return;move(e);e.stopImmediatePropagation();if(soon)cancelAnimationFrame(soon);soon=0;finish();if(e.pointerType!=='mouse')mouse=null;},true);
     el.addEventListener('pointercancel',e=>{if(!line||line.by!==e.pointerId)return;e.stopImmediatePropagation();const b=line.began;images.delete(line.id);line=null;rough=false;if(b)api.back();inkSoon();},true);
@@ -11806,8 +11889,11 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   function ui(q){
     api=q;over=document.createElement('canvas');over.className='ink';over.setAttribute('aria-hidden','true');$('sbPreview').append(over);
     surface($('sbSolid'));
-    ss.table.start({mat:()=>api.mat(),queue:()=>api.queue(),ink:()=>inkSoon()});for(const b of $('penTools').children)b.onclick=()=>{if(!pen||line||pull)return;pen.tool=b.dataset.tool;grab=null;ss.table.pick(pen.tool,true);sync();api.note();};$('penClear').onclick=lower;$('penClose').onclick=()=>ss.table.closer();for(const b of $('penDeep').children)b.onclick=()=>{force=+b.dataset.deep;sync();};$('penAll').onclick=carveSketch;
-    $('penHand').onclick=()=>{if(!pen||line)return;pen.tool='hand';ss.table.pick('hand',true);sync();api.note();};{const t=document.createElement('div');t.id='pullTag';t.hidden=true;t.setAttribute('aria-hidden','true');$('sbPreview').append(t);}
+    ss.table.start({mat:()=>api.mat(),queue:()=>api.queue(),ink:()=>inkSoon()});for(const b of $('penTools').children)b.onclick=()=>{if(!pen||line||pull||shift)return;if(wood(b.dataset.tool)&&flats(api.list()).length){carveOn(b.dataset.tool);return;}pen.tool=b.dataset.tool;grab=null;ss.table.pick(pen.tool,true);sync();api.note();};$('penClear').onclick=lower;$('penClose').onclick=()=>ss.table.closer();for(const b of $('penDeep').children)b.onclick=()=>{force=+b.dataset.deep;sync();};$('penAll').onclick=carveSketch;
+    $('penPic').onclick=()=>{if(!pen||line||pull||shift)return;if(pen.tool!=='pic'&&flats(api.list()).length){pen.tool='pic';grab=null;ss.table.pick('pic',true);sync();return;}$('artFile').value='';$('artFile').click();};
+    $('picCarve').onclick=()=>carveOn('carve');for(const b of $('picPairs').querySelectorAll('[data-pic]'))b.onclick=()=>{const [k,v]=b.dataset.pic.split(':');if(api.list()[sel][k]===(v==='1'))return;api.start();set({[k]:v==='1'},true);};
+    {const e=$('art-deep');e.oninput=()=>{if(!picBar.sliding){picBar.sliding=true;api.start();}rough=true;set({depth:round(share(+e.value))},false);};e.onchange=()=>{picBar.sliding=false;rough=false;set({depth:round(share(+e.value))},true);};for(const b of document.querySelectorAll('[data-art-step=deep]'))b.onclick=()=>{api.start('pic-deep');set({depth:round(share(clamp(valueOf('depth',api.list()[sel])+ +b.dataset.by,least(),most())))},true);};}
+    $('penHand').onclick=()=>{if(!pen||line||shift)return;if(flats(api.list()).length){carveOn('hand');return;}pen.tool='hand';ss.table.pick('hand',true);sync();api.note();};{const t=document.createElement('div');t.id='pullTag';t.hidden=true;t.setAttribute('aria-hidden','true');$('sbPreview').append(t);}
     for(const b of $('shapeUp').querySelectorAll('[data-lift]'))b.onclick=()=>lift(+b.dataset.lift);for(const b of $('shapeTops').children)b.onclick=()=>top(b.dataset.top);
     {const e=$('art-much');e.oninput=()=>{if(!grab)return;if(!handBar.sliding){handBar.sliding=true;api.start();}grab.much=+e.value/100;put(false);sync();};e.onchange=()=>{handBar.sliding=false;if(grab){put(true);sync();}};for(const b of document.querySelectorAll('[data-art-step=much]'))b.onclick=()=>{if(!grab)return;api.start('hand-much');grab.much=clamp(grab.much+ +b.dataset.by*.05,.05,1);put(true);sync();};}
     $('artDraw').onclick=()=>startPen();$('artBack').onclick=()=>api.undo();
@@ -11816,7 +11902,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
     // Anything that takes him somewhere else puts the pencil down.
     document.addEventListener('click',e=>{if(pen&&e.target.closest?.('#sbPlay,#sbMake,#sbReady,#sbMore,#sbHelp,#sbPhoto,[data-sb-view],[data-what],[data-lid]')){stopPen();sync();}},true);
     $('sbTime').addEventListener('input',()=>{if(pen){stopPen();sync();}},true);
-    addEventListener('keydown',e=>{if(e.key==='Escape'&&pen&&!line&&!pull){stopPen();sync();}});
+    addEventListener('keydown',e=>{if(e.key==='Escape'&&pen&&!line&&!pull&&!shift){stopPen();sync();}});
     $('artAdd').onclick=()=>{$('artFile').value='';$('artFile').click();};$('artFile').onchange=e=>add(e.target.files?.[0]);
     $('artPaste').onclick=async()=>{try{for(const i of await navigator.clipboard.read()){const t=i.types.find(t=>t.startsWith('image/'));if(t){add(await i.getType(t));return;}}api.say('There’s no picture to paste. Right-click one and choose Copy image first.');}catch{api.say('Press Ctrl+V to paste your picture.');}};
     const open=()=>!document.querySelector('dialog[open]:not(#sheetBox)');
@@ -11828,7 +11914,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
       const e=$('art-'+k);let going=false;
       e.oninput=()=>{if(!going){going=true;api.start();}rough=true;drag=drag||{slide:true};set({[k]:round(fromSlide(k,+e.value))},false);};
       e.onchange=()=>{going=false;rough=false;drag=null;api.done();};
-      for(const b of document.querySelectorAll('[data-art-step="'+k+'"]'))b.onclick=()=>{const v=clamp(Math.round(valueOf(k,api.list()[sel]))+ +b.dataset.by*SL[k][3],SL[k][1],SL[k][2]);api.start('art-'+k);set({[k]:round(fromSlide(k,v))},true);};
+      for(const b of document.querySelectorAll('[data-art-step="'+k+'"]'))b.onclick=()=>{const v=clamp(Math.round(valueOf(k,api.list()[sel]))+ +b.dataset.by*SL[k][3],...(k==='depth'?[least(),most()]:[SL[k][1],SL[k][2]]));api.start('art-'+k);set({[k]:round(fromSlide(k,v))},true);};
     }
     $('artSwap').onclick=()=>{api.start();set({swap:!api.list()[sel].swap},true);};
     $('artCenter').onclick=()=>{api.start();set({x:.5,y:.5},true);};
@@ -13872,7 +13958,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   for(const b of $('edge').children)b.onclick=()=>{if(b.dataset.edge===s.edge)return;commit();remember();s={...s,edge:b.dataset.edge};refresh();};
   $('sbReady').onclick=()=>{commit();ss.ready.open(s.units);};
   let kept=null,aiming=0;
-  ss.art.ui({list:()=>s.art,sketch:()=>s.sketch,queue:()=>queue(),back:()=>$('sbUndo').click(),note,shapes:()=>s.shapes,shape(l){s={...s,shapes:l};},draft(l,done){s={...s,sketch:l};if(done){store();note();ss.art.sync();}queue();},on:()=>s.lid==='art',lid:lid_,units:()=>s.units,mat:()=>mat,say,undo:()=>$('sbUndo').click(),view:()=>view==='solid'&&at.solid===1?actor.view():null,
+  ss.art.ui({list:()=>s.art,sketch:()=>s.sketch,queue:()=>queue(),back:()=>$('sbUndo').click(),note,shapes:()=>s.shapes,shape(l){s={...s,shapes:l};},draft(l,done){s={...s,sketch:l};if(done){store();note();ss.art.sync();}queue();},on:()=>s.lid==='art',lid:lid_,thick:()=>board_(),units:()=>s.units,mat:()=>mat,say,undo:()=>$('sbUndo').click(),view:()=>view==='solid'&&at.solid===1?actor.view():null,
     // Look down on the lid while he draws, then go back to how it was.
     aim(on){
       if(on){stop();at.solid=1;focus='';look('solid');kept=kept||{...camera};camera.table=true;camera.angle=0;queue();return;}else if(!kept)return;camera.table=false;

@@ -241,6 +241,10 @@ button:active:enabled{opacity:.72}
 .mk-top{margin:14px 0 4px}
 
 #mkWood{margin:18px 0}#mkWood [data-woods]{font-weight:600;text-decoration:underline;text-underline-offset:3px;padding:6px 0}#mkWood .mk-chips{display:grid;grid-template-columns:repeat(3,1fr)}#woodFeel{font-size:16px;line-height:1.35;color:var(--soft);margin:2px 0 8px}
+
+/* When a page is longer than its window. */
+.mk-say{display:flex;align-items:center;gap:12px;margin-bottom:8px}#mkNote{flex:1;min-width:0}#mkNote:empty{display:none}#mkMore{flex:none;display:flex;align-items:center;justify-content:center;gap:8px;height:48px;min-width:48px;padding:0 12px;border-radius:6px;background:var(--fill);color:var(--ink);font-size:17px;font-weight:600}#mkNote:empty+#mkMore{flex:1}#mkNote:not(:empty)+#mkMore span{display:none}#mkMore.off{visibility:hidden}
+#mkMore svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 /* The welcome. Pictures lie on the bench; the list is on paper. */
 #hello{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;color:var(--ink);background:var(--stage);overflow:hidden}
 #hello[open]{display:flex;flex-direction:column}
@@ -429,7 +433,7 @@ button:active:enabled{opacity:.72}
   <div id="mkView"><canvas id="mkCanvas" role="img"></canvas><div id="mk3d" role="img" aria-label="The box, going together. Drag to turn it." hidden></div></div>
   <section id="mkSide" aria-live="off">
     <div id="mkPage"></div>
-    <footer><p id="mkNote" role="status"></p><div class="mk-go"><button type="button" id="mkBack">Back</button><button type="button" id="mkNext" class="solid">Next</button></div></footer>
+    <footer><div class="mk-say"><p id="mkNote" role="status"></p><button type="button" id="mkMore" class="off" aria-label="More below"><span>More below</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button></div><div class="mk-go"><button type="button" id="mkBack">Back</button><button type="button" id="mkNext" class="solid">Next</button></div></footer>
   </section>
 </dialog>
 <section id="paper" aria-hidden="true"></section>
@@ -12199,6 +12203,17 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   }
     // Openings: outlines kept the same way as pencil lines, from the middle of the lid in shares of its shorter side.
   const lines=(l,w,d)=>(l||[]).map(q=>{const m=Math.min(w,d),o=[];for(let i=0;i<q.length;i+=2)o.push([q[i]*m+w/2,q[i+1]*m+d/2]);return o;}),open=(w,d)=>{if(!gaps.length)return null;const m=ss.openings.shape(lines(gaps,w,d),w,d);return his?m.his:m;},holes=()=>gaps;
+  // A new lid size keeps everything he drew on the lid, in one piece and in the middle. Sizes are always worked out from the way he
+  // last left it, so going smaller and back again changes nothing.
+  let base=null;const PLACED=['art','sketch','shapes','marks','holes'];
+  function refit(s,[W,D]){
+    const at=s.room;if(!Array.isArray(at)||!(at[0]>0&&at[1]>0))return {...s,room:[W,D]};if(Math.abs(at[0]-W)<.01&&Math.abs(at[1]-D)<.01)return s;
+    if(!base||PLACED.some(k=>base.now[k]!==s[k]))base={room:at,was:s,now:s};
+    const [w,d]=base.room,q=base.was,k=Math.min(W/w,D/d),f=k*Math.min(w,d)/Math.min(W,D),line=l=>l.map(n=>round(n*f)),same=Math.abs(f-1)<1e-4&&Math.abs(W*d-D*w)<1e-4*W*d;
+    const out={...s,room:[W,D],art:same?q.art:q.art.map(p=>({...p,x:round(.5+(p.x-.5)*w*k/W),y:round(.5+(p.y-.5)*d*k/D),size:round(p.size*f)}))};for(const n of PLACED.slice(1))out[n]=same?q[n]:q[n].map(line);
+    base.now=out;return out;
+  }
+  const room=v=>Array.isArray(v)&&v.length===2&&v.every(n=>n>0&&n<2000)?v:null;
   const cuts_=l=>sketch(l).filter(q=>q.length>=6).slice(0,40);
   function dark(c,w,h){const m=open(lidW,lidD);if(!m)return;const k=Math.min(lidW/w,lidD/h),ox=(lidW-w*k)/2,oy=(lidD-h*k)/2;c.fillStyle='#24170d';for(const l of m.loops){c.beginPath();l.forEach(([u,v],i)=>c[i?'lineTo':'moveTo']((u-ox)/k,(lidD-v-oy)/k));c.fill();}}
   let drafted=false;const no=(l,h)=>l?.length||h?.length?'':drafted?'Your sketch isn’t carved yet. Press Carve my sketch first.':'Nothing’s on the lid yet. Draw on it, or add a picture.';
@@ -12603,7 +12618,9 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   }
   // Clicks into line with the top of the wood and with whatever is next to it.
   function snap(v){const g=grab;v=clamp(v,-g.room,255);let best=8,to=v;for(const t of [0,g.top,...g.tops]){if(Math.abs(t-v)<best){best=Math.abs(t-v);to=t;}}return to;}
-  function lift(by){if(!grab)return;const st=(api.units()==='in'?25.4/32:.5)/deep*255,v=clamp(Math.round((Math.round(grab.level/st)-by)*st),-grab.room,255);if(v===grab.level){api.say(by>0?'That’s as high as it goes.':'That’s as deep as this lid can go.');return;}api.start('hand-lift');grab.level=v;put(true);sync();}
+  // Wood can't be added, so lifting a part really lowers the rest. Said once, when it first happens.
+  let toldUp=false;const stands=()=>{if(toldUp||!grab||grab.level>-3)return;toldUp=true;api.say('To make that part stand up, the wood around it goes down. A rim stays around the lid.');};
+  function lift(by){if(!grab)return;const st=(api.units()==='in'?25.4/32:.5)/deep*255,v=clamp(Math.round((Math.round(grab.level/st)-by)*st),-grab.room,255);if(v===grab.level){api.say(by>0?'That’s as high as it goes.':'That’s as deep as this lid can go.');return;}api.start('hand-lift');grab.level=v;put(true);sync();stands();}
   // Is this spot of the lid cut right out?
   const gone=p=>{const [w,d]=api.lid();return !!p&&lines(api.holes(),w,d).some(l=>ss.openings.inside(l,p));};
   function cutOut(){
@@ -12647,7 +12664,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
     else grab.level=snap(Math.round(pull.from+(Y-pull.y)*1.4));
     if(!pull.raf)pull.raf=requestAnimationFrame(()=>{if(!pull)return;pull.raf=0;put(false);sync();inkSoon();});
   }
-  function gripUp(lost){const p=pull;if(!p)return;if(p.raf)cancelAnimationFrame(p.raf);if(p.began&&lost){images.delete(grab.live);grab=pull=null;rough=false;api.back();return;}if(p.began)put(true);pull=null;sync();}
+  function gripUp(lost){const p=pull;if(!p)return;if(p.raf)cancelAnimationFrame(p.raf);if(p.began&&lost){images.delete(grab.live);grab=pull=null;rough=false;api.back();return;}if(p.began)put(true);pull=null;sync();stands();}
   function handBar(){
     const yes=pen?.tool==='hand'&&!!grab;$('penShape').hidden=!yes;$('penHand').setAttribute('aria-pressed',String(pen?.tool==='hand'));if(!yes)return;const g=grab,out=gone(g.p);$('shapeAt').textContent=words(g);
     for(const b of $('shapeTops').children){b.setAttribute('aria-pressed',String(out?b.dataset.top==='open':b.dataset.top===g.kind));b.disabled=out&&b.dataset.top!=='open';}for(const b of $('shapeUp').querySelectorAll('button'))b.disabled=out;if(out)$('shapeAt').textContent='Cut out';$('shapeMuch').hidden=out||!g.kind||g.kind==='flat';
@@ -12746,7 +12763,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
     for(const n of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(n,end);
     $('artBox').addEventListener('keydown',e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!m){if(e.key==='Delete')$('artOff').click();return;}e.preventDefault();const [w,d]=api.lid(),q=api.list()[sel];api.start('art-move');set({x:round(clamp(q.x+m[0]/w,0,1)),y:round(clamp(q.y+m[1]/d,0,1))},true);});
   }
-  ss.art={lines,open,holes,cuts:cuts_,dark,drawing:()=>!!pen,draw:startPen,sketch,ink:()=>over&&inkSoon(),mark(g,V){const f=face(V);if(f&&above(f)&&api.on()){if(api.sketch().length)pencil(g,f,api.sketch().map(toMm));if(!his)yours(g,f,1);}},left,seen,asCut,blue,ring,marked:l=>(l||[]).map(toMm),finished:()=>{his=true;},use,view,quick:()=>rough,key,field,lowest,no,clean,take,give,make,load,store,ui,sync,add,MOST};
+  ss.art={refit,room,lines,open,holes,cuts:cuts_,dark,drawing:()=>!!pen,draw:startPen,sketch,ink:()=>over&&inkSoon(),mark(g,V){const f=face(V);if(f&&above(f)&&api.on()){if(api.sketch().length)pencil(g,f,api.sketch().map(toMm));if(!his)yours(g,f,1);}},left,seen,asCut,blue,ring,marked:l=>(l||[]).map(toMm),finished:()=>{his=true;},use,view,quick:()=>rough,key,field,lowest,no,clean,take,give,make,load,store,ui,sync,add,MOST};
 })(typeof window==='undefined'?globalThis:window);
 
 </script>
@@ -13633,10 +13650,10 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
       ['Try it in the air',[
         'Hands clear. Switch on the motor’s power box and turn its knob all the way up. Pick '+(one?'the file':'the first file')+' in Sculpture and start it. The motor has to start by itself. The bit runs '+either('1 in','25 mm')+' high and must never touch anything.',
         'Watch for a few minutes, then press the <b>red button</b>. Don’t use Stop on the screen. It may drag the bit sideways. Pause may leave the bit spinning.',
-        'Did the motor keep turning after the red button? Then its power box is your real stop, so keep a hand near it. If the motor didn’t start, or anything looked wrong, don’t cut. Find out why first.'
+        '<b>Is the bit still turning? Switch off the motor’s power box right away.</b> That box is your real stop, so keep a hand near it whenever the motor is on. If the motor didn’t start, or anything looked wrong, don’t cut. Find out why first.'
       ]],
       ['Set it for real',[
-        'Wait until the bit has stopped. <b>Switch off the motor’s power box.</b> Pull the red button back up. It forgets zero, so raise the bit, go to the pencil mark and press <b>XY Clear</b> again.',
+        '<b>Switch off the motor’s power box</b>, even if the bit has already stopped. Wait until the bit is still. Pull the red button back up. It forgets zero, so raise the bit, go to the pencil mark and press <b>XY Clear</b> again.',
         'From the corner, move '+either('1/2 in','12 mm')+' right and '+either('1/2 in','12 mm')+' back. Hold a slip of paper by its end, and lower the tip until the paper just drags. Press <b>Z Clear</b>. Raise the bit and take the paper away.'
       ]],
       ['Cut it',[
@@ -13646,30 +13663,30 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
         'If it smokes or sounds wrong, or a clamp slips, press the red button and cut the power to the motor. <b>If the wood moved, throw that board out</b> and start with a new one. If it didn’t, check the bit, set zero again and run that file from its beginning.'
       ]],
       ['When it’s done',yours(set?leafDone():kind==='clear'?[
-        'Wait until everything stops, then unplug it. <b>Leave the board clamped down exactly where it is.</b>',
+        'Wait until the router stops moving. Switch off the motor’s power box. When the bit is still, unplug everything. <b>Leave the board clamped down exactly where it is.</b>',
         'It looks rough and stepped now. That’s right. The round bit does the rest.',
         'Next you change the bit and carve. Keep the pencil mark, so both bits start from the same corner.'
       ]:kind==='holes'?[
-        'Wait until everything stops, then unplug it. Take off the clamps and lift the board out.',
+        'Wait until the router stops moving. Switch off the motor’s power box. When the bit is still, unplug everything. Take off the clamps and lift the board out.',
         'Small tabs still hold the cut-out pieces. Cut through them with a sharp knife or a fine saw, then sand the edges smooth.',
         'Lay a straightedge between each short mark and its partner across the board, and draw all four lines. Then saw just outside the lines.'
       ]:lid&&holed(s)?[
-        'Wait until everything stops, then unplug it. <b>Leave the board clamped down, and don’t saw it yet.</b>',
+        'Wait until the router stops moving. Switch off the motor’s power box. When the bit is still, unplug everything. <b>Leave the board clamped down, and don’t saw it yet.</b>',
         'The openings come next, with a different bit. They’re cut right through the same board.',
         screw?'When you get to the hinges, use screws no longer than <b>'+(inch()?screw.text:Math.floor(screw.mm)+' mm')+'</b>, or they’ll come through the carving.':'This lid is <b>too thin for hinge screws</b>. They would come through the carving.'
       ]:lid?[
-        'Wait until everything stops, then unplug it. Take off the clamps.',
+        'Wait until the router stops moving. Switch off the motor’s power box. When the bit is still, unplug everything. Take off the clamps.',
         'Before you saw, lay a straightedge between each short mark and its partner across the board. Draw all four lines right over the carving. Then saw just outside the lines.',
         screw?'The hinges go along the back edge. Use screws no longer than <b>'+(inch()?screw.text:Math.floor(screw.mm)+' mm')+'</b>, or they’ll come through the carving.':'This lid is <b>too thin for hinge screws</b>. They would come through the carving. Set it on without hinges, or carve one from thicker wood.'
       ]:[
-        'Wait until everything stops, then unplug it. Take off the clamps and lift the whole board out. Small tabs still hold the pieces. Saw through them and trim them flush.',
+        'Wait until the router stops moving. Switch off the motor’s power box. When the bit is still, unplug everything. Take off the clamps and lift the whole board out. Small tabs still hold the pieces. Saw through them and trim them flush.',
         kind==='corner'?(rabbet()?'Set the end into the step on the front. It should sit flat, with the front sticking out by a hair.':'<b>Square the rounded inside corners with a sharp chisel.</b> Then push the two pieces together. They should slide in by hand and not wobble.')+' Slide the edge of an offcut into the groove too.':
         (rabbet()?'':'<b>Square the rounded inside corners with a sharp chisel.</b> ')+'Don’t glue it yet. <b>Build it</b> shows you how it goes together.'+(s.lid==='flat'?'':' The plain lid is a spare. The carved one comes next.')
       ])]
     ];
   }
   function leafDone(){
-    const off='Wait until everything stops, then unplug it. Take off the clamps.';
+    const off='Wait until the router stops moving. Switch off the motor’s power box. When the bit is still, unplug everything. Take off the clamps.';
     if(kind==='leaves')return [off,'Slide a thin putty knife under the wood and work it off the tape slowly.','Small bridges still hold the leaves. Cut through them with a sharp knife and sand the edge smooth. Don’t sand the outline any more than that.','Write its number on the back of each one, from the picture. The next boards show the same numbers. Keep the one marked Test for the next step.'];
     if(kind==='try')return [off,'Brush out the dust and push the test leaf in by hand. Don’t hammer it, or you won’t get it back out.'];
     return [off+' <b>Don’t saw it yet.</b>','Match the numbers and try every leaf dry first.','Spread a thin coat of glue in the spots and press the leaves in. Lay wax paper and a flat board on top, clamp it, and let it dry overnight.','The leaves stick up a tiny bit. Sand them flush with the wood.','Now it’s a normal board. The short marks show where to saw. '+(s.just?'Saw just outside them, for a lid '+by(s.w,s.d)+'.':label('cuts')+' has the sizes.')];
@@ -13694,10 +13711,10 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
       ['Try it in the air',[
         'Hands clear. Switch on the motor’s power box and turn its knob all the way up. Pick the first file in Sculpture and start it. The motor has to start by itself. The bit runs '+inch1+' high and must never touch anything.',
         'Watch for a few minutes, then press the <b>red button</b>. Don’t use Stop on the screen. It may drag the bit sideways. Pause may leave the bit spinning.',
-        'Did the motor keep turning after the red button? Then its power box is your real stop, so keep a hand near it. If the motor didn’t start, or anything looked wrong, don’t cut. Find out why first.'
+        '<b>Is the bit still turning? Switch off the motor’s power box right away.</b> That box is your real stop, so keep a hand near it whenever the motor is on. If the motor didn’t start, or anything looked wrong, don’t cut. Find out why first.'
       ]],
       ['Set it for real',[
-        'Wait until the bit has stopped. <b>Switch off the motor’s power box.</b> Pull the red button back up. It forgets zero, so raise the bit clear of the lid, go to the pencil mark on the holder and press <b>XY Clear</b> again.',
+        '<b>Switch off the motor’s power box</b>, even if the bit has already stopped. Wait until the bit is still. Pull the red button back up. It forgets zero, so raise the bit clear of the lid, go to the pencil mark on the holder and press <b>XY Clear</b> again.',
         'Keep the bit up and move it over the <b>middle of the lid</b>. Hold a slip of paper by its end, and lower the tip until the paper just drags. Press <b>Z Clear</b>. Raise the bit '+half+' and take the paper away.',
         'Go back to the pencil corner. Just inside it, lower the tip the same way onto the bare holder. <b>Write down the height on the screen</b>, but don’t press Z Clear. You’ll need that number if the router ever loses its place. Raise the bit clear of the lid again.'
       ]],
@@ -13710,7 +13727,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
         'If it smokes or sounds wrong, or the lid moves at all, press the red button and cut the power to the motor.'
       ]],
       ['When it’s done',yours([
-        'Wait until everything stops, then unplug it. Take off the clamps.',
+        'Wait until the router stops moving. Switch off the motor’s power box. When the bit is still, unplug everything. Take off the clamps.',
         'Slide a thin putty knife under the edge and work the lid off the tape slowly. There’s nothing to saw. Sand the edges lightly.',
         'Next, put it back on the box the same way around and add the hinges.'
       ])]
@@ -13949,6 +13966,10 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
       touched=false;$('mkNote').textContent='Joint made a little '+(by>0?'looser':'tighter')+'. Cut another test corner.';
     }
   });
+  // Says so when there's more of a page under the edge.
+  {const go=()=>{const e=$('mkPage');$('mkMore').classList.toggle('off',e.scrollHeight-e.clientHeight-e.scrollTop<24);},soon=()=>requestAnimationFrame(go);
+  $('mkPage').addEventListener('scroll',go,{passive:true});new ResizeObserver(soon).observe($('mkPage'));new MutationObserver(soon).observe($('mkPage'),{childList:true,subtree:true,characterData:true});
+  $('mkMore').onclick=()=>{const e=$('mkPage');e.scrollBy({top:e.clientHeight*.8,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};}
   // The paper always matches the page on the screen, whichever way he prints.
   const print=()=>{fill();window.print();};
   addEventListener('beforeprint',()=>fill());addEventListener('afterprint',()=>$('paper').replaceChildren());
@@ -14540,7 +14561,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n));
   const press=(b,on)=>b.setAttribute('aria-pressed',String(!!on));
   const CORNERS=[['rabbet','Rabbet'],['miter','Miter'],['finger','Finger']],cornerName=id=>CORNERS.find(c=>c[0]===id)[1];
-  const start=()=>({art:[],marks:[],sketch:[],shapes:[],holes:[],what:'box',edge:'over',lt:12.7,sides:'plain',corner:'rabbet',w:6*IN,d:4*IN,h:3*IN,t:9.525,wood:'maple',lid:'goosenecks',units:'in'});
+  const start=()=>({room:null,art:[],marks:[],sketch:[],shapes:[],holes:[],what:'box',edge:'over',lt:12.7,sides:'plain',corner:'rabbet',w:6*IN,d:4*IN,h:3*IN,t:9.525,wood:'maple',lid:'goosenecks',units:'in'});
   const still=matchMedia('(prefers-reduced-motion: reduce)');
 
   // ---- Working out the board ----
@@ -14636,7 +14657,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   const valid=q=>q&&dims.every(k=>Number.isFinite(q[k])&&q[k]>=range[k][0]-.01&&q[k]<=range[k][1]+.01)&&
     THICK.some(t=>t[1]===q.t)&&ss.wood.species.some(w=>w.id===q.wood)&&['in','mm'].includes(q.units)&&(q.lid===undefined||LIDS.some(l=>l.id===q.lid))&&(q.corner===undefined||CORNERS.some(c=>c[0]===q.corner))&&(q.sides===undefined||['plain','leaves'].includes(q.sides))&&['box','lid'].includes(q.what)&&['over','flush'].includes(q.edge);
   try{const raw={...start(),...JSON.parse(localStorage.getItem(KEY))};if(valid(raw)&&works(raw))s=raw;}catch{}
-  ss.art.load();s={...s,art:ss.art.clean(s.art),sketch:ss.art.sketch(s.sketch),shapes:ss.art.sketch(s.shapes),marks:ss.art.sketch(s.marks),holes:ss.art.cuts(s.holes)};
+  ss.art.load();s={...s,art:ss.art.clean(s.art),sketch:ss.art.sketch(s.sketch),shapes:ss.art.sketch(s.shapes),marks:ss.art.sketch(s.marks),holes:ss.art.cuts(s.holes),room:ss.art.room(s.room)};
   const store=()=>{ss.art.store(s.art);try{localStorage.setItem(KEY,JSON.stringify(s));}catch{}};
   const under=ss.ground.layer($('sbPreview'),'ground'),actor=ss.sheetView.create($('sbSolid')),over=ss.ground.layer($('sbPreview'),'rule'),canvas=$('sbBoard'),ctx=canvas.getContext('2d');
 
@@ -14733,7 +14754,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
     $('bigName').textContent=only_()?'How big is your box?':'How big?';$('edgeHint').textContent=s.units==='in'?'1/16 in past the box':'1.5 mm past the box';$('edgeHint').hidden=s.edge!=='over';
     clearTimeout(wait);clearTimeout(seek);wait=0;trouble=null;
     flash='';
-    pictures();
+    s=ss.art.refit(s,lid_());pictures();
     changer.stop();top=s.lid;plan={...layout(s),lid:top,corner:s.corner,sides:s.sides,rim:ss.make.rim(s),just:only_()?ss.jobs.justLid(s):null};store();
     for(const k of dims)show(k);
     if(!plan.fits&&!only_()){

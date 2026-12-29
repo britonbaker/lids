@@ -597,6 +597,171 @@ button:active:enabled{opacity:.72}
 }
 @media (min-width:761px) and (min-height:830px){#layerList{max-height:262px}}
 @media (min-width:761px) and (min-height:940px){#layerList{max-height:370px}}
+/* Keep a tool change within reach when the photographed tools are offscreen. */
+#quickTools{display:flex;gap:6px;align-items:center;flex:none}
+#quickTools[hidden],#toolRack[hidden],#sheetBox:not([data-near]) #toolRack,#sheetBox[data-viewing] #toolRack,
+#sheetBox[data-near] #artPen :is(#penHand,#penPic,#penMark,#penBuild){display:none}
+#sheetBox[data-near] #sbPreview :is(#penTools,#lamp){display:none}
+#quickTools button,#toolRack button{display:flex;align-items:center;justify-content:center;border-radius:7px;background:var(--press);min-height:46px;font-weight:600;line-height:1.1;gap:5px;color:var(--ink)}
+#quickTools button{min-width:56px;flex-direction:column;min-height:62px;font-size:15px;padding:5px}
+:is(#quickTools,#toolRack) svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#toolRack{display:grid;position:fixed;grid-template-columns:1fr 1fr;gap:6px;overflow:auto;overscroll-behavior:contain;z-index:14;width:min(364px,100vw - 16px);padding:10px;background:var(--paper);color:var(--ink);border:1px solid #ffffff32;box-shadow:0 8px 32px #0005;border-radius:14px}
+#toolRack button{justify-content:start;gap:10px;font-size:16px;padding:6px 10px;text-align:left}
+:is(#toolRack,#quickTools) button:is([aria-pressed=true],[aria-expanded=true]){background:var(--ink);color:var(--paper)}
+@media(hover:hover){:is(#toolRack,#quickTools) button:enabled:hover{box-shadow:inset 0 0 0 2px #ffffff70}}
+#penCarve button:disabled{opacity:.38;cursor:default}
+#sheetBox[data-near] #penHead{width:184px;min-width:0}
+#sheetBox[data-near] #penName{font-size:18px}
+#sheetBox[data-near] #penHead p{font-size:15px}
+@media(min-width:761px) and (max-width:1280px){
+ #sheetBox[data-near] #artPen{gap:12px;padding:10px}
+ #sheetBox[data-near] #artPen:has(#penCarve:not([hidden])) #penHead{display:none}
+ #sheetBox[data-near] #penCarve{gap:10px}
+ #sheetBox[data-near] #penCarve .mk-slide{width:180px}
+ #sheetBox[data-near] #artPen :is(#penAll,#penClear){padding:0 12px;font-size:16px}
+ #sheetBox[data-near] #artPen:has(:is(#penShape,#penPicture):not([hidden])) #quickTools [data-rack]{display:none}
+}
+@media(min-width:761px) and (max-width:1020px){
+ #sheetBox[data-near] #artPen:has(:is(#penClear,#penAll):not([hidden])) #quickTools [data-rack]{display:none}
+ #sheetBox[data-near] #penCarve .mk-slide{width:162px}
+ #sheetBox[data-near] #penCarve .sb-pair button{padding-inline:9px}
+ #sheetBox[data-near] #artPen #quickTools button{min-width:50px}
+}
+@media(max-width:760px){
+ #sheetBox[data-near] #artPen{padding:9px 10px max(10px,env(safe-area-inset-bottom));gap:8px}
+ #sheetBox[data-near] #artPen #quickTools{width:100%;gap:5px}
+ #quickTools button{flex:1 1 0;min-width:0;min-height:48px;gap:2px;font-size:14px}
+ #sheetBox[data-near] #artPen #penHead{width:auto;max-width:100%;flex:1 1 auto}
+ #sheetBox[data-near] #artPen #penHead p{display:none}
+ #sheetBox[data-near] #artPen #penName{font-size:16px;display:block}
+ #sheetBox[data-near] #penCarve{gap:10px}
+ #sheetBox[data-near] #penCarve .sb-pair button{padding-inline:6px;font-size:15px}
+ #sheetBox[data-near] #artPen:has(#penCarve:not([hidden])) #penHead{display:none}
+ #sheetBox[data-near] #artPen :is(#penAll,#penClear){width:100%;min-height:40px;white-space:normal}
+ #sheetBox[data-near] #penCarve .mk-slide>div:first-child{flex-wrap:wrap}
+ #sheetBox[data-near] #artPen:has(:is(#penShape,#penPicture):not([hidden])) #quickTools{gap:5px}
+ #sheetBox[data-near] #sbPreview~* #penCarve output{font-size:16px}
+}
+@media(max-width:370px){#toolRack button{font-size:15px;gap:6px;padding-inline:7px}#quickTools button{font-size:13px}
+ #sheetBox[data-near] #penCarve .sb-pair button{padding-inline:5px;font-size:14px}}
+@media(max-height:510px){#quickTools button{min-height:40px;flex-direction:row;padding-inline:7px}#quickTools svg{width:17px;height:17px}
+ #toolRack{grid-template-columns:repeat(3,1fr);width:min(524px,100vw - 16px)}#toolRack button{min-height:40px}
+ #sheetBox[data-near] #artPen #quickTools [data-rack]{display:none}#sheetBox[data-near] #artPen #quickTools{width:auto}}
+#layerPanel :is(#layerRelief,#layerModel,#layerDemo){width:100%;min-height:44px;margin-top:8px}
+#layerPanel :is(#layerRelief,#layerDemo){background:var(--ink);color:var(--paper)}
+#layerPanel #layerModel{background:transparent;border:1px solid #ffffff36}
+#penRelief{min-height:56px;min-width:max-content;background:var(--press);color:var(--ink);border-radius:6px;font-size:17px;font-weight:600;padding-inline:15px}
+#penRelief:hover{box-shadow:inset 0 0 0 2px #ffffff55}
+#penRelief[hidden],#reliefEditor [hidden]{display:none}
+#artPen:has(#penRelief:not([hidden])) #penAll{margin-left:-9px}
+@media(min-width:761px) and (max-width:1080px){
+ #sheetBox #artPen:has(#penRelief:not([hidden])) #penHead{display:none}
+ #sheetBox #artPen:has(#penRelief:not([hidden])) :is(#penRelief,#penAll){padding-inline:12px;font-size:16px}
+}
+@media(max-width:760px){
+ #sheetBox[data-pen] #artPen:has(#penRelief:not([hidden])){display:grid;grid-template-columns:repeat(4,1fr);width:100%}
+ #artPen:has(#penRelief:not([hidden])) #quickTools{grid-column:1/-1}
+ #sheetBox[data-pen] #artPen:has(#penRelief:not([hidden])) :is(#penRelief,#penAll){grid-column:span 2;min-width:0;min-height:46px;height:auto;margin:0;font-size:16px;line-height:1.18;padding:6px 8px;text-wrap:balance;white-space:normal}
+ #sheetBox[data-pen] #artPen:has(#penRelief:not([hidden])) :is(#penHand,#penPic,#penBuild,#penMark){padding-inline:2px;margin:0}
+}
+@media(max-width:440px){#artPen:has(#penRelief:not([hidden])) :is(#penHand,#penPic,#penBuild,#penMark) svg{display:none}}
+/* The preview uses its own temporary copy. No changes reach the box on Cancel. */
+#reliefEditor{width:min(1080px,calc(100% - 32px));max-width:none;max-height:calc(100% - 28px);color:var(--ink);background:var(--paper);border:1px solid #ffffff28;box-shadow:0 18px 78px #0007;border-radius:16px;overflow:auto;overscroll-behavior:contain;padding:0;margin:auto;scrollbar-width:thin;font-size:16px;line-height:1.3}
+#reliefEditor::backdrop{background:#07100dc9}
+#reliefEditor :is(h2,h3,p){margin:0}
+#reliefEditor h2{font-size:25px;font-weight:600;line-height:1.2}
+#reliefEditor h3{font-size:20px;font-weight:600;overflow-wrap:anywhere}
+#reliefEditor p{color:var(--soft);font-size:16px}
+#reliefEditor button,#reliefWhich{min-height:44px;border-radius:7px;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 14px;font-weight:600;font-size:16px;color:var(--ink);background:var(--press);line-height:1.15}
+#reliefEditor button:is([aria-pressed=true],#reliefApply){background:var(--ink);color:var(--paper)}
+#reliefEditor button:disabled{opacity:.44;cursor:default}
+#reliefEditor button:enabled:hover{box-shadow:inset 0 0 0 2px #ffffff54}
+#reliefEditor svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+#reliefEditor :is(.rl-top,.rl-actions,.rl-slider,.rl-caption,#riseGroup label,#keepCuts:not([hidden])){display:flex;align-items:center;justify-content:space-between;gap:9px}
+#reliefEditor .rl-top{padding:16px 20px;border-bottom:1px solid #ffffff24;background:var(--paper);position:sticky;z-index:4;top:0}
+#reliefEditor #reliefHelp{margin-top:4px}
+#reliefEditor :is(#reliefLoading,#reliefError){padding:24px 20px}
+#reliefEditor #reliefError,#reliefEditor #reliefEmpty{color:#ffcc92}
+#reliefBody{display:grid;grid-template-columns:minmax(0,1fr) 325px;gap:22px;padding:18px 20px 20px}
+.rl-left,.rl-right{display:flex;flex-direction:column;min-width:0;gap:10px}
+#reliefStage{flex:1;display:grid;place-items:center;border-radius:9px;background:#0b1412;min-height:220px;overflow:hidden}
+#reliefSheet{position:relative;width:min(100%,max(190px,calc((100dvh - 288px)*var(--ratio))));box-shadow:0 3px 12px #0006}
+#reliefPicture{width:100%;height:auto;display:block;cursor:crosshair;touch-action:none}
+#reliefPicture:focus-visible{outline-offset:-3px}
+#reliefCursor{position:absolute;left:0;right:0;height:1px;background:#ffffffb8;box-shadow:0 1px 2px #0009;pointer-events:none}
+#reliefCursor b{width:15px;height:15px;position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;background:#1b2f28;box-shadow:0 1px 5px #0008}
+#reliefEditor .rl-caption button{min-height:40px;padding:4px 10px;white-space:nowrap}
+#reliefAt{font-size:17px;overflow-wrap:anywhere}
+#reliefSlice{display:block;height:52px;width:100%;border-radius:4px}
+#reliefList{display:flex;flex-direction:column;gap:3px;padding:3px 5px 3px 3px;overflow-y:auto;scrollbar-width:thin;max-height:min(272px,calc(100dvh - 506px));min-height:136px;overscroll-behavior:contain}
+#reliefEditor #reliefList button{flex:none;width:100%;min-height:40px;position:relative;padding:6px 10px;justify-content:space-between;overflow:hidden;background:transparent}
+#reliefEditor #reliefList button[aria-pressed=true]{background:var(--press);color:var(--ink);outline:1px solid var(--soft)}
+#reliefList b{font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#reliefList span{flex:none;font-size:15px;font-weight:500;color:var(--soft);font-variant-numeric:tabular-nums}
+#reliefList i{position:absolute;left:0;bottom:0;height:2px;background:#d2b081b8;border-radius:1px}
+#reliefWhich{display:none}
+#reliefForms{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#reliefEditor #reliefForms button{flex-direction:column;min-height:58px;font-size:15px;gap:2px;padding:5px}
+#riseGroup label{margin-bottom:4px;font-weight:600}
+#reliefValue{font-weight:600;font-variant-numeric:tabular-nums}
+#reliefEditor .rl-slider button{font-size:22px;width:44px;padding:0}
+#reliefHeight{flex:1;min-width:0;height:36px;accent-color:var(--ink);cursor:ew-resize}
+#reliefEditor #reliefCaution{color:var(--soft);padding:10px 20px 0}
+#reliefEditor #reliefCaution.replace{color:#eed5b2}
+#reliefFit{display:flex;gap:9px;align-items:center;cursor:pointer;font-size:16px;font-weight:600;min-height:38px;border-top:1px solid #ffffff28;padding-top:9px}
+#roundCorners{flex:none;margin:0;width:20px;height:20px;accent-color:var(--ink)}
+#reliefEditor #keepCuts:not([hidden]){justify-content:flex-start;min-height:34px;cursor:pointer;font-weight:600}
+#linesGroup{display:flex;align-items:center;gap:8px;min-height:34px;font-weight:600;cursor:pointer}
+#useOpen,#keepHand{width:20px;height:20px;accent-color:var(--ink)}
+@media(min-width:801px) and (max-height:740px){
+ #reliefEditor .rl-top{padding:10px 18px}#reliefBody{padding:12px 18px;gap:16px}
+ .rl-left,.rl-right{gap:7px}#reliefSheet{width:min(100%,max(170px,calc((100dvh - 272px)*var(--ratio))))}
+ #reliefList{min-height:110px;max-height:calc(100dvh - 455px)}
+}
+@media(max-width:900px){#reliefBody{grid-template-columns:minmax(0,1fr) 306px;gap:15px}}
+@media(max-width:800px),(max-height:585px){
+ #reliefEditor{width:min(600px,100% - 14px);max-height:calc(100% - 14px);border-radius:11px}
+ #reliefEditor .rl-top{padding:11px 12px;gap:8px;flex-wrap:wrap}
+ #reliefEditor h2{font-size:21px}#reliefEditor #reliefHelp{font-size:15px;margin-top:1px}
+ #reliefEditor .rl-actions{flex:1 1 auto;gap:6px;justify-content:end}
+ #reliefEditor .rl-actions button{min-height:42px;font-size:16px;padding-inline:11px}
+ #reliefBody{grid-template-columns:1fr;gap:9px;padding:10px 12px 14px}
+ #reliefList,#reliefName{display:none}
+ .rl-left,.rl-right{gap:7px}
+ #reliefEditor #reliefWhich{display:block;min-height:44px;color:var(--ink);border:1px solid var(--soft);font:inherit;font-weight:600;width:100%;padding:0 8px}
+ #reliefStage{min-height:0}
+ #reliefSheet{width:min(100%,max(124px,calc(35dvh*var(--ratio))))}
+ #reliefEditor #reliefForms button{min-height:44px;flex-direction:row;font-size:15px;gap:4px;padding:3px 4px}
+ #reliefEditor #reliefForms svg{width:20px;height:20px}
+ #reliefSlice{height:32px}
+ #reliefEditor :is(#sliceHint,#reliefHint,#reliefCaution){font-size:15px}
+ #reliefEditor .rl-caption button{padding-inline:8px;font-size:15px}#reliefAt{font-size:16px}
+}
+@media(max-width:520px){#reliefEditor .rl-actions{width:100%}#reliefEditor .rl-actions button{flex:1}#reliefEditor .rl-actions #reliefApply{flex:1.6}}
+@media(max-width:380px){#reliefEditor #reliefForms svg{display:none}#reliefEditor #reliefForms button{font-size:14px}}
+@media(max-height:490px){#reliefEditor .rl-top{position:static}}
+@media(max-width:800px) and (max-height:755px){
+ #reliefEditor .rl-top{padding:7px 10px;gap:5px}#reliefBody{gap:6px;padding:8px 10px}
+ #reliefSheet{width:min(100%,max(112px,calc((100dvh - 435px)*var(--ratio))))}
+ #reliefEditor :is(.rl-caption,#reliefForms) button{min-height:38px}
+ #reliefEditor #sliceHint,#reliefEditor #reliefHint{display:none}
+ #reliefEditor #reliefFit{padding-top:5px;min-height:32px;font-size:15px}
+ .rl-left,.rl-right{gap:5px}
+ #reliefEditor .rl-caption{min-height:36px}
+ #reliefEditor #reliefAt{font-size:14px;line-height:1.15}
+ #reliefEditor #reliefCaution{padding-inline:10px}
+ #reliefEditor #riseGroup label{font-size:15px}
+ #reliefEditor .rl-actions button{min-height:39px}
+ #reliefEditor #reliefSlice{height:24px}
+}
+@media(max-width:800px) and (max-height:620px){
+ #reliefEditor h2{font-size:18px}#reliefEditor #reliefHelp{display:none}
+ #reliefEditor #reliefWhich{min-height:40px}
+ #reliefEditor .rl-caption button svg{display:none}
+ #reliefEditor #reliefFit{font-size:14px}
+}
+#sheetBox[data-pen][data-viewing] .sb-foot{display:none}
+
 </style></head><body>
 <div id="start"><h1>Lids</h1><p>Save this file to your computer and open it in Chrome or Edge.</p><p>It works without the internet. It makes files for a TTC450 router with the 500 W motor.</p></div>
 <dialog id="make" aria-labelledby="mkTitle">
@@ -701,6 +866,7 @@ button:active:enabled{opacity:.72}
               <button type="button" class="paperAsk" hidden>It’s a drawing</button>
               <button type="button" id="picCarve">Start carving</button>
             </div>
+            <button type="button" id="penRelief" hidden>Shape relief</button>
             <button type="button" id="penAll">Carve my sketch for me</button>
             <button type="button" id="penClear">Lower <span>the wood </span>around it</button>
             <div id="penTop"><button type="button" id="penBoth" aria-pressed="false">Mirror</button><button type="button" id="penClose">Closer</button><button type="button" id="artBack">Undo</button><button type="button" id="artDone">Done</button></div>
@@ -6893,7 +7059,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     if(plan.solid)return plan.solid;
     if(plan.just)return ss.together.lidOnly(plan.just,plan.lid||'flat');
     const id=plan.lid||'flat',from=plan.lidFrom||id,k=plan.lidFrom?plan.lidMix:1;
-    const b=base(plan),sheet=plan.parts.find(q=>q.id==='lid'),p=plan.rim?{...sheet,w:plan.s.w,h:plan.s.d,pocket:null}:sheet,{w,h:d}=p,t=plan.s.t,fine=from==='art'||id==='art',A=grid(from,w,d,fine,detail),B=grid(id,w,d,fine,detail),{n,m}=B,deep=t*DEEP;
+    const b=base(plan),sheet=plan.parts.find(q=>q.id==='lid'),p=plan.rim?{...sheet,w:plan.s.w,h:plan.s.d,pocket:null}:sheet,{w,h:d}=p,t=plan.s.t,fine=from==='art'||id==='art',A=grid(from,w,d,fine,detail),B=grid(id,w,d,fine,detail),{n,m}=B,deep=id==='art'?ss.art.depth():t*DEEP;
     const z=new Float32Array(B.z.length);for(let i=0;i<z.length;i++)z[i]=-deep*(1-mix(A.z[i],B.z[i],k));
     const N=n+1,dx=w/n,dy=d/m,box=b.boxes[b.row],x0=box[0],y1=box[4],side=t-(p.pocket?p.pocket.depth:0);
     const count=n*m*6+(n+m)*12,data=new Float32Array(b.data.length+count*10);data.set(b.data);
@@ -6905,7 +7071,11 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
       const c=q(i,j),around=(q(i-3,j)+q(i+3,j)+q(i,j-3)+q(i,j+3)+q(i-6,j-6)+q(i+6,j+6)+q(i-6,j+6)+q(i+6,j-6))/8;
       V[o]=x0+i*dx;V[o+1]=y1-j*dy;V[o+2]=b.top+c;V[o+3]=-gx/l;V[o+4]=gy/l;V[o+5]=1/l;V[o+6]=g[0];V[o+7]=g[1];
       const pocket=fine?Math.max(0,Math.min(-c,around-c)):0;
-      V[o+8]=Math.max(-.35,Math.min(1.5,(around-c)/deep*2.6+(1-1/l)*.5+.45*pocket/(.30+pocket)));
+      // Narrow coves have little open sky even when they sit on a high
+      // feather. Measure opposite slopes locally only on the settled mesh.
+      const cove=fine&&!detail?Math.max(0,Math.min(-c,.5*Math.max(q(i-2,j)+q(i+2,j),q(i,j-2)+q(i,j+2))-c)):0;
+      const shelter=fine?.23*(-c/deep)+.6*cove/(.17+cove):0;
+      V[o+8]=Math.max(-.35,Math.min(1.82,(around-c)/deep*2.6+(1-1/l)*.5+.45*pocket/(.30+pocket)+shelter));
     }
     let at=b.data.length;
     const put=o=>{for(let e=0;e<9;e++)data[at+e]=V[o+e];data[at+9]=b.row;at+=10;};
@@ -11846,7 +12016,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   function lens(z,x,y){
     if(!L)return;const n=clamp(z,1,3.2);if(x!==undefined){const [a,b]=toPic(x,y),k=L.base*n;pan=[(a+(L.w/2-x)/k)/L.P.w,(b+(L.h/2-y)/k)/L.P.h];}zoom=n<1.03?1:n;close();api.queue();
   }
-  const close=()=>{const b=$('penClose');if(b)b.textContent=zoom>1?'Step back':'Closer';stage.toggleAttribute('data-close',zoom>1);};
+  const close=()=>{const b=$('penClose');if(b)b.textContent=zoom>1?'Step back':'Closer';stage.toggleAttribute('data-close',zoom>1);ss.rack?.zoom(zoom>1);};
   function closer(){
     if(zoom>1){lens(1);return;}const m=V0.model,r=stage.clientWidth/V0.w,p=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>V0.at([a*m.w/2,b*m.d/2,m.h]).map(v=>v*r)),x=p.map(q=>q[0]),y=p.map(q=>q[1]),x0=Math.min(...x),x1=Math.max(...x),y0=Math.min(...y),y1=Math.max(...y);
     const blue=L.name==='wide'&&!$('lookAs').hidden;
@@ -11855,7 +12025,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   }
   ss.table={
     NAMES,view,pick,hold,shave,sweep,flying,lens,closer,zoom:()=>zoom,on:()=>on,endView:()=>ss.orbit.mode(false),
-    project(x,y){if(!V0)return null;const v=ss.art.face(V0),p=v.at(x*v.w,y*v.d),r=stage.getBoundingClientRect();return [r.left+p[0]*r.width/V0.w,r.top+p[1]*r.height/V0.h];},
+    project(x,y){if(!V0)return null;const v=ss.art.face(V0),p=v.surface(x*v.w,y*v.d),r=stage.getBoundingClientRect();return [r.left+p[0]*r.width/V0.w,r.top+p[1]*r.height/V0.h];},
     start(q){
       api=q;stage=$('sbPreview');plate=document.createElement('canvas');plate.className='plate';plate.setAttribute('aria-hidden','true');stage.prepend(plate);held=document.createElement('img');held.id='held';held.alt='';held.hidden=true;held.draggable=false;stage.append(held);stage.append($('penTools'));$('sheetBox').append($('penTop'));
       const b=$('lamp');stage.append(b);let from=null;
@@ -11866,7 +12036,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
       b.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d){e.preventDefault();shine(lamp+d);}if(e.key==='Enter'||e.key===' '){e.preventDefault();shine((lamp+1)%5);}});
     },
     open(){on=true;ss.orbit.reset();rest=true;used=false;zoom=1;place.was='';close();const s=stage;s.toggleAttribute('data-bench',true);let seen=null;try{seen=localStorage.getItem('lids.bench.v1');}catch{}s.toggleAttribute('data-names',!seen);L=layout(innerWidth,innerHeight);pic(L.name+'-'+lamp);for(let i=0;i<6;i++)pic('hand-curl'+i);setTimeout(()=>{if(on)for(let i=0;i<5;i++)pic(L.name+'-'+i);},600);},
-    close(){on=false;ss.orbit.mode(false);V0=null;zoom=1;stopChips();held.hidden=true;drawn='';stage.removeAttribute('data-bench');stage.removeAttribute('data-close');}
+    close(){on=false;ss.orbit.mode(false);V0=null;zoom=1;stopChips();held.hidden=true;drawn='';stage.removeAttribute('data-bench');stage.removeAttribute('data-close');ss.rack?.zoom(false);}
   };
 })(window.SignShop);
 
@@ -12726,7 +12896,13 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   'use strict';
   const MAX=16,LINES=600,DOTS=40000,weights=['fine','regular','bold'],round=n=>+n.toFixed(4);
   const name=(s,i)=>(typeof s==='string'?s.replace(/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,30):'')||'Layer '+(i+1);
-  const meta=(q,i)=>({name:name(q?.name,i),weight:weights.includes(q?.weight)?q.weight:'regular',hidden:q?.hidden===true,locked:q?.locked===true});
+  // The sketch still contains pencil lines only. Relief settings describe
+  // how to shape those lines, never machine moves or executable content.
+  function setting(r){
+    if(!r||!['round','flat','ridge','bead','cut','skip'].includes(r.form)||!Number.isFinite(r.height)||r.height<0||r.height>100)return {};
+    return {relief:{form:r.form,height:Math.round(r.height),...(r.linesToo===false?{linesToo:false}:{}),...(r.soften===true?{soften:true}:{}),...(r.formed===true?{formed:true}:{})}};
+  }
+  const meta=(q,i)=>({...setting(q?.relief),name:name(q?.name,i),weight:weights.includes(q?.weight)?q.weight:'regular',hidden:q?.hidden===true,locked:q?.locked===true});
   const group=(q,i)=>({...meta(q,i),lines:q?.lines||[]});
   const fits=groups=>groups.length>0&&groups.length<=MAX&&groups.reduce((n,q)=>n+q.lines.length,0)<=LINES&&groups.reduce((n,q)=>n+q.lines.reduce((m,l)=>m+l.length/2,0),0)<=DOTS;
   function pack(groups,active){
@@ -12769,6 +12945,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
       const lines=[],why='Check the lines on layer '+(i+1)+'. Use absolute M, L, Q, C and Z commands, or pairs of numbers within the page.';
       check(q&&Array.isArray(q.paths)&&q.paths.length<=LINES,why);
       check(q.weight===undefined||weights.includes(q.weight),why);
+      check(q.relief===undefined||!!setting(q.relief).relief&&!q.relief.formed,'Check the relief shape and height on layer '+(i+1)+'.');
       const point=(x,y)=>{
         check(Number.isFinite(x)&&Number.isFinite(y)&&x>=-1e-4&&x<=X+.0001&&y>=-.0001&&y<=Y+.0001,why);
         return [round((x-X/2)*scale),round((y-Y/2)*scale)];
@@ -12812,7 +12989,11 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   }
   function encode(s,w,h){
     const m=Math.min(w,h);
-    return {format:'lids-sketch',version:1,width:w,height:h,layers:read(s).groups.map(({lines,...q})=>({...q,paths:lines.map(l=>l.map((v,i)=>round(Math.max(0,Math.min(i%2?h:w,v*m+(i%2?h:w)/2)))))}))};
+    return {format:'lids-sketch',version:1,width:w,height:h,layers:read(s).groups.map(({lines,...q})=>{
+      // A saved pencil sketch should reopen ready to carve on a fresh board.
+      if(q.relief?.formed){q.relief={...q.relief};delete q.relief.formed;q.hidden=false;q.locked=false;}
+      return {...q,paths:lines.map(l=>l.map((v,i)=>round(Math.max(0,Math.min(i%2?h:w,v*m+(i%2?h:w)/2)))))};
+    })};
   }
   // Rigid edits in the lid's own coordinates. Never crop parts off an edge.
   function transform(lines,op,w,h){
@@ -12851,6 +13032,608 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
 window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","width":1000,"height":750,"layers":[{"name":"Heron","weight":"bold","paths":["M528 111 C503 84 439 86 414 114 C375 158 379 199 410 227 C435 250 468 272 424 290 C403 299 368 293 329 284 C260 268 206 289 156 353 C133 382 123 417 65 446 Q107 447 157 429","M528 111 Q603 123 698 163 L524 143 C509 140 477 159 453 156 C445 179 465 196 491 218 C540 259 552 298 518 367 L529 362 Q516 393 494 405 L505 402 Q482 434 444 444 L451 431 Q431 448 397 454","M366 461 Q333 464 305 456 M269 449 Q240 448 209 435 L159 451 L181 432 L110 452 L132 441","M412 115 C383 118 362 72 261 102 C355 93 370 136 401 130","M403 132 C364 126 327 116 299 155 Q347 131 397 145","M365 306 C292 266 216 301 168 367 Q141 406 104 430 C192 420 237 380 293 404 C338 421 403 363 384 326 Q378 313 365 306"]},{"name":"Plumage","weight":"regular","paths":["M397 454 Q388 466 382 477 L376 499 L380 497 L379 507 L372 514 L353 617 L345 617 L360 513 Q351 505 359 494 L366 461","M305 456 L246 507 Q243 512 247 519 L297 583 L291 589 L231 524 Q219 517 229 501 L269 449","M296 583 Q315 562 340 570 M294 587 Q312 583 326 595 M296 585 Q314 574 337 583 M293 588 Q291 600 274 596","M420 106 C440 107 457 97 477 99 Q505 98 517 111","M527 111 Q516 125 524 143 M521 126 Q597 140 683 160","M470 111 C440 111 424 140 418 160 Q430 143 456 136 L468 133","M492 112 L512 114 M493 131 L511 127 M406 166 Q397 203 447 235",[492.5,121,492.4,123.1,492,125.2,491.3,127.1,490.2,128.9,488.7,130.5,487.1,131.9,485.2,132.9,483.1,133.6,481,134,478.8,134,476.6,133.6,474.6,132.9,472.7,131.8,471.1,130.5,469.7,128.8,468.6,127,467.9,125.1,467.5,123,467.6,120.9,468,118.8,468.7,116.9,469.8,115.1,471.3,113.5,472.9,112.1,474.8,111.1,476.9,110.4,479,110,481.2,110,483.4,110.4,485.4,111.1,487.3,112.2,488.9,113.5,490.3,115.2,491.4,117,492.1,118.9,492.5,121],[487,122,486.9,123,486.7,124.1,486.3,125,485.8,125.9,485.2,126.6,484.5,127.2,483.7,127.6,482.9,127.9,482,128,481.1,127.9,480.3,127.6,479.5,127.2,478.8,126.6,478.2,125.9,477.7,125,477.3,124.1,477.1,123,477,122,477.1,121,477.3,119.9,477.7,119,478.2,118.1,478.8,117.4,479.5,116.8,480.3,116.4,481.1,116.1,482,116,482.9,116.1,483.7,116.4,484.5,116.8,485.2,117.4,485.8,118.1,486.3,119,486.7,119.9,486.9,121,487,122],"M480 125 L485 120 M480 120 L485 124","M435 153 C414 179 438 207 470 232 C500 256 508 289 485 324 M454 241 C486 267 470 310 429 328","M421 337 Q408 365 405 391 Q424 377 436 361 Q415 400 411 427 Q440 410 456 379 L446 413 Q480 382 488 338","M390 296 C452 325 367 442 276 421 M233 422 Q257 415 275 425 M406 392 Q399 427 385 440","M356 313 C311 293 243 305 193 354 Q248 334 292 338 C341 341 356 318 368 348","M192 355 Q165 399 127 416 Q174 405 205 374 Q227 351 255 347","M161 414 Q199 391 225 370 C252 349 284 357 299 344 M196 406 Q240 369 268 365 Q307 360 316 344","M231 395 C246 375 277 376 293 370 C314 363 343 331 359 360 M262 395 Q276 382 303 379 Q325 375 340 361 M291 394 Q318 389 342 377","M375 355 Q363 385 325 400 M373 466 L365 495 M359 505 L374 502 M239 505 L270 468 M231 513 L239 510"]},{"name":"Feather shading","weight":"fine","paths":["M279 101 Q343 89 385 118 M311 146 Q345 126 387 138 M325 143 Q347 137 374 140","M419 118 Q437 119 458 108 M413 129 Q421 131 441 120 M405 143 Q419 139 423 134","M416 176 Q411 194 435 218 M437 162 Q427 181 446 199 M449 210 L467 224","M461 146 L478 141 M502 117 L507 117 M540 120 L575 130 M533 135 L600 146","M424 228 C443 244 462 254 456 275 M396 207 L412 219 M454 290 Q447 304 426 310","M489 229 C524 270 523 304 492 347 M497 226 Q523 253 525 272 M523 306 Q516 347 479 379","M485 252 Q498 262 500 284 M476 281 Q475 312 446 327 M478 311 Q470 330 447 351","M493 364 Q476 403 456 424 M506 360 Q495 384 485 392 M462 352 Q443 373 432 397","M447 335 Q427 352 418 369 M425 413 Q453 397 471 360 M385 403 L370 427 M387 411 L379 431 M394 411 L388 432","M371 442 Q347 451 317 450 M345 442 Q317 448 292 436 M333 435 L305 434 M202 420 L176 434 M252 432 L268 437","M236 526 L275 574 M367 522 L350 606 M349 615 L362 616 M277 458 L295 459","M215 333 Q227 330 234 332","M227 329.5 Q239 326.5 246 328.5","M239 326.1 Q251 323.1 258 325.1","M251 323.1 Q263 320.1 270 322.1","M263 320.5 Q275 317.5 282 319.5","M275 318.5 Q287 315.5 294 317.5","M287 317.2 Q299 314.2 306 316.2","M299 316.7 Q311 313.7 318 315.7","M311 317 Q323 314 330 316","M323 318.2 Q335 315.2 342 317.2","M214 339 Q223 333 228 339","M227 335.5 Q236 329.5 241 335.5","M240 332.4 Q249 326.4 254 332.4","M253 330 Q262 324 267 330","M266 328.5 Q275 322.5 280 328.5","M279 328 Q288 322 293 328","M292 328.7 Q301 322.7 306 328.7","M305 330.4 Q314 324.4 319 330.4","M318 333 Q327 327 332 333",[273,404,265,412],[285,407.4,277,415.2],[297,409.6,289,416.9],[309,409.8,301,416.3],[321,408.1,313,413.7],[333,404.8,325,410.2],[345,401.3,337,407.6],[364,535,370,535],[362.4,546,368,546],[360.8,557,366,557],[359.2,568,364,568],[357.6,579,362,579],[356,590,360,590]]},{"name":"Sun and peaks","weight":"fine","paths":["M571 304 C585 165 779 162 822 288","M549 324 L590 283 L605 295 L662 234 L699 282 L720 262 L776 313 L812 277 L832 299","M550 342 L592 305 L614 312 L657 249 L647 282 L664 274 L670 294 L681 275 L702 306 L719 284 L737 302 L755 306 L783 332","M595 289 L586 304 M607 301 L610 305 M705 282 L715 278 M779 319 L802 310 L811 286 L825 309","M544 355 Q588 327 661 330 Q724 335 798 351 M597 351 Q636 339 719 347 M545 372 C584 368 606 361 659 361 Q742 361 796 372","M600 317 L612 316 M692 317 L716 312 M731 315 L758 323","M576 352 L613 343 M671 352 L698 355 M733 355 L762 359","M102 259 Q171 266 211 247 C245 231 278 231 302 236 Q321 237 337 244 L366 245 M244 253 L313 253","M99 185 Q140 184 157 179 L180 179 M193 179 L200 179","M730 178 L765 178 Q806 158 834 174 L849 174 M565 184 L616 184","M129 143 Q153 139 172 160 Q179 137 206 129 M184 210 Q202 204 212 221 Q222 201 242 202","M213 174 Q234 169 244 189 Q256 171 277 169 M742 133 Q752 128 765 141 Q775 122 794 124",[666,250,665,263],[672,258,671,272],[678,266,677,281],[684,274,683,290],[690,282,689,299],[696,290,695,308],[722,271,720,278],[728,277,726,284],[734,283,732,290],[740,289,738,296],[746,295,744,302],[625,310,616,320],[637,307.7,629,317.5],[649,302.9,642,317.3],[661,300.1,655,319.6],[673,301.7,668,322.3],[567.2,278.8,545.1,272.4],[573.7,261.1,561.8,255.8],[582.5,244.5,563,232.3],[593.6,229.2,583.6,220.9],[606.7,215.7,591.3,198.6],[621.5,204.1,614.2,193.3],[780.1,209.6,794.3,191.5],[794.1,222.2,803.5,213.2],[806.2,236.6,824.8,223.1],[816.2,252.6,827.7,246.5],[823.9,269.8,845.5,262]]},{"name":"Reflection","weight":"fine","paths":["M90 601 Q145 582 220 588 M147 604 Q190 598 254 604 M89 632 Q113 621 173 618","M318 612 C167 610 152 646 354 647 C578 648 552 603 391 610","M305 623 C242 622 253 636 356 636 C467 633 464 616 389 621","M312 618 Q320 630 388 623 M108 640 Q166 661 292 660 M412 663 Q536 660 568 630","M137 578 L186 575 M201 574 L251 573 M147 536 L198 535 M120 548 L209 545 M97 499 L171 490","M406 510 Q532 517 577 504 M443 489 L534 486 M394 568 L487 574 M483 553 L545 557","M402 585 L462 585 M511 603 L556 599 M512 438 Q554 430 599 435 M564 402 L631 399 M525 415 L578 414","M719 403 L750 403 M722 429 L754 430 M745 466 L784 462 M732 480 L764 480","M533 461 L587 460 M603 542 L724 538 M554 559 L640 556 M541 575 L606 573 M567 607 L594 607","M671 386 Q683 386 689 385","M630.9 395.7 Q670.5 398.2 704.1 394.7",[606.9,396.7,619.9,395.7],"M641.7 405.4 Q690.5 408.1 733.2 404.4","M634.5 415.1 Q667.9 415.5 695.3 414.1","M648.2 424.8 Q668.5 422.5 682.7 423.8",[624.2,425.8,637.2,424.8],"M637 434.5 Q681.4 431.6 719.8 433.5","M608.1 444.2 Q655 443.4 695.9 443.2","M641.5 453.9 Q667.6 455.9 687.8 452.9",[617.5,454.9,630.5,453.9],"M640.5 463.6 Q668.6 466.6 690.6 462.6","M598.2 473.3 Q645.8 474.5 687.4 472.3","M622.4 483 Q665.7 481.4 703 482",[598.4,484,611.4,483],"M635.4 492.7 Q653.5 489.7 665.7 491.7","M605.5 502.4 Q640.6 500.8 669.7 501.4","M611.8 512.1 Q660.7 513.4 703.7 511.1",[587.8,513.1,600.8,512.1],"M600.3 521.8 Q638.4 524.8 670.5 520.8","M334 655 Q378 658 417 652 M470 526 L510 524 M529 527 L583 527 M224 613 L236 613 M208 620 L187 625 M526 641 L557 635"]},{"name":"Rushes and lily","weight":"regular","paths":["M791 603 C801 429 817 319 862 211 M799 601 C810 431 835 309 869 214","M853 209 Q857 169 889 115 Q905 95 913 113 Q898 175 874 216 Q863 229 853 209","M822 607 C822 530 819 445 759 388 Q796 467 802 536","M826 619 Q823 392 927 295 Q856 405 847 553","M845 625 Q853 492 931 454 Q890 501 865 587","M780 571 Q769 509 697 481 Q752 529 753 555","M803 600 Q782 568 730 559 Q764 579 773 616","M575 635 C640 616 764 626 776 638 L725 641 L757 651 C728 671 580 655 575 635","M676 627 Q627 628 600 591 Q640 586 675 620 Q701 582 742 587 Q723 621 676 627","M636 595 Q625 579 622 569 Q649 574 666 603 M656 590 Q656 573 678 551 Q698 577 693 598 M693 592 Q709 570 724 570 L715 592","M672 613 Q674 596 677 587 M682 610 L690 601"]},{"name":"Edge and accents","weight":"fine","paths":["M54 408 L54 87 Q54 50 92 50 L908 50 Q946 50 946 88 L946 260 M946 485 L946 662 Q946 700 908 700 L91 700 Q54 700 54 663 L54 472","M74 206 L74 119 Q74 70 131 70 L209 70 M790 70 L882 70 Q925 70 925 95","M73 652 Q73 681 117 681 L192 681 M811 682 L901 682 Q926 682 926 649 L926 557","M53 406 L62 418 L53 429 L44 418 Z M54 471 L64 462 L54 453 L44 462 Z M946 260 L955 272 L946 283 L937 272 Z M946 485 L955 475 L946 465 L937 475 Z","M82 85 Q87 64 108 60 Q103 83 82 85 M922 84 Q895 81 895 60 Q917 65 922 84 M918 672 Q921 691 892 691 Q899 673 918 672 M77 670 Q100 669 106 691 Q84 688 77 670","M801 638 C855 647 912 644 917 632 M793 660 L868 664 M854 620 L909 616 M802 649 L839 654","M904 337 Q837 448 837 547 M912 472 Q865 521 857 585 M774 415 Q795 463 797 489 M871 248 Q837 337 834 374 M880 274 Q862 311 850 363","M779 620 Q802 624 797 611 M812 626 Q824 618 826 608 M856 600 Q876 568 910 555 L863 614","M614 636 Q640 646 688 642 M658 635 L696 636 M652 617 L634 603 M695 617 L712 600",[889,126,898,132],[885.5,135,894.4,141],[882,144,890.8,150],[878.5,153,887.2,159],[875,162,883.6,168],[871.5,171,880,177],[868,180,876.4,186],[864.5,189,872.8,195],[861,198,869.2,204],[857.5,207,865.6,213],[876,580,892,574],[872,586,888,580],[868,592,884,586],[864,598,880,592],[860,604,876,598],[856,610,872,604],[721,493,727,492],[728,499,734,499],[735,505,741,506],[742,511,748,513],[749,517,755,520],[170,397,180,395],[182,391,192,389],[194,385,204,383],[206,379,216,377],[218,373,228,371],[230,367,240,365],[242,361,252,359]]}]};
 </script>
 <script>
+// A shallow relief, built from ordinary pencil contours. This is the same 8-bit
+// carving surface used by the gouges, with 0 at the top of the uncut board.
+// No machine parameters live here. The usual round-bit pass runs afterwards.
+(function(ss){
+  'use strict';
+  const forms=['round','flat','ridge','bead','cut','skip'],raised=f=>forms.indexOf(f)>=0&&forms.indexOf(f)<3;
+  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=t=>{t=clamp(t);return t*t*(3-2*t);};
+  const crown=t=>Math.sqrt(1-(1-clamp(t))**2),floor=.885;
+  const mm=(g,w,h)=>g.lines.map(l=>{
+    const pts=[],m=Math.min(w,h);
+    for(let i=0;i<l.length;i+=2)pts.push([w/2+l[i]*m,h/2+l[i+1]*m]);
+    return pts;
+  });
+  const gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  // A pencil loop doesn't have to meet perfectly. Connect adjacent ends only,
+  // never flood the exterior when there is a break in a contour.
+  function loops(lines){
+    const joined=[],parts=[],open=[],close=l=>l.length>=3&&gap(l[0],l.at(-1))<=2.25;
+    for(const l of lines)if(close(l))joined.push(l);else if(l.length>=2)parts.push(l);else open.push(l);
+    while(parts.length){
+      let l=parts.pop();
+      while(parts.length&&!close(l)){
+        let best=2.25,at=-1,swap=false,flip=false;
+        for(let i=0;i<parts.length;i++)for(const back of [false,true])for(const rev of [false,true]){
+          const d=gap(l[back?0:l.length-1],parts[i][rev?parts[i].length-1:0]);
+          if(d<best){at=i;best=d;swap=back;flip=rev;}
+        }
+        if(at<0)break;
+        const other=parts.splice(at,1)[0];if(swap)l.reverse();
+        if(flip)for(let i=other.length-1;i>=0;i--)l.push(other[i]);else for(const p of other)l.push(p);
+      }
+      if(close(l))joined.push(l);else open.push(l);
+    }
+    const closed=joined.filter(l=>{
+      let twice=0;
+      for(let i=0;i<l.length;i++){const a=l[i],b=l[(i+1)%l.length];twice+=a[0]*b[1]-a[1]*b[0];}
+      if(Math.abs(twice)>=3)return true;
+      open.push(l);return false;
+    });
+    return {closed,open};
+  }
+  // Visit a narrow band about a segment. Scanning one row at a time keeps
+  // long slanting strokes inexpensive. Coordinates are cell centres.
+  function strip(a,b,r,W,H,put){
+    const dx=b[0]-a[0],dy=b[1]-a[1],inv=1/(dx*dx+dy*dy||1),lo=Math.max(0,Math.ceil(Math.min(a[1],b[1])-r)),hi=Math.min(H-1,Math.floor(Math.max(a[1],b[1])+r));
+    for(let y=lo;y<=hi;y++){
+      const v=y-a[1],x0=dy?clamp((v-r)/dy)*dx:0,x1=dy?clamp((v+r)/dy)*dx:dx;
+      const xMin=Math.max(0,Math.ceil(a[0]+Math.min(x0,x1)-r)),xMax=Math.min(W-1,Math.floor(a[0]+Math.max(x0,x1)+r));
+      for(let x=xMin;x<=xMax;x++){
+        const u=x-a[0],t=clamp((u*dx+v*dy)*inv),d=(u-dx*t)**2+(v-dy*t)**2;
+        if(d<=r*r)put(y*W+x,Math.sqrt(d),t);
+      }
+    }
+  }
+  // A continuous boundary distance gives the shoulders and crown of each
+  // feather. Close to the edge the distance is exact. Two short sweeps carry
+  // it into the interior without checking every edge at every pixel.
+  function contour(p,W,H,k,form,layer){
+    let a=W,b=H,c=-1,d=-1;
+    for(const [x,y] of p){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y);}
+    const pad=Math.ceil(1.6*k+2),x0=Math.max(0,Math.floor(a)-pad),y0=Math.max(0,Math.floor(b)-pad);
+    const w=Math.min(W-1,Math.ceil(c)+pad)-x0+1,h=Math.min(H-1,Math.ceil(d)+pad)-y0+1;
+    if(w<=0||h<=0)return;
+    const q=p.map(([x,y])=>[x-x0,y-y0]),rows=Array.from({length:h},()=>[]),dist=new Float32Array(w*h).fill(1e4),inside=new Uint8Array(w*h);
+    const put=(o,n)=>{if(n<dist[o])dist[o]=n;};
+    for(let n=0;n<q.length;n++){
+      const i=q[n],j=q[(n+1)%q.length];
+      strip(i,j,2.1,w,h,put);
+      for(let y=Math.max(0,Math.ceil(Math.min(i[1],j[1])));y<h&&y<Math.max(i[1],j[1]);y++)
+        rows[y].push(i[0]+(y-i[1])*(j[0]-i[0])/(j[1]-i[1]));
+    }
+    for(let y=0;y<h;y++){
+      const row=rows[y].sort((u,v)=>u-v);
+      for(let t=1;t<row.length;t+=2){
+        const i=clamp(Math.ceil(row[t-1]),0,w),j=clamp(Math.ceil(row[t]),0,w);
+        inside.fill(1,y*w+i,y*w+j);
+      }
+    }
+    const diag=Math.SQRT2;
+    for(const s of [1,-1])for(let y=s>0?0:h-1;y>=0&&y<h;y+=s)for(let x=s>0?0:w-1;x>=0&&x<w;x+=s){
+      const o=y*w+x;if(dist[o]<=2)continue;
+      const row=o-s*w;
+      let v=dist[o];
+      if(x-s>=0&&x-s<w)v=Math.min(v,dist[o-s]+1);
+      if(row>=0&&row<dist.length){
+        v=Math.min(v,dist[row]+1);
+        if(x>0)v=Math.min(v,dist[row-1]+diag);if(x<w-1)v=Math.min(v,dist[row+1]+diag);
+      }
+      dist[o]=v;
+    }
+    let R=.85;for(let i=0;i<dist.length;i++)if(inside[i])R=Math.max(R,dist[i]/k);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const o=y*w+x,s=dist[o]*(inside[o]?1:-1)/k;
+      if(s<=-1.4)continue;
+      const t=clamp((s+1.28)/2.55),v=clamp((s+.18)/(R+.18));
+      const profile=form==='flat'?(.91+.09*crown(s/2.8)):
+        form==='ridge'?(.31+.22*crown(s/3)+.47*v):
+        (.22+.32*crown((s+.2)/Math.min(4.3,R+.2))+.46*crown(v*.94));
+      const n=(y+y0)*W+x+x0;
+      layer[n]=Math.max(layer[n],profile*ease(t));
+    }
+  }
+  // Rounded, tapered ribbons can be raised or incised. Crossings within a
+  // layer take one pass, so a hatch doesn't punch holes through the field.
+  function ribbon(p,W,H,k,weight,layer){
+    const radius=({fine:1.17,regular:1.64,bold:2.45}[weight]||1.58)*k;
+    let length=0,s=0;
+    for(let i=1;i<p.length;i++)length+=gap(p[i-1],p[i]);
+    const taper=length>radius*2&&gap(p[0],p.at(-1))>radius;
+    for(let i=0;i<Math.max(1,p.length-1);i++){
+      const a=p[i],b=p[i+1]||a,L=gap(a,b);
+      strip(a,b,radius,W,H,(o,d,t)=>{
+        const u=s+L*t,fall=taper?.42+.58*ease(Math.min(u,length-u)/Math.min(length*.46,radius*2.1)):1;
+        const n=clamp(d/(radius*(.7+.3*fall)));
+        layer[o]=Math.max(layer[o],(1-n*n)*fall);
+      });
+      s+=L;
+    }
+  }
+  function blur(src,W,H,amount){
+    const dst=src.slice(),u=1-2*amount;
+    for(let j=0;j<H;j++)for(let i=1,o=j*W+1;i<W-1;i++,o++)dst[o]=src[o]*u+(src[o-1]+src[o+1])*amount;
+    for(let o=W;o<src.length-W;o++)src[o]=dst[o]*u+(dst[o-W]+dst[o+W])*amount;
+  }
+  // The edge stays at full stock height. A rolled inner lip catches the light
+  // and leaves a narrow shadow before the recessed field begins.
+  function surround(w,h,W,H,k){
+    const mask=new Float32Array(W*H),rim=new Float32Array(W*H);
+    const size=Math.min(w,h),inset=Math.min(8.45,size*.058),r=Math.min(10,size*.065),s=Math.min(1,inset/7);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const X=Math.abs((x+.5-W/2)/k)-w/2+inset+r,Y=Math.abs((y+.5-H/2)/k)-h/2+inset+r;
+      const d=(r-Math.hypot(Math.max(X,0),Math.max(Y,0))-Math.min(0,Math.max(X,Y)))/s,o=y*W+x;
+      const bead=.18*Math.max(0,1-((d+3.75)/1.24)**2)**2;
+      rim[o]=bead+floor*(.18*ease((d+1.98)/2)+.82*ease((d+.45)/2.9));
+      mask[o]=ease((d-1.1)/2.2);
+    }
+    return {mask,rim};
+  }
+  const defaults=(form,i,n)=>({form,height:raised(form)?Math.round(n<2?82:28+68*i/(n-1)):form==='skip'?0:form==='cut'?10:15});
+  function setup(groups,w,h,W,H){
+    const k=W/w,{mask,rim}=surround(w,h,W,H,k),layers=[];
+    let effort=0;
+    for(const g of groups){
+      // A locked pencil sketch is a guide. Locking an already carved
+      // layer freezes its height while other layers are being adjusted.
+      const paths=mm(g,w,h),frozen=!!(g.locked&&g.relief?.formed);
+      const fixed=!!((g.locked||g.hidden)&&!g.relief?.formed||!paths.length);
+      const {closed,open}=fixed?{closed:[],open:[]}:loops(paths.map(l=>l.slice()));
+      const grid=p=>p.map(([x,y])=>[W/2+(x-w/2)*k-.5,H/2+(y-h/2)*k-.5]);
+      const lines=paths.map(grid),shapes=closed.map(grid);
+      // Bound the work of imported contours at the resolution of the lid.
+      if(!fixed)for(const l of lines){
+        let x0=W,x1=0,y0=H,y1=0;
+        for(let j=0;j<l.length;j++){
+          const p=l[j];if(j)effort+=gap(p,l[j-1])*9;
+          x0=Math.min(x0,p[0]);x1=Math.max(x1,p[0]);y0=Math.min(y0,p[1]);y1=Math.max(y1,p[1]);
+        }
+        effort+=(x1-x0+12)*(y1-y0+12);
+      }
+      const saved=g.relief;
+      // After part of a closed outline is erased it is an open stroke.
+      const {form,height}=saved&&(!raised(saved.form)||closed.length)?saved:defaults(closed.length?'round':'bead',layers.length,groups.length);
+      let map,last;
+      const field=()=>{
+        const mode=raised(row.form)?row.form:'line';
+        if(map&&last===mode)return map;
+        map=new Float32Array(W*H);last=mode;
+        if(mode==='line'){for(const l of lines)ribbon(l,W,H,k,g.weight,map);}
+        else for(const l of shapes)contour(l,W,H,k,mode,map);
+        return map;
+      };
+      // A layer can contain a closed silhouette and separate pencil marks.
+      // Leave those marks visible as low ridges unless the artist omits them.
+      let accents;
+      const extra=()=>{
+        if(!row.linesToo||!open.length||!raised(row.form))return null;
+        if(!accents){
+          accents=new Float32Array(W*H);
+          for(const l of open)ribbon(grid(l),W,H,k,g.weight,accents);
+        }
+        return accents;
+      };
+      const row={name:g.name,form:fixed?'skip':form,height,fixed,frozen,loops:closed.length,paths:paths.length,
+        field,extra,open:open.length,linesToo:g.relief?.linesToo!==false};
+      layers.push(row);
+    }
+    if(effort>24000000)throw Error('This sketch has too many overlapping lines for a single relief. Hide some layers and try again.');
+    // While changing one height, all other layers stay put. Cache their
+    // rounded profiles and the two sums of line heights. Only this transient
+    // preview skips the bit and layer picking. Always recompute on release.
+    const accentHeight=.13*floor;
+    let fixed=null,owners=null;
+    function backdrop(i){
+      const state=layers.map((l,j)=>(j===i?'*':l.form+l.height)+(l.linesToo&&raised(l.form)?'+':'')).join('|');
+      if(fixed?.state===state)return fixed;
+      const high=new Float32Array(W*H),up=new Float32Array(W*H),down=new Float32Array(W*H);
+      layers.forEach((row,j)=>{
+        if(row.fixed||row.form==='skip')return;
+        const extra=row.extra();
+        if(extra)for(let o=0;o<extra.length;o++)up[o]+=extra[o]*accentHeight;
+        if(j===i)return;
+        const map=row.field(),scale=row.height*.01*floor;
+        if(raised(row.form)){for(let o=0;o<map.length;o++)high[o]=Math.max(high[o],map[o]*scale);}
+        else{const sink=row.form==='bead'?up:down;for(let o=0;o<map.length;o++)sink[o]+=map[o]*scale;}
+      });
+      return fixed={state,high,up,down};
+    }
+    function render(moving=-1){
+      const z=new Float32Array(W*H),owner=moving>=0?owners:new Int8Array(W*H).fill(-1);
+      if(moving>=0){
+        const row=layers[moving],map=row.field(),scale=row.height*.01*floor;
+        const {high,up,down}=backdrop(moving),contour=raised(row.form),bead=row.form==='bead',groove=row.form==='cut';
+        for(let o=0;o<z.length;o++){
+          const v=map[o]*scale;
+          const top=contour?Math.max(high[o],v):high[o];
+          z[o]=Math.max(floor-1,Math.min(floor,top+up[o]+(bead?v:0))-down[o]-(groove?v:0));
+        }
+      }else{
+        owners=owner;
+        // Raised contours share one datum. The highest shape wins, then
+        // the layer of raised or engraved strokes follows the new surface.
+        for(const pass of ['shape','bead','cut'])layers.forEach((row,i)=>{
+          const {form,height}=row;
+          if(row.fixed||form==='skip')return;
+          const accent=pass==='bead'?row.extra():null;
+          if(!accent&&(raised(form)?'shape':form)!==pass)return;
+          const map=accent||row.field(),amount=accent?accentHeight:height*.01*floor*(form==='cut'?-1:1);
+          for(let o=0;o<z.length;o++)if(map[o]){
+            const v=map[o]*amount;
+            if(pass==='shape'&&v<=z[o])continue;
+            z[o]=pass==='shape'?v:clamp(z[o]+v,floor-1,floor);
+            if(Math.abs(v)>.01)owner[o]=i;
+          }
+        });
+      }
+      let drawn=0;
+      for(let o=0;o<z.length;o++){
+        if(mask[o]*Math.abs(z[o])>.005)drawn++;
+        if(moving<0&&mask[o]<.5)owner[o]=-1;
+        z[o]=clamp(rim[o]-mask[o]*z[o]);
+      }
+      blur(z,W,H,.17);
+      const a=new Uint8Array(W*H);for(let o=0;o<a.length;o++)a[o]=Math.round(z[o]*255);
+      return {a,owner,drawn};
+    }
+    return {layers,W,H,w,h,render,floor};
+  }
+  ss.relief={forms,raised,setup,defaults,floor};
+})(window.SignShop);
+
+</script>
+<script>
+window.SignShop.reliefStudy={"format":"lids-sketch","version":1,"title":"Stillwater · relief","width":1000,"height":750,"layers":[{"name":"Water","weight":"regular","relief":{"form":"flat","height":17,"soften":true},"paths":["M20 391 C182 391 317 363 506 368 C652 345 833 371 980 362 L980 732 L20 732 Z"]},{"name":"Sun and mist","weight":"regular","relief":{"form":"round","height":31,"soften":true},"paths":[[816,317,815.4,328.96,813.62,340.8,810.66,352.41,806.56,363.69,801.36,374.51,795.1,384.78,787.85,394.4,779.68,403.27,770.66,411.31,760.89,418.44,750.45,424.59,739.45,429.71,728,433.75,716.19,436.66,704.15,438.41,692,439,679.85,438.41,667.81,436.66,656,433.75,644.55,429.71,633.55,424.59,623.11,418.44,613.34,411.31,604.32,403.27,596.15,394.4,588.9,384.78,582.64,374.51,577.44,363.69,573.34,352.41,570.38,340.8,568.6,328.96,568,317,568.6,305.04,570.38,293.2,573.34,281.59,577.44,270.31,582.64,259.49,588.9,249.22,596.15,239.6,604.32,230.73,613.34,222.69,623.11,215.56,633.55,209.41,644.55,204.29,656,200.25,667.81,197.34,679.85,195.59,692,195,704.15,195.59,716.19,197.34,728,200.25,739.45,204.29,750.45,209.41,760.89,215.56,770.66,222.69,779.68,230.73,787.85,239.6,795.1,249.22,801.36,259.49,806.56,270.31,810.66,281.59,813.62,293.2,815.4,305.04,816,317],"M87 262 Q164 266 216 245 Q249 229 298 235 L366 246 Q291 242 245 256 Q164 275 87 262 Z","M97 185 Q133 183 159 176 Q176 175 195 182 Q137 187 97 185 Z","M753 179 Q799 155 839 170 L882 177 Q841 177 816 173 Q803 168 753 179 Z"]},{"name":"Peaks","weight":"regular","relief":{"form":"ridge","height":54,"soften":true},"paths":["M482 361 L589 281 L605 293 L662 224 L697 281 L720 250 L775 312 L810 270 L899 354 L734 378 L553 372 Z"]},{"name":"Foothills","weight":"regular","relief":{"form":"round","height":49,"soften":true},"paths":["M488 364 Q550 367 580 342 Q639 318 707 341 Q752 352 813 319 Q858 301 913 330 L961 365 Q767 373 661 365 Q581 373 488 378 Z","M565 326 L607 303 L622 309 L663 246 L647 289 L669 274 L682 305 L660 292 L633 325 L619 319 Z","M699 323 L720 269 L732 294 L747 304 L735 304 L719 285 Z","M781 329 L807 303 L810 282 L825 314 L814 305 L809 315 Z"]},{"name":"Legs and crest","weight":"regular","relief":{"form":"round","height":63,"soften":true},"paths":["M357 432 Q382 440 410 438 Q388 462 381 480 L376 497 Q386 504 372 515 L356 606 L362 619 Q334 624 342 611 L359 513 Q349 505 357 493 L363 463 Z","M294 416 L316 450 L246 507 Q243 513 249 521 L299 582 L291 590 L228 527 Q216 514 228 499 Z","M290 580 Q309 560 347 571 Q319 571 307 580 Q329 575 343 591 Q318 584 309 586 L331 603 Q307 590 300 591 Q290 606 265 595 Q284 596 290 580 Z","M417 111 C365 110 360 61 248 102 C335 86 371 137 410 129 Z","M413 137 C365 140 327 101 285 162 Q341 132 409 151 Z","M400 152 Q350 160 333 195 Q357 164 404 164 Z"]},{"name":"Heron","weight":"bold","relief":{"form":"round","height":77,"soften":true},"paths":["M528 111 C502 81 438 85 412 112 C372 156 379 199 410 228 C439 254 462 274 422 290 C401 298 367 292 330 283 C259 266 204 287 155 352 C126 393 114 421 65 446 Q104 447 140 439 L108 454 L179 434 L157 452 L211 436 Q251 453 306 457 Q361 469 398 454 Q433 450 451 432 L444 446 Q480 435 506 402 L494 406 Q515 395 530 361 L518 368 C554 303 540 257 490 216 C465 195 446 176 454 157 C477 159 511 140 525 144 L550 138 Z"]},{"name":"Mantle","weight":"regular","relief":{"form":"round","height":81,"soften":true},"paths":["M393 296 C432 319 395 398 321 422 Q279 435 230 421 C188 412 148 442 97 438 Q138 412 168 357 C211 285 300 264 393 296 Z","M398 340 Q436 308 454 272 C450 316 423 367 386 405 Q407 367 398 340 Z","M188 350 C231 291 305 278 361 304 Q387 315 384 341 C352 321 343 322 300 332 C256 341 232 320 188 350 Z"]},{"name":"Flight feathers","weight":"regular","relief":{"form":"round","height":100,"soften":true},"paths":["M355 366 Q340 392 298 397 Q260 401 227 397 Q252 378 294 373 Q338 355 355 366 Z","M366 349 Q344 373 292 378 Q242 384 190 418 Q216 381 268 364 C314 349 332 337 366 349 Z","M342 340 Q309 361 259 365 C221 373 192 410 146 421 C177 396 189 363 256 349 Q279 347 342 340 Z","M293 332 Q281 349 237 356 C194 366 168 412 113 429 C152 399 167 361 201 347 Q240 329 293 332 Z","M201 345 Q219 315 246 315 C255 324 235 334 201 345 Z","M226 339 Q250 303 271 304 Q277 326 226 339 Z","M251 333 C261 318 280 295 299 299 Q301 318 251 333 Z","M279 330 Q301 294 325 298 Q326 325 279 330 Z","M304 331 Q328 295 346 303 Q355 319 304 331 Z","M333 325 Q356 301 371 326 Q358 319 333 325 Z"]},{"name":"Face and bill","weight":"regular","relief":{"form":"ridge","height":88,"soften":true},"paths":["M520 108 Q590 119 705 166 L523 145 Q516 145 509 148 Z","M411 124 Q463 72 522 109 Q500 107 480 113 Q432 105 406 158 Z","M416 159 Q434 111 473 111 L472 131 Q448 133 416 159 Z"]},{"name":"Breast and throat","weight":"regular","relief":{"form":"round","height":87,"soften":true},"paths":["M433 149 C407 197 472 216 494 255 Q521 297 469 356 C497 300 483 269 462 246 C422 213 392 178 433 149 Z","M445 155 C433 192 503 219 520 257 Q540 318 490 374 Q540 271 464 222 C438 199 427 174 445 155 Z","M490 318 Q516 308 516 337 Q501 389 448 420 Q471 380 490 318 Z","M482 318 Q481 384 408 431 C421 377 449 359 482 318 Z","M448 316 C442 354 415 379 388 407 Q408 366 414 338 Z","M408 388 Q411 422 369 442 Z"]},{"name":"Rushes and pad","weight":"regular","relief":{"form":"round","height":62,"soften":true},"paths":["M789 613 C810 425 810 329 862 210 L875 209 C826 342 824 436 803 612 Z","M852 210 Q852 172 889 114 Q910 90 917 114 Q899 177 874 218 Q861 231 852 210 Z","M801 608 Q806 471 758 385 Q814 447 814 606 Z","M776 581 Q755 520 695 480 Q778 501 791 575 Z","M575 635 C640 611 765 622 786 638 L722 642 L759 653 C725 676 592 660 575 635 Z","M653 617 Q621 596 620 567 Q653 570 673 610 Z","M674 617 Q692 572 728 567 Q713 604 687 620 Z","M864 626 Q881 576 925 554 Q902 599 864 626 Z"]},{"name":"Lily and blades","weight":"regular","relief":{"form":"ridge","height":86,"soften":true},"paths":["M824 622 Q828 407 932 288 Q857 403 840 608 L830 635 Z","M846 631 Q859 498 938 450 Q874 522 859 624 Z","M774 615 Q751 569 720 557 Q782 561 800 611 Z","M674 626 C647 600 652 578 678 547 Q715 593 674 626 Z","M680 632 Q616 628 596 589 Q645 581 680 632 Z","M669 631 Q691 586 747 585 Q716 628 669 631 Z","M673 627 Q632 599 629 575 Q657 580 673 627 Z","M675 627 Q684 586 721 576 Q711 610 675 627 Z"]},{"name":"Light on the water","weight":"fine","relief":{"form":"bead","height":15,"soften":true},"paths":["M91 600 Q155 579 225 588 M146 606 Q209 596 257 604 M85 634 Q134 610 188 620","M316 611 C163 609 152 646 355 647 C574 648 558 602 390 610","M306 623 C241 619 253 639 356 636 C466 636 463 615 388 621","M312 616 Q339 633 390 619 M108 642 Q171 663 294 660 M411 663 Q515 665 569 632","M137 579 L185 575 M201 575 L250 572 M149 535 L199 534 M120 548 L209 544 M95 500 L172 490","M406 512 Q534 519 577 504 M442 489 L532 485 M394 569 L484 574 M483 553 L548 557","M403 585 L463 585 M512 604 L552 599 M512 438 Q552 430 600 435 M564 402 L632 399 M532 414 L579 413","M716 404 L750 403 M732 435 L773 436 M751 471 L785 465","M532 461 L588 459 M556 559 L622 557 M542 574 L600 572 M562 609 L595 606","M801 638 C856 647 912 646 916 632 M792 658 L899 662 M867 616 L911 615 M805 650 L844 654","M129 145 Q153 137 173 160 Q181 138 207 128 M184 210 Q202 203 211 219 Q222 200 244 201","M209 177 Q235 169 243 189 Q254 168 278 166 M740 135 Q751 127 766 141 Q774 122 796 123","M673 386 Q689 386 697 385","M632.87 396.4 Q676.46 398.92 712.05 395.4",[609.87,397.4,621.87,396.4],"M643.7 406.8 Q696.46 409.53 741.23 405.8","M636.52 417.2 Q673.92 417.62 703.33 416.2","M650.21 427.6 Q674.46 425.33 690.7 426.6",[627.21,428.6,639.21,427.6],"M638.98 438 Q687.37 435.12 727.76 437","M610.11 448.4 Q661.03 447.56 703.94 447.4","M643.49 458.8 Q673.62 460.77 695.76 457.8",[620.49,459.8,632.49,458.8],"M642.49 469.2 Q674.57 472.17 698.65 468.2","M600.24 479.6 Q651.81 480.84 695.37 478.6","M624.38 490 Q671.69 488.37 711 489",[601.38,491,613.38,490],"M637.37 500.4 Q659.53 497.4 673.69 499.4","M607.51 510.8 Q646.61 509.19 677.71 509.8","M613.78 521.2 Q666.73 522.46 711.67 520.2",[590.78,522.2,602.78,521.2],"M602.29 531.6 Q644.42 534.57 678.55 530.6",[561.27,279.51,538.2,272.9],[567.76,261.68,554.97,255.99],[576.67,244.93,556.31,232.21],[587.82,229.58,577.09,220.58],[601,215.93,584.94,198.1],[615.95,204.25,608.12,192.64],[760,199.22,767,187.1],[775.73,209.83,790.51,190.92],[789.83,222.53,799.9,212.8],[802.03,237.06,821.44,222.95],[812.08,253.15,824.44,246.58],[819.8,270.49,842.35,262.28]]},{"name":"Fine veins","weight":"fine","relief":{"form":"cut","height":15,"soften":true},"paths":["M282 96 Q338 84 384 114 M309 149 Q348 126 388 142 M417 120 Q438 119 458 107 M407 134 L428 125","M416 175 Q410 196 436 219 M438 161 Q427 183 447 202 M456 147 L473 140 M540 120 L581 132 M538 135 L617 149","M424 226 C447 246 463 257 455 276 M453 294 Q446 304 425 310 M396 201 L410 218","M503 231 Q521 256 524 282 M513 325 Q500 348 483 364 M485 252 Q497 265 501 286","M431 342 Q428 359 407 383 M468 352 Q450 389 428 406 M495 350 Q485 382 460 404","M356 310 C305 286 242 304 193 352 M355 354 Q325 372 292 374 M151 408 Q180 394 210 366","M233 393 Q256 380 287 379 M293 392 Q315 388 339 376 M371 442 Q341 456 293 440 M206 418 L161 440","M373 467 L365 494 M366 525 L351 609 M235 522 L279 573 M237 509 L272 467","M737 451 L749 451 M341 655 Q382 658 417 654 M151 501 L186 496 M437 527 L501 525","M902 335 Q838 444 834 547 M916 470 Q863 521 855 590 M777 419 Q799 466 803 506 M866 242 Q839 326 827 385","M607 636 Q646 648 688 642 M657 635 L694 635 M651 618 L627 601 M695 617 L717 598 M674 609 L677 577","M580 360 Q637 331 724 348 M747 354 L786 342 M566 384 Q647 369 767 381","M222 340 Q239 332 249 317","M247 333 Q264 325 274 310","M272 331 Q289 323 299 308","M297 329 Q314 321 324 306","M322 329 Q339 321 349 306",[276,406,268,414],[288,409.39,280,417.22],[300,411.59,292,418.93],[312,411.84,304,418.32],[324,410.05,316,415.67],[336,406.85,328,412.25],[348,403.34,340,409.64],[891,125,902,132],[887.1,135.5,897.8,142.5],[883.2,146,893.6,153],[879.3,156.5,889.4,163.5],[875.4,167,885.2,174],[871.5,177.5,881,184.5],[867.6,188,876.8,195],[863.7,198.5,872.6,205.5],[634,310,623,320],[646,307.7,636,317.48],[658,302.92,649,317.27],[670,300.05,662,319.58],[682,301.73,675,322.27]]},{"name":"Eye and feather edges","weight":"regular","relief":{"form":"cut","height":23,"soften":true},"paths":[[495.95,120.8,496,122.24,495.89,123.68,495.65,125.11,495.26,126.5,494.74,127.85,494.08,129.14,493.3,130.37,492.4,131.51,491.39,132.57,490.28,133.52,489.08,134.36,487.81,135.08,486.46,135.67,485.07,136.14,483.63,136.46,482.17,136.65,480.7,136.7,479.24,136.61,477.78,136.37,476.36,136,474.99,135.49,473.67,134.85,472.42,134.09,471.26,133.21,470.19,132.22,469.22,131.14,468.37,129.96,467.64,128.71,467.03,127.4,466.56,126.03,466.24,124.63,466.05,123.2,466,121.76,466.11,120.32,466.35,118.89,466.74,117.5,467.26,116.15,467.92,114.86,468.7,113.63,469.6,112.49,470.61,111.43,471.72,110.48,472.92,109.64,474.19,108.92,475.54,108.33,476.93,107.86,478.37,107.54,479.83,107.35,481.3,107.3,482.76,107.39,484.22,107.63,485.64,108,487.01,108.51,488.33,109.15,489.58,109.91,490.74,110.79,491.81,111.78,492.78,112.86,493.63,114.04,494.36,115.29,494.97,116.6,495.44,117.97,495.76,119.37,495.95,120.8],[485.8,122,485.78,122.4,485.73,122.8,485.64,123.19,485.51,123.57,485.35,123.93,485.16,124.28,484.94,124.6,484.69,124.9,484.41,125.17,484.11,125.41,483.79,125.62,483.45,125.79,483.1,125.92,482.74,126.02,482.37,126.08,482,126.1,481.63,126.08,481.26,126.02,480.9,125.92,480.55,125.79,480.21,125.62,479.89,125.41,479.59,125.17,479.31,124.9,479.06,124.6,478.84,124.28,478.65,123.93,478.49,123.57,478.36,123.19,478.27,122.8,478.22,122.4,478.2,122,478.22,121.6,478.27,121.2,478.36,120.81,478.49,120.43,478.65,120.07,478.84,119.72,479.06,119.4,479.31,119.1,479.59,118.83,479.89,118.59,480.21,118.38,480.55,118.21,480.9,118.08,481.26,117.98,481.63,117.92,482,117.9,482.37,117.92,482.74,117.98,483.1,118.08,483.45,118.21,483.79,118.38,484.11,118.59,484.41,118.83,484.69,119.1,484.94,119.4,485.16,119.72,485.35,120.07,485.51,120.43,485.64,120.81,485.73,121.2,485.78,121.6,485.8,122],"M527 111 Q516 125 524 145 M521 129 Q598 144 692 163 M494 130 L510 126","M469 110 Q429 110 418 159 Q439 139 460 134 M405 165 Q398 203 447 235","M436 151 C413 181 444 213 470 232 C496 251 510 282 481 323 M455 240 C486 274 470 312 425 330","M403 393 Q417 380 439 356 Q417 400 412 427 Q440 410 461 374 L447 415 Q492 386 502 341","M384 297 C451 332 360 450 262 422 M229 425 Q253 415 276 426 M405 394 Q399 426 382 441","M201 352 Q247 331 295 338 Q353 323 370 348 M144 419 Q195 399 224 370 C252 347 287 357 308 343","M196 406 Q239 369 272 365 Q313 359 323 346 M232 394 Q250 377 293 372 C323 364 346 334 364 358","M371 351 Q360 389 314 403 M361 508 L374 504 M232 517 L240 511","M553 338 L590 302 L608 312 L655 250 L645 285 L664 275 L678 302 L687 287 M705 299 L720 277 L744 301 L769 317","M603 327 Q650 318 701 332 M781 326 L805 313 L813 288","M656 596 Q647 586 638 584 M660 609 Q672 621 673 625 Q691 603 706 596"]}]};
+</script>
+<script>
+// A non-destructive relief study. The section and the shaded top both read
+// from the exact bytes that will be stored in the box. No second 3D scene.
+(function(ss){
+  'use strict';
+  const $=id=>document.getElementById(id),clamp=(x,l,h)=>Math.min(h,Math.max(l,x));
+  const forms={
+    round:['Rounded','M2 17C5 17 4 7 12 7S19 17 22 17'],
+    flat:['Flat','M2 17H5L7 7H17L19 17H22'],
+    ridge:['Ridge','M2 17H4L12 6L20 17H22'],
+    bead:['Raise lines','M2 17H7Q12 0 17 17H22'],
+    cut:['Cut lines','M2 8H7Q12 25 17 8H22'],
+    skip:['Leave out','M4 12H20']
+  };
+  let actions,modal,job=null,frame=0;
+  const length=v=>job.src.units==='in'?(v/25.4).toFixed(3)+' in':v.toFixed(2)+' mm';
+  const rise=row=>length(row.height/100*job.plan.floor*job.src.deep);
+  const active=()=>job.plan.layers[job.at];
+  function makeBackground(src){
+    const {wood,W,H}=src,bg=document.createElement('canvas');bg.width=W;bg.height=H;
+    const c=bg.getContext('2d');c.fillStyle=wood?.tone||'#c49360';c.fillRect(0,0,W,H);
+    const image=wood?.image;
+    if(image?.width&&image?.height){
+      const k=Math.min(image.width/W,image.height/H)*.70;
+      c.drawImage(image,(image.width-W*k)/2,(image.height-H*k)/2,W*k,H*k,0,0,W,H);
+    }
+    return c.getImageData(0,0,W,H).data;
+  }
+  function shade(){
+    const {a,src,grain}=job,{W,H,w,deep}=src,c=$('reliefPicture').getContext('2d'),map=c.createImageData(W,H),out=map.data;
+    const k=deep/255*W/w,sgn=job.right?1:-1;
+    for(let j=0;j<H;j++)for(let i=0;i<W;i++){
+      const o=j*W+i,d=a[o],l=i?a[o-1]:d,r=i<W-1?a[o+1]:d,u=j?a[o-W]:d,v=j<H-1?a[o+W]:d;
+      const dx=(r-l)*k*.5,dy=(v-u)*k*.5,n=1/Math.sqrt(dx*dx+dy*dy+1);
+      const side=clamp(i+sgn*5,0,W-1),back=Math.max(j-3,0),near=a[back*W+side],contact=Math.max(0,(4*d-l-r-u-v)*k);
+      const lit=Math.max(0,(.68+sgn*.87*dx-.46*dy)*n),shadow=clamp((d-near)*k-.9,0,2.2);
+      const light=(.43+.81*lit)*(1-.18*shadow)*(1-.135*Math.min(contact,1))*(1-.13*d/255);
+      const index=o*4;
+      for(let c=0;c<3;c++)out[index+c]=grain[index+c]*light;
+      out[index+3]=255;
+    }
+    c.putImageData(map,0,0);
+  }
+  function probe(x,y,visible=true){
+    if(!job?.a)return;
+    const {src:{W,H,deep},a,owner}=job;
+    x=job.x=clamp(Math.round(x),0,W-1);y=job.y=clamp(Math.round(y),0,H-1);
+    const o=y*W+x,row=job.plan.layers[owner[o]],label=row?.name||(a[o]<25?'Rim':'Background');
+    const down=a[o]*deep/255;
+    $('reliefAt').textContent=visible?label+' · '+length(down)+' down':'Cross section · magnified';
+    const pic=$('reliefPicture');pic.setAttribute('aria-valuenow',y);pic.setAttribute('aria-valuetext',$('reliefAt').textContent);
+    const marker=$('reliefCursor');marker.hidden=!visible;
+    marker.style.top=(y+.5)/H*100+'%';marker.firstElementChild.style.left=(x+.5)/W*100+'%';
+    const cv=$('reliefSlice'),c=cv.getContext('2d'),cw=cv.width,ch=cv.height,t=10,s=ch*.73/255;
+    c.clearRect(0,0,cw,ch);c.fillStyle='#13211f';c.fillRect(0,0,cw,ch);
+    c.lineWidth=2;c.strokeStyle='#71827c';c.setLineDash([6,9]);c.beginPath();c.moveTo(0,t);c.lineTo(cw,t);c.stroke();c.setLineDash([]);
+    c.beginPath();for(let i=0;i<W;i++)c[i?'lineTo':'moveTo'](cw*i/(W-1),t+a[y*W+i]*s);
+    c.lineWidth=3;c.strokeStyle='#f8e0b5';c.stroke();c.lineTo(cw,ch);c.lineTo(0,ch);c.closePath();c.fillStyle='#b18b5d';c.fill();
+    if(visible){const X=cw*x/(W-1);c.strokeStyle='#faf8ef';c.lineWidth=3;c.beginPath();c.moveTo(X,0);c.lineTo(X,ch);c.stroke();c.beginPath();c.arc(X,t+a[o]*s,7,0,7);c.fillStyle='#faf8ef';c.fill();}
+  }
+  function render(moving=false){
+    frame=0;if(!job?.plan)return;
+    job.quick=moving;
+    const {plan,src}=job,base=plan.render(moving?job.at:-1),keep=!$('keepCuts').hidden&&$('keepHand').checked;
+    job.base=!moving&&$('roundCorners').checked?actions.soften(base.a,src):base.a;
+    job.a=keep&&src.changes?job.base.map((v,i)=>clamp(v+src.changes[i],0,255)):job.base;
+    job.owner=base.owner;
+    shade();probe(job.x,job.y,job.pointer);
+    $('reliefApply').disabled=!base.drawn;
+    $('reliefEmpty').hidden=!!base.drawn;
+    $('reliefStage').removeAttribute('aria-busy');
+  }
+  function schedule(){
+    if(frame)cancelAnimationFrame(frame);
+    const moving=!!job?.sliding;
+    frame=requestAnimationFrame(()=>render(moving));
+  }
+  function settle(){
+    if(!job?.sliding)return;
+    job.sliding=false;schedule();
+  }
+  function rowLabel(row){
+    if(row.frozen)return 'Locked';
+    if(row.fixed)return 'Unavailable';
+    if(row.form==='skip')return 'Left out';
+    if(ss.relief.raised(row.form)&&!row.loops)return 'Open lines';
+    return (row.form==='cut'?'−':row.form==='bead'?'+':'')+rise(row);
+  }
+  function updateRow(i){
+    const row=job.plan.layers[i],button=$('reliefList').children[i],text=rowLabel(row);
+    button.querySelector('span').textContent=text;
+    button.setAttribute('aria-pressed',String(i===job.at));
+    button.querySelector('i').style.width=(row.form==='skip'?0:row.height)+'%';
+    button.title=row.name+' · '+forms[row.form][0]+' · '+text;
+    $('reliefWhich').options[i].textContent=row.name+' · '+text;
+  }
+  function controls(scroll=false){
+    const row=active(),form=row.form,shape=ss.relief.raised(form),amount=$('reliefHeight'),ok=form!=='skip'&&!row.fixed;
+    $('reliefWhich').selectedIndex=job.at;$('reliefName').textContent=row.name;
+    for(const e of $('reliefForms').children){
+      e.setAttribute('aria-pressed',String(e.dataset.form===form));
+      e.disabled=row.fixed||ss.relief.raised(e.dataset.form)&&!row.loops;
+    }
+    $('riseWord').textContent=form==='cut'?'Depth of cut':form==='bead'?'Height of lines':'Peak above background';
+    $('riseGroup').hidden=!ok;amount.value=row.height;$('reliefValue').textContent=rise(row);
+    amount.setAttribute('aria-valuetext',rise(row));$('riseLess').disabled=row.height<=1;$('riseMore').disabled=row.height>=100;
+    const text=row.fixed?'Show and unlock this layer to use it.':form==='skip'?'This layer stays out of the carving.':
+      shape?(row.loops?'Only closed shapes rise. Higher shapes show at overlaps.':'No closed shapes here. Use Raise lines or Cut lines.'):
+      (row.loops?'Follow the pencil lines on the surface.':'Open strokes can be raised or cut. Close an outline to shape the inside.');
+    $('linesGroup').hidden=!shape||!row.open;
+    $('useOpen').checked=row.linesToo;
+    $('reliefHint').textContent=shape&&row.open?'The height controls closed shapes. Open strokes can stay as low ridges.':text;
+    const button=$('reliefList').children[job.at];updateRow(job.at);
+    if(scroll&&button.getClientRects().length){
+      const r=button.getBoundingClientRect(),panel=$('reliefList'),v=panel.getBoundingClientRect();
+      if(r.top<v.top||r.bottom>v.bottom)panel.scrollTop+=r.top-v.top-panel.clientHeight*.4;
+    }
+  }
+  function choose(i){
+    if(!job?.plan||!job.plan.layers[i]||job.plan.layers[i].fixed||job.plan.layers[i].frozen)return;
+    const old=job.at;job.at=i;updateRow(old);controls(true);
+  }
+  function pickForm(form){
+    const row=active();if(row.fixed||row.form===form)return;
+    const shape=ss.relief.raised(form);
+    if(shape&&!row.loops)return;
+    row.levels??={};row.levels[ss.relief.raised(row.form)?'shape':row.form]=row.height;
+    row.form=form;row.height=row.levels[shape?'shape':form]??ss.relief.defaults(form,job.at,job.plan.layers.length).height;
+    controls();schedule();
+  }
+  function height(n){active().height=clamp(Math.round(n),1,100);controls();schedule();}
+  const fail=e=>{if(!job)return;$('reliefError').textContent=e.message;$('reliefError').hidden=false;};
+  function setup(){
+    const {groups,src}=job;
+    job.plan=ss.relief.setup(groups,src.w,src.h,src.W,src.H);job.grain=makeBackground(src);
+    const list=$('reliefList'),select=$('reliefWhich');list.replaceChildren();select.replaceChildren();
+    job.plan.layers.forEach((q,i)=>{
+      const b=document.createElement('button');b.type='button';b.innerHTML='<b></b><span></span><i aria-hidden="true"></i>';
+      b.firstElementChild.textContent=q.name;b.disabled=q.fixed||q.frozen;b.onclick=()=>choose(i);list.append(b);
+      const opt=document.createElement('option');opt.value=i;opt.disabled=q.fixed||q.frozen;select.append(opt);updateRow(i);
+    });
+    let at=job.demo?job.plan.layers.findIndex(g=>g.name==='Heron'):ss.sheets.read(src.state).at;
+    if(!job.plan.layers[at]||job.plan.layers[at].fixed||job.plan.layers[at].frozen)at=job.plan.layers.findIndex(g=>!g.fixed&&!g.frozen);
+    if(at<0)throw Error('Show and unlock a pencil layer first.');
+    job.at=at;job.x=Math.round(src.W*.32);job.y=Math.round(src.H*.5);
+    $('reliefPicture').width=src.W;$('reliefPicture').height=src.H;
+    $('reliefPicture').setAttribute('aria-valuemax',src.H-1);
+    $('reliefSheet').style.setProperty('--ratio',src.W/src.H);
+    $('reliefBody').hidden=false;$('reliefLoading').hidden=true;
+    for(let i=0;i<groups.length;i++)updateRow(i);
+    controls(true);render();
+  }
+  function open(demo){
+    if(job)return;
+    const src=actions.input();if(!src)throw Error('Finish the current stroke before shaping the relief.');
+    const old=ss.sheets.read(src.state);
+    // This one drawing has a companion carving study. Offer it only when
+    // every coordinate, layer setting and name still match the original.
+    const companion=!demo&&!src.existing&&old.groups.length===ss.study.layers.length&&
+      JSON.stringify(old.groups)===JSON.stringify(ss.sheets.decode(ss.study,src.w,src.h));
+    demo=demo||companion;
+    const groups=demo?ss.sheets.decode(ss.reliefStudy,src.w,src.h):old.groups;
+    const replace=demo&&!!src.state.sketch.length,retain=!!src.changes&&!demo;
+    const title=demo?'Heron in relief':'Shape relief';
+    $('reliefTitle').textContent=title;
+    $('sliceHint').textContent='Touch the wood to choose a layer. Drag to see the depth at each point.';
+    $('reliefError').hidden=true;$('reliefLoading').hidden=false;$('reliefBody').hidden=true;
+    $('reliefApply').disabled=true;
+    $('reliefApply').textContent=companion?'Carve the heron':replace?'Replace with heron':src.existing&&!retain?'Replace carving':src.existing?'Update relief':'Carve relief';
+    $('roundCorners').checked=groups.some(q=>q.relief?.soften&&(q.relief.formed||!q.hidden&&!q.locked));
+    $('cornerTip').textContent='Soften tight corners for the '+(src.units==='in'?'1/8 in':'3.175 mm')+' bit';
+    $('keepCuts').hidden=!retain;$('keepHand').checked=retain;
+    $('reliefCaution').hidden=!replace&&!src.existing;
+    $('reliefCaution').classList.toggle('replace',replace||src.existing&&!retain);
+    $('reliefCaution').textContent=companion?'The heron’s open lines need closed outlines to stand up. Carving uses 15 prepared layers. Undo restores the original seven.':(replace?'Replaces your pencil layers'+(src.existing?' and carving':'')+'.':retain?'Hand cuts follow the new surface.':'Replaces the current carving.')+' Undo brings the old lid back.';
+    $('reliefHelp').textContent=groups.length+(groups.length===1?' layer':' layers')+' · Background '+(src.units==='in'?(src.deep*ss.relief.floor/25.4).toFixed(3)+' in':(src.deep*ss.relief.floor).toFixed(2)+' mm')+' down';
+    const current=job={groups,src,demo,right:false,pointer:false};
+    $('reliefLight').setAttribute('aria-pressed','false');
+    $('reliefStage').setAttribute('aria-busy','true');
+    ss.table.hold(null,true);modal.showModal();
+    requestAnimationFrame(()=>{if(job===current)try{setup();}catch(e){$('reliefLoading').hidden=true;fail(e);}});
+  }
+  function close(){
+    if(frame)cancelAnimationFrame(frame);frame=0;job=null;
+    modal.close();$('showLayers').focus({preventScroll:true});
+  }
+  function apply(){
+    if(!job?.plan)return;
+    if(frame||job.quick){cancelAnimationFrame(frame);render();}
+    if($('reliefApply').disabled)return;
+    const {src,groups,plan,at,a,base}=job;
+    const next=groups.map((g,i)=>{
+      const row=plan.layers[i];if(row.fixed)return g;
+      // Leave out is reversible, including on a previously carved layer.
+      const used=g.relief?.formed||row.form!=='skip'&&(!ss.relief.raised(row.form)||row.loops>0);
+      const relief={form:row.form,height:row.height,...(!row.linesToo?{linesToo:false}:{}),...($('roundCorners').checked?{soften:true}:{}),...(used?{formed:true}:{})};
+      return {...g,relief,hidden:!!(used||g.hidden)};
+    });
+    try{actions.keep(src,next,at,a,base);close();}catch(e){fail(e);}
+  }
+  function mount(q,h){
+    actions=h;
+    modal=document.createElement('dialog');modal.id='reliefEditor';modal.setAttribute('aria-labelledby','reliefTitle');
+    modal.innerHTML='<div class="rl-top"><div><h2 id="reliefTitle"></h2><p id="reliefHelp"></p></div><div class="rl-actions"><button id="reliefCancel" autofocus>Cancel</button><button id="reliefApply" disabled>Carve relief</button></div></div>'+
+      '<p id="reliefCaution" hidden></p><p id="reliefLoading" role="status">Shaping the wood…</p><p id="reliefError" role="alert" hidden></p>'+
+      '<div id="reliefBody" hidden><div class="rl-left"><div id="reliefStage">'+
+      '<div id="reliefSheet"><canvas id="reliefPicture" tabindex="0" role="slider" aria-label="Carving cross section. Use arrow keys to move, Enter to select a shape." aria-valuemin="0"></canvas><i id="reliefCursor" hidden><b></b></i></div></div>'+
+      '<div class="rl-caption"><b id="reliefAt"></b><button type="button" id="reliefLight" aria-pressed="false" title="Move the light to the other side"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M2 12h2m16 0h2M12 2v2m0 16v2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>Swap light</button></div>'+
+      '<canvas id="reliefSlice" width="1200" height="96" aria-label="Cross section of the lid, depth magnified"></canvas>'+
+      '<p id="sliceHint">Touch the wood to choose a layer. Drag to see a cross section with the depth magnified.</p></div>'+
+      '<div class="rl-right"><div id="reliefList" aria-label="Carving layers"></div><select id="reliefWhich" aria-label="Choose a carving layer"></select>'+
+      '<h3 id="reliefName"></h3><div id="reliefForms" role="group" aria-labelledby="reliefName">'+
+      Object.entries(forms).map(([form,[title,path]])=>'<button type="button" data-form="'+form+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+path+'"/></svg>'+title+'</button>').join('')+
+      '</div><div id="riseGroup"><label for="reliefHeight"><span id="riseWord"></span><output id="reliefValue"></output></label>'+
+      '<div class="rl-slider"><button id="riseLess" aria-label="Decrease height">−</button><input type="range" id="reliefHeight" min="1" max="100" step="1"><button id="riseMore" aria-label="Increase height">+</button></div></div>'+
+      '<label id="linesGroup" hidden><input id="useOpen" type="checkbox"> Raise open lines too</label><p id="reliefHint"></p><p id="reliefEmpty" hidden>Choose a shape or some lines inside the rim.</p><label id="reliefFit" title="Leave more wood in narrow valleys. Turn off to keep sharper detail for hand finishing."><input type="checkbox" id="roundCorners"><span id="cornerTip"></span></label><label id="keepCuts" hidden><input type="checkbox" id="keepHand"> Keep hand cuts</label></div></div>';
+    document.body.append(modal);
+    $('reliefCancel').onclick=close;$('reliefApply').onclick=apply;
+    modal.addEventListener('cancel',e=>{e.preventDefault();close();});
+    modal.onkeydown=e=>{
+      e.stopPropagation();
+      if(e.key==='Escape'){e.preventDefault();close();}
+    };
+    $('reliefWhich').onchange=e=>choose(+e.target.value);
+    for(const b of $('reliefForms').children)b.onclick=()=>pickForm(b.dataset.form);
+    $('reliefHeight').onpointerdown=()=>{if(job)job.sliding=true;};
+    $('reliefHeight').oninput=e=>height(+e.target.value);
+    for(const name of ['pointerup','pointercancel','lostpointercapture','blur','change'])$('reliefHeight').addEventListener(name,settle);
+    $('riseLess').onclick=()=>height(active().height-2);
+    $('riseMore').onclick=()=>height(active().height+2);
+    $('roundCorners').onchange=schedule;
+    $('keepHand').onchange=e=>{
+      const keep=e.target.checked;
+      $('reliefCaution').classList.toggle('replace',!keep);
+      $('reliefCaution').textContent=(keep?'Hand cuts follow the new surface.':'This removes your hand cuts.')+' Undo brings the old lid back.';
+      $('reliefApply').textContent=keep?'Update relief':'Replace carving';
+      schedule();
+    };
+    $('useOpen').onchange=e=>{active().linesToo=e.target.checked;schedule();};
+    $('reliefLight').onclick=()=>{job.right=!job.right;$('reliefLight').setAttribute('aria-pressed',String(job.right));shade();};
+    const cv=$('reliefPicture'),read=e=>{
+      const r=cv.getBoundingClientRect();
+      job.pointer=true;probe((e.clientX-r.left)/r.width*cv.width-.5,(e.clientY-r.top)/r.height*cv.height-.5);
+    };
+    // A feather can cover a wing, which can cover the body. Repeated taps
+    // at one point reach each contour without moving or hiding anything.
+    const select=()=>{
+      const {x,y,owner,plan,lastTap}=job,o=y*cv.width+x;
+      if(owner[o]<0)return;
+      const candidates=plan.layers.map((row,i)=>({i,h:row.fixed||row.form==='skip'?0:row.field()[o]*row.height}));
+      const ids=[owner[o],...candidates.filter(c=>c.i!==owner[o]&&c.h>.1).sort((a,b)=>b.h-a.h).map(c=>c.i)].filter(i=>!plan.layers[i].frozen);
+      if(!ids.length){$('sliceHint').textContent='This layer is locked. Unlock it in Layers to change the height.';return;}
+      const next=lastTap&&Math.hypot(lastTap.x-x,lastTap.y-y)<5?(ids.indexOf(job.at)+1)%ids.length:0;
+      choose(ids[next]);job.lastTap={x,y};
+      $('sliceHint').textContent=ids.length>1?'Tap again here to pick the layer underneath. Drag to see the depth.':'Drag across the wood to see the depth at each point.';
+    };
+    cv.onpointerdown=e=>{
+      if(!e.isPrimary||e.button||!job?.a)return;
+      cv.setPointerCapture(e.pointerId);job.hold=[e.clientX,e.clientY];read(e);
+    };
+    cv.onpointermove=e=>{if(e.isPrimary&&job?.hold)read(e);};
+    cv.onpointercancel=()=>{if(job)job.hold=null;};
+    cv.onpointerup=e=>{
+      if(!job?.hold||!e.isPrimary)return;
+      read(e);if(Math.hypot(job.hold[0]-e.clientX,job.hold[1]-e.clientY)<6)select();job.hold=null;
+    };
+    cv.onkeydown=e=>{
+      if(!job?.a)return;
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();select();return;}
+      const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+      if(d){e.preventDefault();const by=e.shiftKey?10:1;job.pointer=true;probe(job.x+d[0]*by,job.y+d[1]*by);}
+    };
+  }
+  ss.reliefUI={mount,open};
+})(window.SignShop);
+
+</script>
+<script>
+// When the bench is magnified, offer the same physical tools at the edge of
+// the screen. Use their existing actions, including picture and undo handling.
+(function(ss){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const paths={
+    wide:'M2 4h4v9c0 4 12 4 12 0V4h4 M6 6h12',
+    carve:'M2 4h5v11a5 5 0 0 0 10 0V4h5 M7 6h10',
+    vee:'M2 4h4l6 16 6-16h4 M7 7h10',
+    flat:'M2 4h4v13h12V4h4 M6 7h12',
+    pencil:'M3 21l1.5-6.5L17 2l5 5L9.5 19.5z M4.5 14.5l5 5M14 5l5 5',
+    rub:'M12 20H7l-5-5L14 3l8 8-9 9zM7 10l8 8M13 20h9',
+    sand:'M2 10l13-6 7 4v6l-13 6-7-4z M2 10l7 4 13-6M9 14v6',
+    brush:'M10 12l6-9q3-3 5 1l-8 10 M9 11l6 4-4 6q-5 1-9-3l2-5zM8 17l-2 3',
+    tools:'M3 18h18v3H3zM5 18V6l2-3 2 3v12M14 18V9l-2-2V3h8v4l-2 2v9M12 6h8'
+  };
+  const others={hand:'penHand',pic:'penPic',build:'penBuild',mark:'penMark'};
+  const tool=k=>others[k]?$(others[k]):$('penTools').querySelector('[data-tool="'+k+'"]');
+  const icon=k=>others[k]?tool(k).querySelector('svg').outerHTML:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[k]+'"/></svg>';
+  let bar,tray,trigger;
+  function close(focus=false){
+    if(!tray||tray.hidden)return;tray.hidden=true;trigger.setAttribute('aria-expanded','false');
+    if(focus)trigger.focus({preventScroll:true});
+  }
+  function place(){
+    if(!tray||tray.hidden)return;
+    const r=trigger.getBoundingClientRect(),space=innerHeight-r.top+10;
+    tray.style.left=Math.max(8,Math.min(r.left-8,innerWidth-tray.offsetWidth-8))+'px';
+    tray.style.bottom=Math.min(space,innerHeight-172)+'px';
+    tray.style.maxHeight=Math.max(156,r.top-20)+'px';
+  }
+  function sync(pen){
+    if(!bar)return;
+    if(!pen)close();
+    for(const b of document.querySelectorAll('[data-rack]'))b.setAttribute('aria-pressed',String(pen?.tool===b.dataset.rack));
+    const active=ss.table.NAMES[pen?.tool]||'';
+    trigger.title=active?'Tools · '+active:'Tools';
+    trigger.setAttribute('aria-label',active?'Tools, using '+active:'Tools');
+  }
+  function zoom(on){
+    if(!bar)return;close();bar.hidden=!on;
+    // Do not leave invisible hot spots on the lid as it moves past the tools.
+    $('penTools').inert=on;$('lamp').inert=on;
+    $('sheetBox').toggleAttribute('data-near',on);
+  }
+  function mount(){
+    bar=document.createElement('div');bar.id='quickTools';bar.hidden=true;
+    const gouges=['wide','carve','vee','flat'];
+    const button=(k,short)=>'<button type="button" data-rack="'+k+'" title="'+ss.table.NAMES[k]+'" aria-label="'+ss.table.NAMES[k]+'">'+icon(k)+'<span>'+(short?tool(k).textContent:ss.table.NAMES[k])+'</span></button>';
+    bar.innerHTML='<button type="button" id="openRack" aria-controls="toolRack" aria-expanded="false">'+icon('tools')+'<span>Tools</span></button>'+gouges.map(k=>button(k,true)).join('');
+    $('artPen').prepend(bar);trigger=$('openRack');
+    tray=document.createElement('section');tray.id='toolRack';tray.hidden=true;tray.setAttribute('aria-label','Choose a tool');
+    tray.innerHTML=[...gouges,'pencil','rub','sand','brush','hand','build','pic','mark'].map(k=>button(k,false)).join('');
+    $('sheetBox').append(tray);
+    for(const b of document.querySelectorAll('[data-rack]'))b.onclick=()=>{close(true);tool(b.dataset.rack).click();ss.table.hold(null,true);};
+    trigger.onclick=()=>{
+      if(!tray.hidden){close(true);return;}
+      ss.stack.close();ss.table.hold(null,true);trigger.setAttribute('aria-expanded','true');tray.hidden=false;place();
+      (tray.querySelector('[aria-pressed=true]')||tray.firstElementChild).focus({preventScroll:true});
+    };
+    addEventListener('resize',place);
+    addEventListener('keydown',e=>{if(!tray.hidden&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();close(true);}},true);
+    document.addEventListener('pointerdown',e=>{if(!tray.hidden&&!bar.contains(e.target)&&!tray.contains(e.target))close();},true);
+    document.addEventListener('focusin',e=>{if(!tray.hidden&&!bar.contains(e.target)&&!tray.contains(e.target))close();});
+  }
+  ss.rack={mount,sync,zoom};
+})(window.SignShop);
+
+</script>
+<script>
 // A small drawer at the workbench. Only the active layer receives a pencil or eraser.
 // The other visible layers stay on the wood as references.
 (function(ss){
@@ -12878,10 +13661,11 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
   function set(patch,at=book().at,key){
     const {groups,at:active}=book();change(groups.map((q,i)=>i===at?{...q,...patch}:q),active,key);
   }
-  function choose(i){change(book().groups,i,'',false);if(!book().active.hidden&&!book().active.locked)edit.pencil();}
+  // Changing the reference layer never puts down his gouge or resets its settings.
+  function choose(i){change(book().groups,i,'',false);}
   function add(copy){
-    const {groups,active,at}=book(),l=groups.slice(),q=copy?{...active,lines:active.lines.slice(),name:active.name.slice(0,25)+' copy',hidden:false,locked:false}:{lines:[]};
-    l.splice(at+1,0,q);change(l,at+1);edit.pencil();$('layerList').children[at+1]?.scrollIntoView({block:'nearest'});
+    const {groups,active,at}=book(),l=groups.slice(),q=copy?{...active,...(active.relief?{relief:{...active.relief,formed:false}}:{}),lines:active.lines.slice(),name:active.name.slice(0,25)+' copy',hidden:false,locked:false}:{lines:[]};
+    l.splice(at+1,0,q);change(l,at+1);$('layerList').children[at+1]?.scrollIntoView({block:'nearest'});
   }
   function move(op){
     const {at,active,editable}=book();if(!editable)return;
@@ -12889,6 +13673,7 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
   }
   function thumb(canvas,lines){
     const g=canvas.getContext('2d'),[w,d]=api.lid(),m=Math.min(w,d),s=Math.min(114/w,76/d)*m;
+    g.clearRect(0,0,canvas.width,canvas.height);
     g.strokeStyle='#24342d';g.lineWidth=1.65;g.lineJoin=g.lineCap='round';g.beginPath();
     for(const l of lines){for(let j=0;j<l.length;j+=2)g[j?'lineTo':'moveTo'](60+l[j]*s,41+l[j+1]*s);if(l.length===2)g.lineTo(61+l[0]*s,41+l[1]*s);}g.stroke();
   }
@@ -12909,8 +13694,8 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
       };
       const sel=button('select','Select '+q.name,at===i,()=>choose(i));
       if(!sel.firstChild)sel.innerHTML='<canvas width="120" height="82" aria-hidden="true"></canvas><span><b></b><small></small></span>';
-      sel.querySelector('b').textContent=q.name;sel.querySelector('small').textContent=(q.hidden?'Hidden':q.locked?'Locked':q.weight[0].toUpperCase()+q.weight.slice(1))+' · '+q.lines.length+(q.lines.length===1?' line':' lines');thumb(sel.firstChild,q.lines);
-      button('eye',(q.hidden?'Show ':'Hide ')+q.name,!q.hidden,()=>set({hidden:!q.hidden},i)).innerHTML=icon(q.hidden?'hide':'view');
+      sel.querySelector('b').textContent=q.name;sel.querySelector('small').textContent=(q.locked?'Locked':q.relief?.formed?'Relief':q.hidden?'Hidden':q.weight[0].toUpperCase()+q.weight.slice(1))+' · '+q.lines.length+(q.lines.length===1?' line':' lines');thumb(sel.firstChild,q.lines);
+      button('eye',(q.hidden?'Show ':'Hide ')+q.name,!q.hidden,()=>set({hidden:!q.hidden,...(q.relief?.formed?{relief:{...q.relief,formed:false}}:{})},i)).innerHTML=icon(q.hidden?'hide':'view');
       button('lock',(q.locked?'Unlock ':'Lock ')+q.name,q.locked,()=>set({locked:!q.locked},i)).innerHTML=icon(q.locked?'lock':'unlock');
     });
     if(was)list.querySelector('[data-row="'+was+'"]')?.focus({preventScroll:true});
@@ -12919,9 +13704,15 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
     for(const e of panel.querySelectorAll('[data-move],#cutOne'))e.disabled=!editable||!active.lines.length;
     $('layerAdd').disabled=groups.length>=S.MAX;$('layerCopy').disabled=groups.length>=S.MAX||!active.lines.length;
     $('layerRemove').disabled=active.locked||groups.length<2&&!active.lines.length;
+    const formed=groups.some(g=>g.relief?.formed);
+    $('layerRelief').hidden=!formed&&!b.work.length;
+    $('layerRelief').textContent=formed?'Adjust relief heights':'Shape relief';
+    $('layerModel').textContent='Try the heron in relief';
+    $('layerDemo').hidden=!!(b.work.length||formed);
+    $('layerModel').hidden=!$('layerDemo').hidden;
     $('layerStudy').textContent=api.state().sketch.length?'Add the heron drawing':'Try the heron drawing';
     $('layerSave').disabled=!api.state().sketch.length;$('layerRemove').textContent=groups.length>1?'Remove':'Clear';
-    $('layerExplain').textContent=!editable?(active.hidden?'Show this layer to draw on it.':'Locked lines stay in pencil. Unlock to edit or carve.'):'Pencil and eraser work on this layer. Hidden or locked lines won’t be carved.';
+    $('layerExplain').textContent=active.relief?.formed?(active.locked?'This carving stays at its current height. Unlock it to make changes.':active.relief.form==='skip'?'Left out. Use Adjust relief heights to include this layer again.':'In the relief. Show its pencil lines to edit the outline.'):!editable?(active.hidden?'Show this layer to draw on it.':'Locked lines stay in pencil. Unlock to edit or carve.'):'Pencil and eraser work on this layer. Hidden or locked lines won’t be carved.';
     if(selected){
       const row=list.children[at],r=row.getBoundingClientRect(),v=list.getBoundingClientRect();
       if(r.top<v.top)list.scrollTop+=r.top-v.top-2;else if(r.bottom>v.bottom)list.scrollTop+=r.bottom-v.bottom+2;
@@ -12930,9 +13721,17 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
   function sync(pen){
     if(!api)return;painting=!!pen;
     if(!pen){close();return;}paint(false);const b=book();
+    $('penRelief').hidden=pen.tool!=='pencil'||!b.work.length;
+    const planned=pen.tool==='pencil'&&b.work.some(q=>q.relief&&q.relief.form!=='skip');
+    $('penRelief').textContent=planned?'Carve lines only':'Shape relief';
+    $('penAll').title=planned?'Preview the height of each layer before carving.':'Follow the pencil lines with grooves.';
+    $('penRelief').title=planned?'Ignore the heights and cut along the pencil strokes.':'Set the height of each layer above the background.';
+    if(pen.tool!=='pencil'&&b.groups.length>1&&b.editable&&b.active.lines.length){
+      $('penName').textContent=ss.table.NAMES[pen.tool]+' · '+b.active.name;
+    }
     if(pen.tool==='pencil'&&(b.groups.length>1||b.active.name!=='Layer 1'||!b.editable)){
       $('penName').textContent='Pencil · '+b.active.name;
-      $('penSay').textContent=!b.editable?'Choose a visible, unlocked layer to draw.':b.work.length?'Only visible, unlocked layers will be carved.':'Draw on this layer, or open Layers to switch.';
+      $('penSay').textContent=!b.editable?'Choose a visible, unlocked layer to draw.':planned?'Preview the heights before you carve.':b.work.length?'Shape raised areas or carve the lines.':'Draw on this layer, or open Layers to switch.';
     }
   }
   function insert(data){
@@ -12967,8 +13766,8 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
   }
   function brief(){
     const [w,h]=api.lid(),W=Math.round(750*w/Math.min(w,h)),H=Math.round(750*h/Math.min(w,h));
-    return 'Draw an original pencil sketch for my Lids box. Return a downloadable .lidsketch file containing only JSON. The lid measures '+w.toFixed(1)+' × '+h.toFixed(1)+' mm. Use a '+W+' × '+H+' page, x to the right and y down. Keep margins and space between fine lines so they can be carved. Use bold outlines, regular details and fine shading on separate named layers. Each path is a single pencil line with absolute M, L, Q, C or Z commands, or a flat array of x,y pairs. Keep every coordinate, including control points, within the page. Use at most 16 layers, 600 strokes and 40,000 points in total. For revisions, return just the changed layers using the same names and page size. Use plain data only. Example JSON follows.\n\n'+
-      JSON.stringify({format:'lids-sketch',version:1,width:W,height:H,layers:[{name:'Leaf',weight:'regular',paths:['M40 80 Q40 40 100 35 Q85 80 40 80 Z']},{name:'Veins',weight:'fine',paths:[[40,80,75,55]]}]});
+    return 'Draw an original pencil sketch for my Lids box. Return a downloadable .lidsketch file containing only JSON. The lid measures '+w.toFixed(1)+' × '+h.toFixed(1)+' mm. Use a '+W+' × '+H+' page, x to the right and y down. Keep margins and space between fine lines so they can be carved. Use bold outlines, regular details and fine shading on separate named layers. For a dimensional carving give each layer an optional "relief" object like {"form":"round","height":75}. Use closed contours with Z for forms flat, round or ridge. Heights are percentages above the recessed background (1 to 100). The highest shape shows at overlaps. Use bead for raised lines and cut for engraved details (typically 8 to 18 percent), or skip for guides. Separate the background, middle distance, body, overlapping forms and details. Use Shape relief to preview the heights. Each path is a single pencil line with absolute M, L, Q, C or Z commands, or a flat array of x,y pairs. Keep every coordinate, including control points, within the page. Use at most 16 layers, 600 strokes and 40,000 points in total. For revisions, return just the changed layers using the same names and page size. Use plain data only. Example JSON follows.\n\n'+
+      JSON.stringify({format:'lids-sketch',version:1,width:W,height:H,layers:[{name:'Leaf',weight:'regular',relief:{form:'round',height:80},paths:['M40 80 Q40 40 100 35 Q85 80 40 80 Z']},{name:'Veins',weight:'fine',relief:{form:'cut',height:12},paths:[[40,80,75,55]]}]});
   }
   async function copyBrief(){
     const field=$('skBrief'),button=$('skCopy');
@@ -12999,6 +13798,7 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
     $('penTop').prepend(layerButton);layerButton.onclick=open;
     panel=document.createElement('section');panel.id='layerPanel';panel.className='sk-float';panel.setAttribute('aria-labelledby','layerTitle');panel.hidden=true;
     panel.innerHTML='<div class="sk-bar"><b id="layerTitle">Pencil layers</b><button type="button" id="layerAdd">'+icon('plus')+' Layer</button><button type="button" id="layerClose" aria-label="Close layers">'+icon('close')+'</button></div>'+
+      '<button id="layerDemo">Try the heron in relief</button><button id="layerRelief" hidden>Shape relief</button>'+
       '<div id="layerList" aria-label="Layers"></div><div class="sk-edit">'+
       '<div class="sk-rowtools"><input aria-label="Layer name" id="layerName" maxlength="30" data-typing="yes"><button id="layerCopy">Copy</button><button id="layerRemove">Remove</button></div>'+
       '<div class="sk-rowtools" id="layerWeight" role="group" aria-label="Pencil and groove width"><button data-weight="fine">Fine</button><button data-weight="regular">Regular</button><button data-weight="bold">Bold</button></div>'+
@@ -13006,7 +13806,7 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
       [['←','Left'],['↑','Up'],['↓','Down'],['→','Right'],['Center','Center'],['−','Smaller'],['+','Larger'],['↶','Turn left'],['↷','Turn right'],['Flip','Flip']].map(([text,label],i)=>'<button data-move="'+i+'" title="'+label+'" aria-label="'+label+'">'+text+'</button>').join('')+'</div></details>'+
       '<p id="layerExplain"></p><button id="cutOne">Carve this layer</button></div>'+
       '<div class="sk-files"><button id="layerOpen">Open sketch</button><button id="layerSave">Save sketch</button><input id="layerFile" type="file" hidden accept=".lidsketch,.json,application/json"></div>'+
-      '<button id="layerStudy">Try the heron drawing</button><details id="layerGuide"><summary>Draw with an agent</summary><p>Copy instructions for a sketch that fits this lid. Tell your agent what to draw, then use Open sketch to bring it back.</p><button id="skCopy">Copy instructions</button><textarea id="skBrief" hidden readonly aria-label="Drawing instructions" rows="4"></textarea></details><p id="layerTip" role="status" hidden></p>';
+      '<button id="layerStudy">Try the heron drawing</button><button id="layerModel" hidden>Try the heron in relief</button><details id="layerGuide"><summary>Draw with an agent</summary><p>Copy instructions for a sketch that fits this lid. Tell your agent what to draw, then use Open sketch to bring it back.</p><button id="skCopy">Copy instructions</button><textarea id="skBrief" hidden readonly aria-label="Drawing instructions" rows="4"></textarea></details><p id="layerTip" role="status" hidden></p>';
     $('sheetBox').append(panel);document.body.append($('layerFile'));
     const dlg=document.createElement('dialog');dlg.id='skResolve';dlg.setAttribute('aria-labelledby','skMatchTitle');
     dlg.innerHTML='<h2 id="skMatchTitle">Matching layer names</h2><p id="skMatchText"></p><div><button id="skCancel" autofocus>Cancel</button><button id="skCopies">Add copies</button><button id="skUpdate">Update layers</button></div>';document.body.append(dlg);
@@ -13022,13 +13822,26 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
     for(const e of $('layerWeight').children)e.onclick=()=>{if(book().active.weight!==e.dataset.weight)set({weight:e.dataset.weight});};
     const step=()=>api.units()==='in'?25.4/16:1;
     for(const e of panel.querySelectorAll('[data-move]'))e.onclick=()=>{const d=step();move([{x:-d},{y:-d},{y:d},{x:d},{center:true},{scale:1/1.08},{scale:1.08},{deg:-5},{deg:5},{flip:true}][+e.dataset.move]);};
+    const show=demo=>{try{ss.reliefUI.open(demo);close();}catch(e){if(opened)notice(e.message);else api.say(e.message);}};
+    $('layerDemo').onclick=$('layerModel').onclick=()=>show(true);
+    $('layerRelief').onclick=()=>show(false);
+    $('penRelief').onclick=()=>book().work.some(q=>q.relief&&q.relief.form!=='skip')?edit.trace():show(false);
     $('cutOne').onclick=()=>{close();edit.cut();};
     $('layerOpen').onclick=()=>{$('layerFile').value='';$('layerFile').click();};$('layerFile').onchange=e=>load(e.target.files[0]);
     $('layerSave').onclick=save;$('layerStudy').onclick=()=>{try{insert(ss.study);}catch(e){notice(e.message);}};
     addEventListener('keydown',e=>{if(opened&&!dlg.open&&e.key==='Escape'&&e.target!==field){e.stopImmediatePropagation();e.preventDefault();close(true);}},true);
     document.addEventListener('pointerdown',e=>{if(!opened||dlg.open||panel.contains(e.target)||layerButton.contains(e.target)||e.target.closest('#artBack'))return;close();},true);
   }
-  ss.stack={mount,sync,close,load,opened:()=>opened};
+  function pencilLayer(){
+    const b=book();
+    if(b.editable||!b.groups.some(g=>g.relief?.formed))return;
+    const open=b.groups.findIndex(g=>!g.hidden&&!g.locked);
+    if(open>=0){choose(open);return;}
+    if(b.groups.length>=S.MAX){api.say('Open Layers and show the outline you want to edit.');return;}
+    change([...b.groups,{name:'Pencil details',lines:[]}],b.groups.length);
+    api.say('A fresh pencil layer is ready. Your relief stays underneath.');
+  }
+  ss.stack={mount,sync,close,load,pencilLayer,opened:()=>opened};
 })(window.SignShop);
 
 </script>
@@ -13445,8 +14258,11 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
     sel=clamp(sel,0,Math.max(0,l.length-1));const q=l[sel],[w,d]=api.lid();
     if(pen&&(pen.w!==w||pen.d!==d))stopPen();if(pen?.tool==='pic'&&!flats(l).length){pen.tool='pencil';ss.table.pick('pencil');}if(pen){if(pen.tool!=='pic'){if(carved()>=0)sel=carved();}else if(l[sel]?.id[0]==='c')sel=l.findLastIndex(q=>q.id[0]!=='c');}
     $('artPad').hidden=!l.length||!!pen;$('sheetBox').toggleAttribute('data-pen',!!pen||ss.oil.on());$('artTools').hidden=!l.length||!!pen;$('artHow').hidden=!!l.length||!!pen;$('artPen').hidden=!pen;$('artAdd').parentElement.hidden=$('artBox').hidden=!!pen;for(const b of $('penTools').children)b.setAttribute('aria-pressed',String(b.dataset.tool===pen?.tool));for(const b of $('penDeep').children)b.setAttribute('aria-pressed',String(+b.dataset.deep===force));$('penCarve').hidden=!cuts()&&pen?.tool!=='build';$('deepName').textContent=pen?.tool==='build'?'How high':'How deep';[...$('penDeep').children].forEach((b,i)=>{b.textContent=(pen?.tool==='build'?['Low','Medium','High']:['Light','Medium','Deep'])[i];});$('penBuild').setAttribute('aria-pressed',String(pen?.tool==='build'));$('penMark').setAttribute('aria-pressed',String(pen?.tool==='mark'));$('penBoth').setAttribute('aria-pressed',String(both));$('penName').textContent=ss.table.NAMES[pen?.tool]||'';$('penClear').hidden=!api.sketch().length||pen?.tool!=='flat';regrip();handBar();picBar();$('penAll').hidden=!drafted||!['pencil','wide','carve','vee'].includes(pen?.tool);$('penAll').textContent=pen?.tool==='pencil'?'Carve my sketch for me':'Carve with this gouge';$('penSay').textContent=pen?.tool==='carve'&&api.mat()?ss.woodFeel.gouge(api.mat().id):SAY[pen?.tool]||'';$('art').toggleAttribute('data-pen',!!pen);$('sbPreview').toggleAttribute('data-pen',!!pen);
-    ss.stack.sync(pen);
-    if(pen){const t=thick();$('art-line').value=t;$('artOut-line').textContent=api.units()==='in'?ss.bench.formatLength(wideOf(),'in',false)+' in':wideOf().toFixed(1)+' mm';}
+    ss.stack.sync(pen);ss.rack.sync(pen);
+    if(pen){const t=thick();$('art-line').min=minWidth();$('art-line').value=t;
+      if(fineEdge())$('penSay').textContent='Fine edge for feathers and veins.';
+      for(const b of document.querySelectorAll('[data-art-step=line]'))b.disabled=+b.dataset.by<0?t<=minWidth():t>=12;
+      $('artOut-line').textContent=api.units()==='in'?ss.bench.formatLength(wideOf(),'in',false)+' in':wideOf().toFixed(1)+' mm';$('art-line').setAttribute('aria-valuetext',$('artOut-line').textContent);}
     $('artAdd').textContent=l.length?'Add another':'Choose a picture';$('artAdd').disabled=$('artPaste').disabled=$('artDraw').disabled=l.length>=MOST;
     const row=$('artRow');row.hidden=l.length<2||!!pen;row.replaceChildren(...l.map((p,i)=>{const b=document.createElement('button');b.type='button';b.textContent=i+1;b.setAttribute('aria-label','Picture '+(i+1));b.setAttribute('aria-pressed',String(i===sel));b.onclick=()=>{sel=i;sync();};return b;}));
     if(!$('artPad').hidden){
@@ -13538,7 +14354,11 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
     const e=q.at(-1);if(far-out.at(-1)[2]>1e-3)out.push([...e,far]);return out;
   }
   // Soft wood gives way more on every stroke. The flat chisel goes to a set level, so the wood doesn't change it.
-  const bite=()=>HOW[force]*(pen.tool==='flat'?1:ss.woodFeel.bite(api.mat()?.id));
+  // The finest edge makes a short, light scratch at the low setting, even
+  // on a deep lid. Other widths retain the original pressure/wood response.
+  const minWidth=()=>['vee','carve'].includes(pen?.tool)?1:2;
+  const fineEdge=()=>minWidth()===1&&thick()===1;
+  const bite=()=>(fineEdge()?Math.min(HOW[force],[.24,.46,.8][force]/deep):HOW[force])*(pen.tool==='flat'?1:ss.woodFeel.bite(api.mat()?.id));
   const cuts=()=>CUTS.includes(pen?.tool),thick=()=>WIDE[cuts()||pen?.tool==='build'?pen.tool:'carve'],wideOf=()=>thick()*1.5875*(pen?.tool==='build'?2:1);
   // With Mirror on, whatever he does on one side happens on the other too.
   const flip=l=>{const {w}=mid();return l.map(([x,y])=>[w-x,y]);},pair=l=>both?[l,flip(l)]:[l];
@@ -13662,17 +14482,33 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
     const m=V?.model;if(!m)return null;let b=laps.get(m);
     if(!b&&m.boxes?.length){const deck=m.boxes[m.rows.findIndex(q=>q.id==='lid')];if(deck){b=[deck[0],deck[3],deck[1],deck[4],deck[5]];laps.set(m,b);}}
     if(!b){b=[1e9,-1e9,1e9,-1e9,-1e9];for(let i=0;i<m.data.length;i+=10){const x=m.data[i],y=m.data[i+1],z=m.data[i+2];if(x<b[0])b[0]=x;if(x>b[1])b[1]=x;if(y<b[2])b[2]=y;if(y>b[3])b[3]=y;if(z>b[4])b[4]=z;}laps.set(m,b);}
-    const [w,d]=api.lid();return {V,w,d,b,at:(x,y,z=0)=>V.at([b[0]+x/w*(b[1]-b[0]),b[3]-y/d*(b[3]-b[2]),b[4]-z])};
+    const [w,d]=api.lid(),at=(x,y,z=0)=>V.at([b[0]+x/w*(b[1]-b[0]),b[3]-y/d*(b[3]-b[2]),b[4]-z]);
+    let fn;
+    const sample=(x,y)=>{fn??=line?.board||seen(w,d);return (1-fn(x,y))*deep;};
+    return {V,w,d,b,at,sample,surface:(x,y)=>at(x,y,sample(x,y))};
   }
   function hit(e){
     const f=face();if(!f)return null;const r=$('sbSolid').getBoundingClientRect(),X=(e.clientX-r.left)/r.width*f.V.w,Y=(e.clientY-r.top)/r.height*f.V.h;let x=f.w/2,y=f.d/2;
-    for(let i=0;i<14;i++){const p=f.at(x,y),a=f.at(x+.5,y),b=f.at(x,y+.5),ax=(a[0]-p[0])*2,ay=(a[1]-p[1])*2,bx=(b[0]-p[0])*2,by=(b[1]-p[1])*2,D=ax*by-bx*ay;if(Math.abs(D)<1e-6)return null;const u=X-p[0],v=Y-p[1];x=clamp(x+(u*by-v*bx)/D,-3*f.w,4*f.w);y=clamp(y+(v*ax-u*ay)/D,-3*f.d,4*f.d);}
-    const p=f.at(x,y);return Math.hypot(p[0]-X,p[1]-Y)<2?[x,y]:null;
+    for(let i=0;i<14;i++){const p=f.at(x,y);if(Math.abs(p[0]-X)+Math.abs(p[1]-Y)<.0001)break;const a=f.at(x+.5,y),b=f.at(x,y+.5),ax=(a[0]-p[0])*2,ay=(a[1]-p[1])*2,bx=(b[0]-p[0])*2,by=(b[1]-p[1])*2,D=ax*by-bx*ay;if(Math.abs(D)<1e-6)return null;const u=X-p[0],v=Y-p[1];x=clamp(x+(u*by-v*bx)/D,-3*f.w,4*f.w);y=clamp(y+(v*ax-u*ay)/D,-3*f.d,4*f.d);}
+    const p=f.at(x,y);if(Math.hypot(p[0]-X,p[1]-Y)>=2)return null;
+    if((!list.length&&!line)||pen?.tool==='pic'||!on([x,y],f.w,f.d))return [x,y];
+    // Look down the pointer ray from the uncut rim to the first bit of wood.
+    // On a low viewing angle the foot of a hill is several mm from the point
+    // directly below the screen cursor on an imaginary flat lid.
+    const {b,V,w,d}=f,c=V.cam,up=c?.[2]-b[4];
+    if(!(up>.01))return [x,y];
+    const dx=(x+(b[0]-c[0])*w/(b[1]-b[0]))/up,dy=(y+(c[1]-b[3])*d/(b[3]-b[2]))/up;
+    const step=deep/Math.max(4,Math.ceil(deep*Math.hypot(dx,dy)/.38));
+    let lo=0,hi=0;
+    while(hi<deep&&hi<f.sample(x+dx*hi,y+dy*hi)){lo=hi;hi=Math.min(deep,hi+step);}
+    if(!hi)return [x,y];
+    for(let i=0;i<7;i++){const t=(lo+hi)/2;if(t<f.sample(x+dx*t,y+dy*t))lo=t;else hi=t;}
+    return [x+dx*hi,y+dy*hi];
   }
   const on=(p,w,d)=>p&&p[0]>=0&&p[1]>=0&&p[0]<=w&&p[1]<=d;
   const above=f=>{const p=f.at(f.w/2,f.d/2),a=f.at(f.w/2+1,f.d/2),b=f.at(f.w/2,f.d/2+1);return (a[0]-p[0])*(b[1]-p[1])-(a[1]-p[1])*(b[0]-p[0])>0;};
   // Graphite, or a white pencil on dark wood.
-  const pencil=(g,f,lines,s=1,weight='regular',guide=false)=>ss.graphite.draw(g,(x,y)=>{const q=f.at(x,y);return [q[0]*s,q[1]*s];},[f.w/2,f.d/2],lines,api.mat()?.id==='walnut',weight,guide);
+  const pencil=(g,f,lines,s=1,weight='regular',guide=false)=>ss.graphite.draw(g,(x,y)=>{const q=f.surface(x,y);return [q[0]*s,q[1]*s];},[f.w/2,f.d/2],lines,api.mat()?.id==='walnut',weight,guide);
   const sketchOn=(g,f,s)=>{for(const q of book().show)pencil(g,f,q.lines.map(toMm),s,q.weight,q.locked);};
   // Lines he has finished are kept as a picture, so only the one he's drawing is new each time.
   let sheet=null,sheetKey='',sheetOf=null;
@@ -13685,21 +14521,21 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
       for(const q of lines.show){
         g.beginPath();g.globalAlpha=q.locked?.48:1;g.lineWidth=Math.max(.8,px*({fine:.43,regular:.73,bold:1.21}[q.weight]));
         for(const l of q.lines)for(let i=0;i<l.length;i+=2){
-          const p=f.at(x+l[i]*m,y+l[i+1]*m);
+          const p=f.surface(x+l[i]*m,y+l[i+1]*m);
           if(i)g.lineTo(p[0]*s,p[1]*s);else{g.moveTo(p[0]*s,p[1]*s);if(l.length===2)g.lineTo(p[0]*s+.2,p[1]*s);}
         }
         g.stroke();
       }
       g.restore();return;
     }
-    const key=[W,H,api.mat()?.id,f.w,f.d,...[[0,0],[f.w,0],[f.w,f.d],[0,f.d]].flatMap(q=>f.at(...q).slice(0,2).map(v=>(v*s).toFixed(1)))].join();
+    const key=[W,H,api.mat()?.id,f.w,f.d,line?.boardKey??ss.art.key(),...[[0,0],[f.w,0],[f.w,f.d],[0,f.d]].flatMap(q=>f.at(...q).slice(0,2).map(v=>(v*s).toFixed(1)))].join();
     if(sheetKey!==key||sheetOf!==lines){sheet??=document.createElement('canvas');if(sheet.width!==W||sheet.height!==H){sheet.width=W;sheet.height=H;}const c=sheet.getContext('2d');c.clearRect(0,0,W,H);sketchOn(c,f,s);sheetKey=key;sheetOf=lines;}
     g.drawImage(sheet,0,0);
   }
   const reach=()=>cuts()||pen?.tool==='build'?wideOf()/2:pen?.tool==='rub'?4.5:pen?.tool==='sand'?9:.5;
   // Blue is his: what he marked, and what the router can't reach.
   function yours(g,f,s,more=[]){
-    const [w,d]=api.lid(),k=Math.max(1,s*.9),mark=pen||!his?[...api.marks().map(toMm),...more]:[],L=his||rough?null:left(w,d),path=l=>l.forEach((q,i)=>{const p=f.at(q[0],q[1],q[2]||0);g[i?'lineTo':'moveTo'](p[0]*s,p[1]*s);});
+    const [w,d]=api.lid(),k=Math.max(1,s*.9),mark=pen||!his?[...api.marks().map(toMm),...more]:[],L=his||rough?null:left(w,d),path=l=>l.forEach((q,i)=>{const p=q.length>2?f.at(q[0],q[1],q[2]):f.surface(q[0],q[1]);g[i?'lineTo':'moveTo'](p[0]*s,p[1]*s);});
     if(L?.any)blue(g,[...L.carving,...L.openings],path,k);if(mark.length)ring(g,mark,path,k);
   }
   function blue(g,loops,path,k){g.save();g.beginPath();for(const l of loops){path(l);g.closePath();}g.lineJoin='round';g.fillStyle='rgba(70,132,255,.82)';g.fill('evenodd');g.lineWidth=1.1*k;g.strokeStyle='rgba(214,228,255,.95)';g.stroke();g.restore();}
@@ -13712,7 +14548,7 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
     yours(g,f,s,line&&pen?.tool==='mark'?pair(line.pts):[]);
     if(pen&&both){const a=f.at(f.w/2,0),b=f.at(f.w/2,f.d);g.save();g.beginPath();g.moveTo(a[0]*s,a[1]*s);g.lineTo(b[0]*s,b[1]*s);g.lineWidth=2*k;g.strokeStyle=api.mat()?.id==='walnut'?'rgba(255,241,226,.8)':'rgba(12,18,34,.62)';g.setLineDash([10*k,7*k]);g.stroke();g.restore();}
     lookBar();if(pen?.tool==='hand')lit(g,f,s,k);if(pen?.tool==='pic')frame(g,f,s,k);tag(f);
-    if(pen&&mouse&&!['pencil','mark','brush','hand','pic'].includes(pen.tool)){const R=reach();g.beginPath();for(const [X,Y] of pair([mouse]).map(q=>q[0]))for(let i=0;i<=40;i++){const q=f.at(X+R*Math.cos(i*Math.PI/20),Y+R*Math.sin(i*Math.PI/20));g[i?'lineTo':'moveTo'](q[0]*s,q[1]*s);}g.lineWidth=3.5*k;g.strokeStyle='#24170d';g.globalAlpha=.75;g.stroke();g.lineWidth=1.5*k;g.strokeStyle='#eef2f0';g.globalAlpha=1;g.stroke();}
+    if(pen&&mouse&&!['pencil','mark','brush','hand','pic'].includes(pen.tool)){const R=reach();g.beginPath();for(const [X,Y] of pair([mouse]).map(q=>q[0]))for(let i=0;i<=40;i++){const q=f.surface(X+R*Math.cos(i*Math.PI/20),Y+R*Math.sin(i*Math.PI/20));g[i?'lineTo':'moveTo'](q[0]*s,q[1]*s);}g.lineWidth=3.5*k;g.strokeStyle='#24170d';g.globalAlpha=.75;g.stroke();g.lineWidth=1.5*k;g.strokeStyle='#eef2f0';g.globalAlpha=1;g.stroke();}
     ss.table.flying(g,k);
   }
   let inking=0;const inkSoon=()=>{if(!inking)inking=requestAnimationFrame(wet);};
@@ -13723,7 +14559,7 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
   }
   function chipBox(V){
     const {w,d,b}=face(V),h=b[4],top=seen(w,d),holes=open(w,d);
-    const depth=V.model.t*ss.lids.DEEP;
+    const depth=deep;
     return {x:(b[1]-b[0])/2,y:(b[3]-b[2])/2,h,yaw:V.yaw||0,height(x,y){
       return holes&&holes.at(x+w/2,y+d/2)>0?0:h-(1-top(x+w/2,d/2-y))*depth;
     }};
@@ -13737,7 +14573,8 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
   function stopPen(){if(!pen)return;pen=null;line=null;grab=pull=null;mouse=null;rough=false;$('sbSolid').removeAttribute('data-pen');ss.table.close();api.aim(false);api.note();inkSoon();}
   // One stroke, from the first touch to letting go.
   function begin(p,id){
-    line={pts:[p],by:id,last:p};
+    // Keep the same contact surface for this stroke, even as it cuts lower.
+    line={pts:[p],by:id,last:p,board:seen(...api.lid()),boardKey:key()};
     if(cuts()||['sand','build'].includes(pen.tool)||pen.tool==='rub'&&carved()>=0){line.P=plane();line.id='cLIVE'+(++count);}
     if(pen.tool==='rub'){line.was=api.sketch();line.now=line.was;line.blue=api.marks();line.kinds=api.state().markKinds||[];}
   }
@@ -13791,9 +14628,54 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
     api.start();known(lines);grab=null;
     const next=b.groups.map(q=>work.includes(q)?{...q,lines:[]}:q),pick=next.findIndex(q=>!q.hidden&&!q.locked&&q.lines.length);
     api.change(ss.sheets.pack(next,pick<0?b.at:pick),false);
-    if(!manual)pen.tool='pencil';
+    if(!manual&&!one)pen.tool='pencil';
     api.live(l,true);keepOld();ss.table.pick(pen.tool);ss.table.hold(null,true);sync();
     api.say((one?'This layer is carved.':b.show.length>work.length?'Locked lines stayed in pencil.':'Your sketch is carved.')+' Undo brings the pencil back.');
+  }
+  // Shape the whole panel in one Undo step. The preview is isolated from the
+  // live box until he asks to keep it. The same plane remains editable by hand.
+  // An optional physical fillet for new reliefs. Change the saved geometry
+  // itself, locally leaving more wood in a valley than the pencil requested.
+  // This never replaces or bypasses left(), which checks the finished map.
+  function softenValleys(a,{W,H,deep,w}){
+    const full=new Float32Array(a.length),rounded=new Uint8Array(a.length);
+    for(let i=0;i<a.length;i++)full[i]=-a[i]/255;
+    const {z}=round_bit({W,H,deep,cell:w/W,full});
+    // Filter only the added fillet, keeping untouched planes and crowns
+    // exact. This damps scalloping from the sampled circular footprint.
+    const change=new Float32Array(a.length);
+    for(let i=0;i<a.length;i++)change[i]=Math.max(0,a[i]+255*z[i]);
+    for(let i=0;i<a.length;i++){
+      const x=i%W,y=(i-x)/W;
+      const v=x&&x<W-1&&y&&y<H-1?
+        (change[i]*8+change[i-1]+change[i+1]+change[i-W]+change[i+W]+
+        .5*(change[i-W-1]+change[i+W-1]+change[i-W+1]+change[i+W+1]))/14:change[i];
+      rounded[i]=Math.max(0,Math.round(a[i]-v));
+    }
+    return rounded;
+  }
+  function reliefInput(){
+    if(!pen||line||shift||pull||rough)return null;
+    if(flats(api.list()).length)throw Error('Finish placing your picture first. Then use Start carving to turn it into wood.');
+    const {W,H,a,b,item}=plane(),{w,d:h}=mid();
+    const shaped=book().groups.some(g=>g.relief?.formed);
+    const changes=shaped&&item.depth===1&&b.some(n=>n)&&a.some((v,i)=>v!==b[i])?Int16Array.from(a,(v,i)=>v-b[i]):null;
+    return {W,H,w,h,deep,changes,state:api.state(),wood:api.mat(),units:api.units(),existing:carved()>=0};
+  }
+  function keepRelief(source,groups,at,a,base){
+    if(!pen||line||pull||shift||source.state!==api.state())throw Error('The box changed. Reopen Shape relief to try again.');
+    const P=plane();
+    if(P.W!==source.W||P.H!==source.H||!ss.sheets.fits(groups))throw Error('The lid changed. Open the relief again.');
+    const id=fresh();P.item.depth=1;
+    const l=withPlane(P,a,id,base);
+    if(!store(l)){images.delete(id);throw Error('No room to save the carving here. Save a box file before closing.');}
+    api.start();grab=null;mouse=null;sel=l.findIndex(q=>q.id===id);his=true;
+    // Hand can still select a raised area. Fine hatch marks must not split it.
+    api.shape([]);known(groups.filter(g=>g.relief?.formed&&ss.relief.raised(g.relief.form)).flatMap(g=>g.lines.map(toMm)));
+    api.change(ss.sheets.pack(groups,at),false);
+    if(pen.tool==='pencil'||pen.tool==='pic')pen.tool='carve';
+    api.live(l,true);keepOld();ss.table.pick(pen.tool);ss.table.hold(null,true);sync();
+    api.say('Relief carved. Adjust the heights in Layers, or keep carving by hand.');
   }
   // ---- A picture on the bench: place it, choose how deep, then carve on ----
   const flats=l=>l.filter(q=>q.id[0]!=='c'),DOT={size:[1,1],turn:[0,-1],off:[1,-1]};let shift=null;
@@ -13955,7 +14837,7 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
     el.addEventListener('pointerdown',e=>{
       if(pen&&!line&&!pull&&!shift&&e.isPrimary&&(e.button===2||e.button===0&&smoothKey)&&[...CUTS,'build','sand','pencil','rub'].includes(pen.tool)&&!flats(api.list()).length){const p=hit(e);e.stopImmediatePropagation();e.preventDefault();if(!on(p,...api.lid()))return;if(pen.tool!=='sand'){pen.back=pen.tool;pen.tool='sand';ss.table.pick('sand');const r=el.getBoundingClientRect();ss.table.hold([e.clientX-r.left,e.clientY-r.top],true);}mouse=p;begin(p,e.pointerId);el.setPointerCapture(e.pointerId);later();return;}
       if(!pen||e.button||!e.isPrimary)return;
-      if((pen.tool==='pencil'||pen.tool==='rub')&&!book().editable&&on(hit(e),...api.lid())){e.stopImmediatePropagation();api.say('This layer is hidden or locked. Open Layers to choose another.');return;}
+      if((pen.tool==='pencil'||pen.tool==='rub'&&!book().active.relief?.formed)&&!book().editable&&on(hit(e),...api.lid())){e.stopImmediatePropagation();api.say('This layer is hidden or locked. Open Layers to choose another.');return;}
       if(line||pull||shift){e.stopImmediatePropagation();return;}if(pen.tool==='pic'){if(picDown(e)){e.stopImmediatePropagation();e.preventDefault();if(shift)el.setPointerCapture(e.pointerId);}return;}if(wood(pen.tool)&&flats(api.list()).length){e.stopImmediatePropagation();carveOn(pen.tool);return;}if(pen.tool==='hand'){if(gripDown(e)){e.stopImmediatePropagation();e.preventDefault();el.setPointerCapture(e.pointerId);}return;}if(pen.tool==='brush'){e.stopImmediatePropagation();broom=spot(e);el.setPointerCapture(e.pointerId);return;}const p=hit(e),[w,d]=api.lid();if(!on(p,w,d))return;
       e.stopImmediatePropagation();e.preventDefault();mouse=p;begin(p,e.pointerId);el.setPointerCapture(e.pointerId);later();
     },true);
@@ -13970,10 +14852,15 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
   function ui(q){
     api=q;over=document.createElement('canvas');over.className='ink';over.setAttribute('aria-hidden','true');$('sbPreview').append(over);
     ss.reach.mount(api,{inspect,previewWider,applyWider,lookAs,busy:()=>!!(line||shift||pull||rough)});
-    ss.stack.mount(api,{busy:()=>!!(line||pull||shift),idle(){grab=null;},pencil(){if(!pen)return;pen.tool='pencil';grab=null;ss.table.pick('pencil',true);ss.table.hold(null,true);sync();},cut:()=>carveSketch(true)});
+    ss.rack.mount();
+    ss.reliefUI.mount(api,{input:reliefInput,keep:keepRelief,soften:softenValleys});
+    ss.stack.mount(api,{busy:()=>!!(line||pull||shift),idle(){grab=null;},pencil(){if(!pen)return;pen.tool='pencil';grab=null;ss.table.pick('pencil',true);ss.table.hold(null,true);sync();},cut:()=>carveSketch(true),trace:()=>carveSketch(false)});
     ss.orbit.attach({on:()=>!!pen,busy:()=>!!(line||shift||pull),tool:()=>pen?.tool,over:e=>on(hit(e),...api.lid()),clear(){mouse=null;inkSoon();},queue:()=>api.queue()});
     surface($('sbSolid'));ss.paperUI.start({lid:()=>api.lid(),mat:()=>api.mat(),preview,guess});for(const b of document.querySelectorAll('.paperAsk'))b.onclick=reread;
-    ss.table.start({mat:()=>api.mat(),queue:()=>api.queue(),ink:()=>inkSoon()});for(const b of $('penTools').children)b.onclick=()=>{if(!pen||line||pull||shift)return;if(wood(b.dataset.tool)&&flats(api.list()).length){carveOn(b.dataset.tool);return;}pen.tool=b.dataset.tool;grab=null;ss.table.pick(pen.tool,true);sync();api.note();};$('penClear').onclick=lower;$('penClose').onclick=()=>ss.table.closer();for(const b of $('penDeep').children)b.onclick=()=>{force=+b.dataset.deep;sync();};$('penAll').onclick=()=>carveSketch(false);
+    ss.table.start({mat:()=>api.mat(),queue:()=>api.queue(),ink:()=>inkSoon()});for(const b of $('penTools').children)b.onclick=()=>{if(!pen||line||pull||shift)return;if(wood(b.dataset.tool)&&flats(api.list()).length){carveOn(b.dataset.tool);return;}pen.tool=b.dataset.tool;grab=null;if(pen.tool==='pencil')ss.stack.pencilLayer();ss.table.pick(pen.tool,true);sync();api.note();};$('penClear').onclick=lower;$('penClose').onclick=()=>ss.table.closer();for(const b of $('penDeep').children)b.onclick=()=>{force=+b.dataset.deep;sync();};$('penAll').onclick=()=>{
+      if(pen?.tool==='pencil'&&book().work.some(g=>g.relief&&g.relief.form!=='skip'))$('layerRelief').click();
+      else carveSketch(false);
+    };
     $('penPic').onclick=()=>{if(!pen||line||pull||shift)return;if(pen.tool!=='pic'&&flats(api.list()).length){pen.tool='pic';grab=null;ss.table.pick('pic',true);sync();return;}$('artFile').value='';$('artFile').click();};
     $('picCarve').onclick=()=>carveOn('carve');for(const b of $('picPairs').querySelectorAll('[data-pic]'))b.onclick=()=>{const [k,v]=b.dataset.pic.split(':');if(api.list()[sel][k]===(v==='1'))return;api.start();set({[k]:v==='1'},true);};
     {const e=$('art-deep');e.oninput=()=>{if(!picBar.sliding){picBar.sliding=true;api.start();}rough=true;set({depth:round(share(+e.value))},false);};e.onchange=()=>{picBar.sliding=false;rough=false;set({depth:round(share(+e.value))},true);if(+e.value>=most())api.say('That’s as deep as carving goes. To cut right through, press Start carving, then Hand.');};for(const b of document.querySelectorAll('[data-art-step=deep]'))b.onclick=()=>{api.start('pic-deep');set({depth:round(share(clamp(valueOf('depth',api.list()[sel])+ +b.dataset.by,least(),most())))},true);};}
@@ -13985,7 +14872,7 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
     $('penBoth').onclick=()=>{if(!pen||line||pull||shift)return;both=!both;grab=null;sync();api.say(both?'Mirror is on. Both sides match as you work.':'');};
     $('artDraw').onclick=()=>startPen();$('artBack').onclick=()=>api.undo();
     $('artDone').onclick=()=>{stopPen();sync();$('sbFields').scrollTop=0;$('sbMake').focus({preventScroll:true});api.say(api.list().length||api.holes().length?'Looks good. Press Make it when you’re ready.':drafted?'Your sketch is still there. Carve it when you’re ready.':'Nothing’s on the lid yet.');};
-    $('art-line').oninput=e=>{WIDE[pen.tool]=+e.target.value;sync();};for(const b of document.querySelectorAll('[data-art-step=line]'))b.onclick=()=>{WIDE[pen.tool]=clamp(thick()+ +b.dataset.by,2,12);sync();};
+    $('art-line').oninput=e=>{WIDE[pen.tool]=+e.target.value;sync();};for(const b of document.querySelectorAll('[data-art-step=line]'))b.onclick=()=>{WIDE[pen.tool]=clamp(thick()+ +b.dataset.by,minWidth(),12);sync();};
     // Anything that takes him somewhere else puts the pencil down.
     document.addEventListener('click',e=>{if(pen&&e.target.closest?.('#sbPlay,#sbMake,#sbReady,#sbMore,#sbHelp,#sbPhoto,[data-sb-view],[data-what],[data-lid]')){stopPen();sync();}},true);
     $('sbTime').addEventListener('input',()=>{if(pen){stopPen();sync();}},true);
@@ -14032,7 +14919,7 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
     for(const n of ['pointerup','pointercancel','lostpointercapture'])pad.addEventListener(n,end);
     $('artBox').addEventListener('keydown',e=>{const m={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!m){if(e.key==='Delete')$('artOff').click();return;}e.preventDefault();const [w,d]=api.lid(),q=api.list()[sel];api.start('art-move');set({x:round(clamp(q.x+m[0]/w,0,1)),y:round(clamp(q.y+m[1]/d,0,1))},true);});
   }
-  ss.art={face,chipBox,refit,room,lines,open,holes,cuts:cuts_,dark,drawing:()=>!!pen,draw:startPen,sketch,ink:()=>over&&inkSoon(),mark(g,V){const f=face(V);if(f&&above(f)&&api.on()){sketchOn(g,f,1);if(!his)yours(g,f,1);}},left,seen,asCut,blue,ring,marked:l=>(l||[]).map(toMm),finished:()=>{his=true;},use,view,quick:()=>rough,plain:()=>!list.length&&!gaps.length,key,field,lowest,no,clean,take,give,make,load,store,ui,sync,add,MOST};
+  ss.art={face,chipBox,softenValleys,depth:()=>deep,refit,room,lines,open,holes,cuts:cuts_,dark,drawing:()=>!!pen,draw:startPen,sketch,ink:()=>over&&inkSoon(),mark(g,V){const f=face(V);if(f&&above(f)&&api.on()){sketchOn(g,f,1);if(!his)yours(g,f,1);}},left,seen,asCut,blue,ring,marked:l=>(l||[]).map(toMm),finished:()=>{his=true;},use,view,quick:()=>rough,plain:()=>!list.length&&!gaps.length,key,field,lowest,no,clean,take,give,make,load,store,ui,sync,add,MOST};
 })(typeof window==='undefined'?globalThis:window);
 
 </script>
@@ -14376,7 +15263,10 @@ window.SignShop.study={"format":"lids-sketch","version":1,"title":"Stillwater","
     const q=(i,j)=>z[Math.max(0,Math.min(m,j))*N+Math.max(0,Math.min(n,i))],X=i=>w*i/n-w/2,Y=j=>d/2-d*j/m,V=[];
     for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
       const gx=(q(i+1,j)-q(i-1,j))/(2*w/n),gy=(q(i,j+1)-q(i,j-1))/(2*d/m),l=Math.hypot(gx,gy,1),c=q(i,j),around=(q(i-3,j)+q(i+3,j)+q(i,j-3)+q(i,j+3)+q(i-6,j-6)+q(i+6,j+6)+q(i-6,j+6)+q(i+6,j-6))/8;
-      V.push([X(i),Y(j),c,-gx/l,gy/l,1/l,X(i)+w,Y(j)+d,Math.max(-.35,Math.min(1.5,(around-c)/depth*2.6+(1-1/l)*.5)),0]);
+      const sunk=base+T-c,pocket=id==='art'?Math.max(0,Math.min(sunk,around-c)):0;
+      const cove=id==='art'&&S>=260?Math.max(0,Math.min(sunk,.5*Math.max(q(i-2,j)+q(i+2,j),q(i,j-2)+q(i,j+2))-c)):0;
+      const shelter=id==='art'?.23*sunk/depth+.6*cove/(.17+cove)+.45*pocket/(.30+pocket):0;
+      V.push([X(i),Y(j),c,-gx/l,gy/l,1/l,X(i)+w,Y(j)+d,Math.max(-.35,Math.min(1.82,(around-c)/depth*2.6+(1-1/l)*.5+shelter)),0]);
     }
     for(let j=0;j<m;j++)for(let i=0;i<n;i++){const a=j*N+i,c=a+1,e=a+N,g=e+1;for(const k of [a,e,g,a,g,c])out.push(...V[k]);}
     const wall=(a,b,nx,ny)=>{const p=V[a],r=V[b],v=(o,h)=>out.push(o[0],o[1],h,nx,ny,0,o[6]+(o[2]-h)*Math.abs(nx),o[7]+(o[2]-h)*Math.abs(ny),Math.abs(nx)*.86+Math.abs(ny)*.27,0);v(p,p[2]);v(p,base);v(r,base);v(p,p[2]);v(r,base);v(r,r[2]);};

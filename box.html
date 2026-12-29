@@ -394,6 +394,8 @@ button:active:enabled{opacity:.72}
  #sheetBox[data-pen] #lookAs{left:12px;right:auto;top:64px}#sheetBox[data-pen] #lookAs button{height:44px;background:var(--paper)}#lookAs button[aria-pressed=true],#sheetBox[data-pen] #lookAs button[aria-pressed=true]{background:var(--ink)}
  #sheetBox[data-pen]:has(#lookAs:not([hidden])) .sb-foot{top:62px;left:166px;right:12px;transform:none;width:auto;max-width:none}#sheetBox[data-pen]:has(#lookAs:not([hidden])) #sbMessage{width:fit-content}}
 @media(max-width:760px){#sheetBox:not([data-pen]) #sbPreview:has(#lookAs:not([hidden])){overflow:visible}}
+/* On a phone, a sketch and a gouge together must not push the panel up over the eraser. */
+@media(max-width:760px){#artPen:has(#penAll:not([hidden])):has(#penCarve:not([hidden])) :is(#penHand,#penPic,#penBuild,#penMark){width:44px;height:44px;flex:none;padding:0;gap:0;font-size:0;justify-content:center}#artPen:has(#penAll:not([hidden])):has(#penCarve:not([hidden])) #penAll{white-space:normal;text-wrap:balance;line-height:1.1;font-size:15px;min-width:0}}
 /* A new box: the size, the wood, then straight to the pencil. */
 #fresh{width:min(1060px,calc(100vw - 48px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:10px;background:var(--paper);color:var(--ink);overflow:auto}
 #fresh[open]{display:grid;grid-template-columns:1fr 420px}
@@ -538,7 +540,7 @@ button:active:enabled{opacity:.72}
               <button type="button" class="paperAsk" hidden>It’s a drawing</button>
               <button type="button" id="picCarve">Start carving</button>
             </div>
-            <button type="button" id="penAll">Carve my sketch</button>
+            <button type="button" id="penAll">Carve my sketch for me</button>
             <button type="button" id="penClear">Lower <span>the wood </span>around it</button>
             <div id="penTop"><button type="button" id="penBoth" aria-pressed="false">Mirror</button><button type="button" id="penClose">Closer</button><button type="button" id="artBack">Undo</button><button type="button" id="artDone">Done</button></div>
           </div>
@@ -6258,7 +6260,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
   const fragment=`#version 300 es
     precision highp float;
     uniform sampler2D photo,shadow;uniform highp sampler3D wet;uniform vec3 wetLo,wetSize,oil;
-    uniform vec3 base,sun,sx,sy,cam;uniform vec4 lamp;
+    uniform vec3 base,sun,sx,sy,cam,spot,heart;uniform vec4 lamp;uniform int taps;
     uniform float span;
     uniform int focus;
     uniform bool grain;
@@ -6273,14 +6275,14 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
       float z=-.5*dot(v,sun)/span+.5;
       float s=0.;
       float bias=.000025+.00023*(1.-abs(dot(n,sun)));
-      for(int i=0;i<16;i++){
+      for(int i=0;i<taps;i++){
         float a=float(i)*2.39996;
-        vec2 off=vec2(cos(a),sin(a))*sqrt(float(i)+.25)*.00085;
+        vec2 off=vec2(cos(a),sin(a))*sqrt((float(i)+.25)*16./float(taps))*.00085;
         float depth=texture(shadow,q+off).r;
         float slope=-.5*dot(n,sx*off.x+sy*off.y)/max(.05,dot(n,sun));
         s+=smoothstep(-.00009,.00022,z-depth-slope-bias);
       }
-      return 1.-s/16.;
+      return 1.-s/float(taps);
     }
     void main(){
       vec3 n=normalize(N),eye=normalize(cam-world);
@@ -6298,15 +6300,33 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
         albedo=mix(albedo,pow(a,vec3(1.38,1.41,1.45))*vec3(1.05,1.-.02*l,1.-.15*l),o);
       }
       float occl=occlusion(n);
-      float lit=max(dot(sun,n),0.)*occl;
+      // The grain is a hair higher and lower than the wood around it.
+      vec3 fine=n;
+      if(grain&&cut<5.){
+        vec3 px=dFdx(world),py=dFdy(world),r1=cross(py,n),r2=cross(n,px);float det=dot(px,r1);
+        vec3 bump=abs(det)*n-sign(det)*clamp(vec3(dFdx(luminance),dFdy(luminance),0.),-.06,.06).x*r1*.34-sign(det)*clamp(dFdy(luminance),-.06,.06)*r2*.34;
+        if(abs(det)>1e-9)fine=normalize(bump);
+      }
+      bool bench=lamp.a<1.;
+      vec3 toLamp=bench?normalize(mix(sun,normalize(spot-world),.45)):sun;
+      float q=bench?length(spot-world)/length(spot-heart):1.;
+      float pool=bench?clamp(pow(q,-1.05),.62,1.6):1.;
+      float lit=max(dot(toLamp,fine),0.)*occl*pool;
       float sky=.655+.086*n.z+.043*n.x-.06*n.y;
       float bounce=1.-.22*exp(-max(world.z,0.)*.23);
       float reach=mix(.84,1.,occl);
       float gradient=1.-.28*world.x/span-.09*world.y/span;
-      vec3 displayColor=albedo*(sky*reach*lamp.a+lamp.rgb*lit)*(1.-.29*(cut>5.?0.:cut))*bounce*gradient;
+      // Shade is a little cool, and light comes back warm off the bench.
+      vec3 shade=bench?vec3(.95,.99,1.07)*mix(1.,pool,.35):vec3(.965,.995,1.05)*.87;
+      vec3 displayColor=albedo*(shade*sky*reach*lamp.a+lamp.rgb*lit)*(1.-.29*(cut>5.?0.:cut))*bounce*gradient;
+      displayColor+=albedo*vec3(1.,.74,.48)*(1.-abs(n.z))*(bench?.32:.05)*exp(-max(world.z,0.)/(heart.z*.7+1.))*bounce;
+      // Pale wood right under the lamp keeps its color and grain.
+      if(bench){float l=dot(displayColor,vec3(.24,.61,.15));if(l>.55)displayColor*=(.55+.30*(1.-exp(-(l-.55)/.30)))/l;}
+      else displayColor*=1.-.17*smoothstep(.45,.8,dot(base,vec3(.24,.61,.15)));
       if(lamp.a<1.)displayColor=mix(vec3(dot(displayColor,vec3(.24,.61,.15))),displayColor,.86);
       displayColor-=.48*max(displayColor-.78,vec3(0.));
-      float spec=pow(max(dot(n,normalize(eye+sun)),0.),35.)*occl*.065;
+      float shine=max(dot(fine,normalize(eye+toLamp)),0.);
+      float spec=(pow(shine,46.)*.10+pow(shine,11.)*.055)*occl*pool*(cut>.5?.35:1.);
       float fresnel=pow(1.-max(dot(n,eye),0.),4.)*.043;
       displayColor+=vec3(1.,.91,.79)*(spec+fresnel);
       if(o>0.){float ny=max(dot(n,normalize(eye+sun)),0.),up=max(reflect(-eye,n).z,0.);displayColor+=vec3(1.,.95,.86)*o*oil.y*((pow(ny,90.)*.34+pow(ny,16.)*.10)*occl+up*up*.035+pow(1.-max(dot(n,eye),0.),4.)*.12);}
@@ -6375,7 +6395,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
       g.viewport(0,0,w,h);g.clearColor(0,0,0,0);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT);
       run(render,side,up,eye,[2*scale/w,2*scale/h,cx,cy],[cz,D,ox,oy]);g.uniform3fv(render.loc('cam'),cam);
       const l=render.loc;
-      g.uniform3fv(l('sun'),sun);g.uniform4fv(l('lamp'),V.sun?[.66,.62,.55,.66]:[.433,.433,.433,1]);g.uniform3fv(l('sx'),right);g.uniform3fv(l('sy'),sky);
+      g.uniform3fv(l('sun'),sun);g.uniform4fv(l('lamp'),V.sun?[.86,.77,.61,.60]:[.64,.61,.555,1]);g.uniform3fv(l('spot'),V.spot||[0,0,1]);g.uniform3fv(l('heart'),[0,0,model.h||1]);g.uniform1i(l('taps'),slow>1?8:16);g.uniform3fv(l('sx'),right);g.uniform3fv(l('sy'),sky);
       g.uniform3fv(l('base'),mat.rgb);g.uniform1i(l('focus'),focus);g.uniform1i(l('grain'),mat.image?1:0);
       g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tex);
       if(mat.image!==uploaded||!uploaded){
@@ -6392,7 +6412,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
       g.uniform1i(l('photo'),0);g.uniform1i(l('shadow'),1);
       g.drawArrays(g.TRIANGLES,0,model.data.length/10);
     }
-    return {paint};
+    return {paint,g};
   }
   // The exact same faces work offline on computers with 3D acceleration
   // disabled. Rasterize with a depth buffer, rather than sorting overlapping
@@ -6454,8 +6474,15 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     const tone=ss.wood.species.find(q=>q.id===id).swatch;
     return {tone,rgb:tone.slice(1).match(/../g).map(x=>parseInt(x,16)/255),id,image:null};
   }
+  let slow=0,seen=[],skip=2;
+  const LIMIT=26;
+  function timed(g,t){
+    if(skip>0){skip--;return false;}if(seen.length>=5||slow>=3)return false;
+    g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,new Uint8Array(4));seen.push(performance.now()-t);if(seen.length<5)return false;
+    if(seen.slice().sort((a,b)=>a-b)[2]<=LIMIT)return false;slow++;seen=[];skip=1;return true;
+  }
   function create(parent){
-    let canvas=null,draw,model,source,V;
+    let canvas=null,draw,model,source,V,rest=0;
     function build(){
       canvas=document.createElement('canvas');
       canvas.setAttribute('aria-hidden','true');
@@ -6469,16 +6496,19 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
         draw=software(canvas);parent.dataset.renderer='software';if(source)show(...source);
       });
     }
-    function show(plan,mat,camera,focus){
-      if(!draw)build();
+    function show(plan,mat,camera,focus,still){
+      clearTimeout(rest);if(!draw)build();
       if(source?.[0]!==plan)model=ss.lids.model(plan);
       source=[plan,mat,camera,focus];
-      const k=parent.dataset.renderer==='software'?1:clamp(devicePixelRatio*1.35,1.35,2.2);
+      const full=clamp(devicePixelRatio*1.35,1.35,2.2),k=parent.dataset.renderer==='software'?1:still?Math.min(full,1.35):[full,Math.min(full,1.2),1,.75][slow];
       const w=Math.round(parent.clientWidth*k),h=Math.round(parent.clientHeight*k);
       if(w<2||h<2)return;
       if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
       V=camera.table?ss.table.view(model,camera.angle,w,h):view(model,camera.angle,camera.tilt,camera.amount,w,h,camera.zoom);
-      V.model=model;draw.paint(model,V,mat,model.rows.findIndex(p=>p.id===focus));
+      const t0=performance.now();V.model=model;draw.paint(model,V,mat,model.rows.findIndex(p=>p.id===focus));
+      if(draw.g&&!still)timed(draw.g,t0);
+      // Once nothing moves, one sharp picture.
+      if(slow>1&&!still)rest=setTimeout(()=>{parent.dispatchEvent(new CustomEvent('sharpen'));},350);
     }
     function pick(clientX,clientY){
       if(!V)return null;
@@ -6513,7 +6543,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     v.model=m;let draw=null;if(!plain)try{draw=renderer(canvas);}catch{}
     (draw||software(canvas)).paint(m,v,mat,m.rows.findIndex(p=>p.id===focus));return v;
   }
-  ss.sheetView={create,material,loadWood,illustration,snapshot};
+  ss.sheetView={slow:n=>{if(n!==undefined){slow=n;seen=[];}return slow;},create,material,loadWood,illustration,snapshot};
 })(window.SignShop);
 
 </script>
@@ -6779,7 +6809,7 @@ window.SignShop={woodTextures:{load:id=>Promise.resolve(timbers[id])}};const tim
     return half(pts).concat(half(pts.reverse()));
   }
   function shadow(c,V){
-    if(V.up[2]>.997||V.eye[2]<.06)return;const sun=V.low?[V.low[0]/V.low[2],V.low[1]/V.low[2]]:sun0;
+    if(V.up[2]>.997||V.eye[2]<.06)return;const sun=V.low?[-V.low[0]/V.low[2],-V.low[1]/V.low[2]]:sun0;
     const at=place(V),far=V.w*3;
     const fill=(blur,alpha,reach)=>{
       c.save();c.shadowBlur=blur;c.shadowOffsetX=far;c.shadowColor='rgba(3,7,6,'+alpha+')';c.fillStyle='#000';c.beginPath();
@@ -11303,7 +11333,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   const ROOM={wide:[9.9,6.9,5],tall:[9.6,7.4,4.6]};
   const still=matchMedia('(prefers-reduced-motion: reduce)');
   let on=false,rest=false,used=false,tool='',lamp=0,was=0,fade=1,zoom=1,pan=[.5,.45],stage,plate,held,api,L=null,drawn='',pile=[],moving=0,V0=null;
-  const loaded=new Map(),tints=new Map();
+  const loaded=new Map(),tints=new Map(),shades=new Map();let base=null,baseIs='';
   function pic(n){if(!pics[n])return null;let q=loaded.get(n);if(!q){const img=new Image();q={img,ok:false};loaded.set(n,q);img.src='data:image/webp;base64,'+pics[n];img.decode().then(()=>{q.ok=true;api?.queue();},()=>{});}return q.ok?q.img:null;}
   // ---- Where the picture sits in the window ----
   function layout(w,h){
@@ -11323,16 +11353,17 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
     const css=stage.clientWidth,r=w/css;L=layout(css,stage.clientHeight);const {P}=L,S=sizeOf(model),u=IN/S,t=v=>turn(v,angle),side=t(P.side),up=t(P.up),eye=t(P.eye),C=t(P.cam).map(v=>v*u);
     const cx=dot(side,C),cy=dot(up,C),cz=eye[2]*model.h,D=dot(eye,C)-cz,k=L.k*r,scale=P.f*k/D,ox=(w/2-k*P.w/2-L.x*r)/scale,oy=(k*P.h/2+L.y*r-h/2)/scale;
     const at=p=>{const f=D/Math.max(D*.12,D-dot(eye,p)+cz);return [w/2+scale*((dot(side,p)-cx)*f-ox),h/2-scale*((dot(up,p)-cy)*f-oy),f];};
-    V0={side,up,eye,offset:model.offsets(0),scale,cx,cy,cz,D,ox,oy,cam:C,at,w,h,sun:norm(t(sun(.82))),low:norm(t(sun(1.25))),table:true,mm:P.f*k/(P.cam[2]*u)};
+    V0={side,up,eye,offset:model.offsets(0),scale,cx,cy,cz,D,ox,oy,cam:C,at,w,h,sun:norm(t(sun(.82))),low:norm(t(sun(1.25))),spot:t(P.lamps[was].head.map((v,i)=>v+(P.lamps[lamp].head[i]-v)*fade*fade*(3-2*fade))).map(v=>v*u),table:true,mm:P.f*k/(P.cam[2]*u)};
     V0.model=model;const r1=css/w,top=[-1,1].flatMap(a=>[-1,1].map(b=>V0.at([a*model.w/2,b*model.d/2,model.h]).map(v=>v*r1)));V0.lid=[Math.min(...top.map(q=>q[0])),Math.min(...top.map(q=>q[1])),Math.max(...top.map(q=>q[0]))];
     paint();place();if(rest)lay();return V0;
   }
   // ---- The picture ----
   function paint(){
     const k=Math.min(2,devicePixelRatio||1),W=Math.round(L.w*k),H=Math.round(L.h*k),id=[W,H,L.name,L.k,L.x,L.y,lamp,was,fade,tool,pile.length&&!still.matches?moving:0,pile.length,loaded.size,[...loaded.values()].filter(q=>q.ok).length].join();
-    if(id===drawn)return;const c=plate.getContext('2d'),{P,name}=L;
-    const a=pic(name+'-'+lamp),b=fade<1?pic(name+'-'+was):null;if(!a)return;drawn=id;if(plate.width!==W||plate.height!==H){plate.width=W;plate.height=H;}
-    c.setTransform(1,0,0,1,0,0);c.imageSmoothingQuality='high';
+    if(id===drawn)return;const {P,name}=L,ready=[W,H,name,L.k,L.x,L.y,lamp,was,fade,tool,loaded.size,[...loaded.values()].filter(q=>q.ok).length].join();
+    const a=pic(name+'-'+lamp),b=fade<1?pic(name+'-'+was):null;if(!a)return;drawn=id;base??=document.createElement('canvas');for(const q of [plate,base])if(q.width!==W||q.height!==H){q.width=W;q.height=H;baseIs='';}
+    // The bench is put together once. While shavings fly, only they are drawn again.
+    let c=base.getContext('2d');c.imageSmoothingQuality='high';
     const put=()=>{
       const one=(n,img,alpha)=>{c.globalAlpha=alpha;c.drawImage(img,0,0,P.w,P.h);const q=tool&&P.tools[tool]?.crop[n],m=q&&pic(name+'-'+n+'-'+tool);if(m)c.drawImage(m,q[0],q[1]);
         // The bench past the edges of the picture, for windows of odd shapes.
@@ -11341,8 +11372,8 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
       };
       if(b)one(was,b,1);one(lamp,a,b?fade*fade*(3-2*fade):1);c.globalAlpha=1;
     };
-    c.filter='brightness(1.16)';c.setTransform(L.k*k,0,0,L.k*k,L.x*k,L.y*k);put();
-    c.filter='none';for(const q of pile)curl(c,q,1);
+    if(baseIs!==ready){baseIs=ready;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.setTransform(L.k*k,0,0,L.k*k,L.x*k,L.y*k);put();c.setTransform(1,0,0,1,0,0);c.globalCompositeOperation='lighter';c.globalAlpha=.16;c.drawImage(base,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';}
+    c=plate.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.drawImage(base,0,0);c.setTransform(L.k*k,0,0,L.k*k,L.x*k,L.y*k);for(const q of pile)curl(c,q);
     // Quieter toward the edges, so the box is what he looks at.
     c.setTransform(1,0,0,1,0,0);const g=c.createRadialGradient(W/2,H*.46,Math.min(W,H)*.42,W/2,H*.46,Math.max(W,H)*.68);g.addColorStop(0,'rgba(8,12,10,0)');g.addColorStop(1,'rgba(8,12,10,.4)');c.fillStyle=g;c.fillRect(0,0,W,H);
   }
@@ -11377,9 +11408,13 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   function tinted(i){
     const m=api.mat(),id=i+m.id;let c=tints.get(id);if(c)return c;const img=pic('hand-curl'+i);if(!img)return null;c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);g.globalCompositeOperation='multiply';g.fillStyle=m.tone;g.globalAlpha=.55;g.fillRect(0,0,c.width,c.height);g.globalAlpha=1;g.globalCompositeOperation='destination-in';g.drawImage(img,0,0);tints.set(id,c);return c;
   }
+  // The soft shadow under a shaving, blurred once and kept.
+  function shade(i,img){
+    let c=shades.get(i);if(c)return c;const e=14;c=document.createElement('canvas');c.width=img.width+2*e;c.height=Math.round(img.height*.4)+2*e;const g=c.getContext('2d');g.fillStyle='rgba(20,12,6,.34)';g.filter='blur(4px)';g.beginPath();g.ellipse(c.width/2,c.height/2,img.width*.5,img.height*.2,0,0,7);g.fill();shades.set(i,c);return c;
+  }
   // q is in dots of the bench picture.
   function curl(c,q){
-    const img=tinted(q.i);if(!img)return;const s=q.s*L.P.f/info.hand.f;c.save();c.globalAlpha=clamp(q.life??1,0,1);c.translate(q.x,q.y);if(!q.up){c.fillStyle='rgba(20,12,6,.34)';c.filter='blur('+3*L.k+'px)';c.beginPath();c.ellipse(4*s,img.height*s*.34,img.width*s*.5,img.height*s*.2,0,0,7);c.fill();c.filter='none';}c.rotate(q.a);c.drawImage(img,-img.width*s/2,-img.height*s/2,img.width*s,img.height*s);c.restore();
+    const img=tinted(q.i);if(!img)return;const s=q.s*L.P.f/info.hand.f;c.save();c.globalAlpha=clamp(q.life??1,0,1);c.translate(q.x,q.y);if(!q.up){const m=shade(q.i,img);c.drawImage(m,4*s-m.width*s/2,img.height*s*.34-m.height*s/2,m.width*s,m.height*s);}c.rotate(q.a);c.drawImage(img,-img.width*s/2,-img.height*s/2,img.width*s,img.height*s);c.restore();
   }
   const toPic=(x,y)=>[(x-L.x)/L.k,(y-L.y)/L.k];
   let air=[],running=0;
@@ -11425,6 +11460,51 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
     open(){on=true;rest=true;used=false;zoom=1;place.was='';close();const s=stage;s.toggleAttribute('data-bench',true);let seen=null;try{seen=localStorage.getItem('lids.bench.v1');}catch{}s.toggleAttribute('data-names',!seen);L=layout(innerWidth,innerHeight);pic(L.name+'-'+lamp);for(let i=0;i<6;i++)pic('hand-curl'+i);setTimeout(()=>{if(on)for(let i=0;i<5;i++)pic(L.name+'-'+i);},600);},
     close(){on=false;V0=null;zoom=1;air=[];pile=[];held.hidden=true;drawn='';stage.removeAttribute('data-bench');stage.removeAttribute('data-close');}
   };
+})(window.SignShop);
+
+</script>
+<script>
+// Pencil on wood. The line swells and thins like a hand does, skips over the grain, and stays the same wherever the box turns.
+(function(ss){
+  'use strict';
+  const STEP=.7,LEVELS=6;
+  const hash=(x,y)=>{let n=Math.imul(x,374761393)+Math.imul(y,668265263);n=Math.imul(n^n>>>13,1274126177);return ((n^n>>>16)>>>0)/4294967296;};
+  function noise(x,y){const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v);return (hash(i,j)*(1-a)+hash(i+1,j)*a)*(1-b)+(hash(i,j+1)*(1-a)+hash(i+1,j+1)*a)*b;}
+  // The tooth of the wood: graphite sits on the high spots, and those run along the grain.
+  const tiles={};
+  function tile(dark){
+    if(tiles[dark])return tiles[dark];const n=256,c=document.createElement('canvas');c.width=c.height=n;const g=c.getContext('2d'),q=g.createImageData(n,n),ink=dark?[255,243,228]:[37,35,40];
+    // Wraps around, so no seams show.
+    const wrap=(x,y,fx,fy)=>{const X=x*fx,Y=y*fy,i=Math.floor(X),j=Math.floor(Y),mx=n*fx,my=n*fy,u=X-i,v=Y-j,h=(a,b)=>hash(a%mx+91,b%my+17);return (h(i,j)*(1-u)+h(i+1,j)*u)*(1-v)+(h(i,j+1)*(1-u)+h(i+1,j+1)*u)*v;};
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++){const t=.3*wrap(x,y,.125,.25)+.4*wrap(x,y,.5,.5)+.3*hash(x,y),k=4*(y*n+x);q.data[k]=ink[0];q.data[k+1]=ink[1];q.data[k+2]=ink[2];q.data[k+3]=255*Math.min(1,Math.max(.12,(t-.24)*2.7));}
+    g.putImageData(q,0,0);return tiles[dark]=c;
+  }
+  // at: from a spot on the lid to a spot on the picture. lines are in millimeters on the lid.
+  function draw(g,at,mid,lines,dark){
+    const o=at(...mid),a=at(mid[0]+1,mid[1]),b=at(mid[0],mid[1]+1),ax=a[0]-o[0],ay=a[1]-o[1],bx=b[0]-o[0],by=b[1]-o[1],mm=Math.hypot(ax,ay),k=.085;
+    const p=g.createPattern(tile(!!dark),'repeat');p.setTransform(new DOMMatrix([ax*k,ay*k,bx*k,by*k,o[0]-(ax*mid[0]+bx*mid[1]),o[1]-(ay*mid[0]+by*mid[1])]));
+    const heap=Array.from({length:LEVELS},()=>[]),soft=[],dots=[];
+    for(const l of lines){
+      const s=[0];for(let i=1;i<l.length;i++)s.push(s[i-1]+Math.hypot(l[i][0]-l[i-1][0],l[i][1]-l[i-1][1]));const L=s.at(-1);
+      if(L<.4){const q=at(...l[0]);dots.push(q);continue;}
+      const n=Math.max(1,Math.ceil(L/STEP));let was=null,j=1;soft.push(l.map(q=>at(...q)));
+      for(let i=0;i<=n;i++){
+        const t=L*i/n;while(j<l.length-1&&s[j]<t)j++;const f=(t-s[j-1])/Math.max(1e-6,s[j]-s[j-1]),x=l[j-1][0]+(l[j][0]-l[j-1][0])*f,y=l[j-1][1]+(l[j][1]-l[j-1][1])*f,q=at(x,y);
+        // It lands lightly, leans in, and lifts off.
+        const lift=Math.min(1,.5+t/7,.42+(L-t)/9),press=lift*(.62+.62*noise(x*.085+7,y*.085+3)+.16*noise(x*.6,y*.6)-.08);
+        if(was)heap[Math.max(0,Math.min(LEVELS-1,Math.floor(press*LEVELS-.6)))].push(was,q);was=q;
+      }
+    }
+    g.save();g.lineCap=g.lineJoin='round';g.strokeStyle=dark?'#fff3e4':'#252328';
+    // A breath of loose graphite around the line.
+    g.globalAlpha=.085;g.lineWidth=Math.max(2,mm*1.9);g.beginPath();for(const l of soft)l.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke();
+    const run=(e,wide,alpha)=>{g.lineWidth=Math.max(1,mm*wide);g.globalAlpha=alpha;g.beginPath();let z=null;for(let i=0;i<e.length;i+=2){if(e[i]!==z)g.moveTo(e[i][0],e[i][1]);g.lineTo(e[i+1][0],e[i+1][1]);z=e[i+1];}g.stroke();};
+    g.lineCap='butt';
+    heap.forEach((e,i)=>{if(!e.length)return;const q=(i+1)/LEVELS;g.lineCap=i===LEVELS-1?'round':'butt';g.strokeStyle=dark?'#fff3e4':'#252328';run(e,.26+.34*q,.12+.2*q);g.strokeStyle=p;run(e,.5+.6*q,.4+.45*q);});
+    if(dots.length){g.globalAlpha=.8;g.fillStyle=dark?'#fff3e4':'#252328';g.beginPath();for(const q of dots){const r=Math.max(1.1,mm*.6);g.moveTo(q[0]+r,q[1]);g.arc(q[0],q[1],r,0,7);}g.fill();}
+    g.restore();
+  }
+  ss.graphite={draw};
 })(window.SignShop);
 
 </script>
@@ -12083,7 +12163,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
     q.lines=q.empty?[]:P.trace(m);if(!q.empty)q.made.pencil={};if(!q.made[q.way])q.way=q.made.shaded?'shaded':'pencil';show();$('drawing').classList.remove('busy');
   }
   const soon=()=>{clearTimeout(timer);$('drawing').classList.add('busy');timer=setTimeout(work,60);};
-  function pencil(c){const [w,d]=api.lid(),k=c.width/w,g=c.getContext('2d');api.preview(c,null);g.save();g.lineCap=g.lineJoin='round';g.strokeStyle=api.mat().id==='walnut'?'#fff1e2':'#24170d';g.globalAlpha=.75;g.lineWidth=Math.max(1,c.width/420);for(const l of lines()){g.beginPath();l.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](x*k,y*k));g.stroke();}g.restore();}
+  function pencil(c){const [w,d]=api.lid(),k=c.width/w,g=c.getContext('2d');api.preview(c,null);ss.graphite.draw(g,(x,y)=>[x*k,y*k],[w/2,d/2],lines(),api.mat().id==='walnut');}
   // The traced lines, in millimeters on the lid.
   const lines=()=>{const [w,d]=api.lid(),{m,mm}=q;return q.lines.map(l=>l.map(([x,y])=>[clamp((x-m.w/2)*mm+w/2,0,w),clamp((y-m.h/2)*mm+d/2,0,d)]));};
   const paint=(c,n)=>{if(!q.made[n])api.preview(c,null);else if(n==='pencil')pencil(c);else api.preview(c,q.made[n]);};
@@ -12332,7 +12412,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   const room=v=>Array.isArray(v)&&v.length===2&&v.every(n=>n>0&&n<2000)?v:null;
   const cuts_=l=>sketch(l).filter(q=>q.length>=6).slice(0,40);
   function dark(c,w,h){const m=open(lidW,lidD);if(!m)return;const k=Math.min(lidW/w,lidD/h),ox=(lidW-w*k)/2,oy=(lidD-h*k)/2;c.fillStyle='#24170d';for(const l of m.loops){c.beginPath();l.forEach(([u,v],i)=>c[i?'lineTo':'moveTo']((u-ox)/k,(lidD-v-oy)/k));c.fill();}}
-  let drafted=false;const no=(l,h)=>l?.length||h?.length?'':drafted?'Your sketch isn’t carved yet. Press Carve my sketch first.':'Nothing’s on the lid yet. Draw on it, or add a picture.';
+  let drafted=false;const no=(l,h)=>l?.length||h?.length?'':drafted?'Your sketch isn’t carved yet. Press Carve my sketch for me, or carve it yourself.':'Nothing’s on the lid yet. Draw on it, or add a picture.';
 
   // ---- The panel under the lids ----
   const $=id=>document.getElementById(id),load=()=>{try{take(JSON.parse(localStorage.getItem(KEY)));}catch{}};
@@ -12575,12 +12655,14 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   }
   const on=(p,w,d)=>p&&p[0]>=0&&p[1]>=0&&p[0]<=w&&p[1]<=d;
   const above=f=>{const p=f.at(f.w/2,f.d/2),a=f.at(f.w/2+1,f.d/2),b=f.at(f.w/2,f.d/2+1);return (a[0]-p[0])*(b[1]-p[1])-(a[1]-p[1])*(b[0]-p[0])>0;};
-  // Graphite: a soft line with a grainy one over it. On dark wood it's a white pencil.
-  function pencil(g,f,lines,s=1){
-    const p=f.at(f.w/2,f.d/2),a=f.at(f.w/2+1,f.d/2),mm=Math.hypot(a[0]-p[0],a[1]-p[1])*s,dark=api.mat()?.id==='walnut';
-    g.save();g.lineCap=g.lineJoin='round';g.strokeStyle=g.fillStyle=dark?'#fff1e2':'#24170d';g.beginPath();
-    for(const l of lines){let i=0;for(const [x,y] of l){const q=f.at(x,y);i++?g.lineTo(q[0]*s,q[1]*s):g.moveTo(q[0]*s,q[1]*s);}if(l.length===1){const q=f.at(...l[0]);g.lineTo(q[0]*s+.1,q[1]*s);}}
-    g.globalAlpha=.36;g.lineWidth=Math.max(1.4,mm*.95);g.stroke();for(const [o,wide,dash] of [[0,.5,[1.7,.5,.8,.35,2.6,.6]],[.9,.3,[.5,.9,1.3,.7,.3,1.1]]]){g.globalAlpha=.5;g.lineWidth=Math.max(.8,mm*wide);g.setLineDash(dash.map(n=>n*mm));g.lineDashOffset=o*mm;g.stroke();}g.restore();
+  // Graphite, or a white pencil on dark wood.
+  const pencil=(g,f,lines,s=1)=>ss.graphite.draw(g,(x,y)=>{const q=f.at(x,y);return [q[0]*s,q[1]*s];},[f.w/2,f.d/2],lines,api.mat()?.id==='walnut');
+  // Lines he has finished are kept as a picture, so only the one he's drawing is new each time.
+  let sheet=null,sheetKey='',sheetOf=null;
+  function drawnOn(g,f,lines,s,W,H){
+    const key=[W,H,api.mat()?.id,f.w,f.d,...[[0,0],[f.w,0],[f.w,f.d],[0,f.d]].flatMap(q=>f.at(...q).slice(0,2).map(v=>(v*s).toFixed(1)))].join();
+    if(sheetKey!==key||sheetOf!==lines){sheet??=document.createElement('canvas');if(sheet.width!==W||sheet.height!==H){sheet.width=W;sheet.height=H;}const c=sheet.getContext('2d');c.clearRect(0,0,W,H);pencil(c,f,lines.map(toMm),s);sheetKey=key;sheetOf=lines;}
+    g.drawImage(sheet,0,0);
   }
   const reach=()=>cuts()||pen?.tool==='build'?wideOf()/2:pen?.tool==='rub'?4.5:pen?.tool==='sand'?9:.5;
   // Blue is his: what he marked, and what the router can't reach.
@@ -12593,8 +12675,8 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   // Pencil lines, the edge of the tool, and the shavings. Drawn again whenever the box is.
   function wet(){
     inking=0;const c=over,k=Math.min(2,devicePixelRatio||1),W=Math.max(1,Math.round(c.clientWidth*k)),H=Math.max(1,Math.round(c.clientHeight*k));if(c.width!==W||c.height!==H){c.width=W;c.height=H;}
-    const g=c.getContext('2d');g.clearRect(0,0,W,H);const f=api.on()&&face();if(!f||!above(f)){lookBar();return;}const s=W/f.V.w,lines=api.sketch().map(toMm);
-    if(line&&pen?.tool==='pencil')lines.push(...pair(line.pts));if(lines.length)pencil(g,f,lines,s);
+    const g=c.getContext('2d');g.clearRect(0,0,W,H);const f=api.on()&&face();if(!f||!above(f)){lookBar();return;}const s=W/f.V.w,lines=api.sketch();
+    if(lines.length)drawnOn(g,f,lines,s,W,H);if(line&&pen?.tool==='pencil')pencil(g,f,pair(line.pts),s);
     yours(g,f,s,line&&pen?.tool==='mark'?pair(line.pts):[]);
     if(pen&&both){const a=f.at(f.w/2,0),b=f.at(f.w/2,f.d);g.save();g.beginPath();g.moveTo(a[0]*s,a[1]*s);g.lineTo(b[0]*s,b[1]*s);g.lineWidth=2*k;g.strokeStyle=api.mat()?.id==='walnut'?'rgba(255,241,226,.8)':'rgba(12,18,34,.62)';g.setLineDash([10*k,7*k]);g.stroke();g.restore();}
     lookBar();if(pen?.tool==='hand')lit(g,f,s,k);if(pen?.tool==='pic')frame(g,f,s,k);tag(f);
@@ -12604,7 +12686,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   let inking=0;const inkSoon=()=>{if(!inking)inking=requestAnimationFrame(wet);};
   function shave(p,from){const f=face();if(!f)return;const a=f.at(...p),b=f.at(...from),r=$('sbSolid').clientWidth/f.V.w;ss.table.shave(a[0]*r,a[1]*r,a[0]-b[0],a[1]-b[1],(.55+thick()*.07)*ss.woodFeel.bite(api.mat()?.id));}
 
-  const SAY={mark:'Circle anything you’ll carve yourself, like an undercut. Marks never get cut.',pic:'Drag it where you want it.',hand:'Touch a part of the lid. Pull it up or push it down.',pencil:'Sketch right on the lid. Pencil never gets cut.',rub:'Rubs out pencil, and cuts too. The wood comes back where you rub.',build:'Rub to raise a soft hump, like a petal or a belly.',sand:'Rub an edge to soften it.',brush:'Sweep the shavings off the bench.',wide:'Broad, shallow cuts. Go over one again to make it deeper.',carve:'The everyday gouge. Go over a cut again to make it deeper.',vee:'Fine lines and veins.',flat:'Takes the wood down to an even level, so shapes stand up.'};
+  const SAY={mark:'Circle anything you’ll carve yourself, like an undercut. Marks never get cut.',pic:'Drag it where you want it.',hand:'Touch a part of the lid. Pull it up or push it down.',pencil:'Sketch right on the lid. Nothing is cut until you carve.',rub:'Rubs out pencil, and cuts too. The wood comes back where you rub.',build:'Rub to raise a soft hump, like a petal or a belly.',sand:'Rub an edge to soften it.',brush:'Sweep the shavings off the bench.',wide:'Broad, shallow cuts. Go over one again to make it deeper.',carve:'The everyday gouge. Go over a cut again to make it deeper.',vee:'Fine lines and veins.',flat:'Takes the wood down to an even level, so shapes stand up.'};
   function startPen(tool){
     if(full()){api.say('That’s the most pictures one lid can hold. Take one off to draw.');return false;}
     const [w,d]=api.lid();pen={tool:tool||(flats(api.list()).length?'pic':api.sketch().length||carved()>=0?'carve':'pencil'),w,d};ss.table.open();api.aim(true);ss.table.pick(pen.tool);sync();api.note();$('sbFields').scrollTop=0;return true;
@@ -12651,7 +12733,7 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
   }
   function carveSketch(){
     const s=api.sketch();if(!s.length)return;const was=pen.tool;if(!cuts()||was==='flat')pen.tool='carve';if(full()){pen.tool=was;api.say('That’s the most pictures one lid can hold. Take one off first.');return;}
-    api.start();commitCut(plane(),s.map(toMm),[]);ss.table.pick(pen.tool);sync();api.say('Carved. Undo brings the pencil back.');
+    api.start();commitCut(plane(),s.map(toMm),[]);ss.table.pick(pen.tool);sync();api.say('Your sketch is carved. Undo brings the pencil back.');
   }
   // ---- A picture on the bench: place it, choose how deep, then carve on ----
   const flats=l=>l.filter(q=>q.id[0]!=='c'),DOT={size:[1,1],turn:[0,-1],off:[1,-1]};let shift=null;
@@ -14798,15 +14880,17 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
     return rehearsal;
   }
   const labels=()=>plan.just?{w:size(s.units,plan.just.w),d:size(s.units,plan.just.d),h:size(s.units,s.lt)}:({w:size(s.units,s.w),d:size(s.units,s.d),h:size(s.units,s.h)});
+  let grounded='';
   function around(under,over,V){
     if(!V)return;
     const px=V.w/$('sbSolid').clientWidth;
-    ss.ground.shadow(under(V),V);
+    const m=V.model,key=[V.w,V.h,m.w,m.d,m.h,V.low,V.offset,labels().w,labels().d,labels().h,focus,camera.amount,...[[0,0,0],[m.w,0,0],[0,m.d,0],[0,0,m.h]].flatMap(q=>V.at(q).map(v=>v.toFixed(3)))].join();
+    if(key===grounded)return;grounded=key;ss.ground.shadow(under(V),V);
     ss.ground.measures(over(V),V,labels(),px,focus?0:1-clamp(camera.amount/.05));
   }
   function paint(){
     frame=0;if(!plan||!mat)return;
-    mat.oil=ss.oil.now();if(view==='solid'){camera.amount=1-at.solid;actor.show(plan,mat,camera,focus);around(under,over,actor.view());}
+    mat.oil=ss.oil.now();if(view==='solid'){camera.amount=1-at.solid;actor.show(plan,mat,camera,focus,sharp);sharp=false;around(under,over,actor.view());}
     else{
       const k=Math.min(2,devicePixelRatio||1),w=Math.round(canvas.clientWidth*k),h=Math.round(canvas.clientHeight*k);
       if(!w||!h)return;
@@ -14815,6 +14899,9 @@ window.SignShop.tablePics={"info":{"wide":{"w":1920,"h":1128,"f":1733.33333,"cam
     }
     words();ss.art.ink();
   }
+  let sharp=false;let holding=0,later=0;for(const [n,v] of [['pointerdown',1],['pointerup',0],['pointercancel',0]])addEventListener(n,()=>{holding=v;},true);
+  // Never while he is in the middle of a stroke.
+  const sharpen=()=>{clearTimeout(later);if(frame)return;if(holding){later=setTimeout(sharpen,400);return;}sharp=true;queue();};$('sbSolid').addEventListener('sharpen',sharpen);
   const queue=()=>{if(!frame)frame=requestAnimationFrame(paint);};
   function words(){
     const p=focus&&plan.parts.find(q=>q.id===focus),legend=$('sbLegend');

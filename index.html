@@ -16,22 +16,33 @@
   <meta property="og:image:height" content="630">
   <title>Lids</title>
   <link rel="icon" href="./lids.svg">
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=desktop1">
   <script defer src="./model.js"></script>
-  <script defer src="./show.js"></script>
+  <script defer src="./show.js?v=desktop1"></script>
 </head>
 <body>
   <main>
     <h1>Lids</h1>
     <div id="object" role="img" aria-label="A walnut box with a carved lid. Use the arrow keys to turn it and Enter to change the lid." tabindex="0"><p id="lid" aria-live="polite"></p></div>
     <section>
-      <p class="intro">Design a wooden box with a carved lid. Then get the sizes to cut, the files for the router, and every step to put it together.</p>
-      <p class="safe">The files are for a TTC450 router with the 500 W motor. They haven’t cut real wood yet, so start with scrap.</p>
+      <p class="intro">Design a wooden box. Sketch on the lid, carve it, then get the cut list and router files.</p>
+      <p class="safe">Router files are for the 500 W TTC450. They haven’t been tested on wood yet. Start with scrap.</p>
       <div class="actions">
-        <a class="primary" href="./box.html" download="Lids.html" id="get">Download the app</a>
+        <a class="primary" href="./windows/Lids-1.0.0.exe" download="Lids.exe" id="windows">Download for Windows</a>
         <a href="./box.html" id="try">Open it here</a>
       </div>
-      <p id="guide" role="status">It’s the same app either way, but each one keeps its own boxes. Pick one and stick with it.</p>
+      <p id="guide" role="status">Version 1.0.0 · Windows 10/11 x64 · DirectX 12 · 19 MB</p>
+      <div class="more">
+        <details id="setup">
+          <summary>Windows setup &amp; updates</summary>
+          <div class="steps">
+            <p>Open <strong>Lids.exe</strong> from Downloads. Windows may show an unknown publisher because this build has no Windows signing certificate.</p>
+            <p>Choose <strong>File → Add a desktop shortcut</strong>. Use that icon from then on. Lids works offline and checks for signed updates when you’re online. You decide when to reopen it.</p>
+            <p>To bring over a browser project, save its <strong>.signbox</strong> file and drop it into Lids. The two versions keep separate workspaces.</p>
+          </div>
+        </details>
+        <a href="./box.html" download="Lids.html" id="get">Save a browser copy</a>
+      </div>
     </section>
   </main>
 </body>

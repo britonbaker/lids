@@ -1,14 +1,22 @@
 (() => {
   'use strict';
   const find=id=>document.getElementById(id), root=find('object');
+  const guide=find('guide'), desktop=find('windows'), browser=find('try');
   find('get').addEventListener('click',()=>{
-    find('guide').textContent='Now open “Lids” from your Downloads folder.';
+    guide.textContent='Open Lids.html in your browser. Save a .signbox file to move your design between versions.';
   });
-  // A saved web page is awkward to open on a phone. Lead with the live copy.
-  if(matchMedia('(pointer:coarse) and (max-width:760px)').matches){
-    find('try').classList.add('primary');find('get').classList.remove('primary');
-    find('try').after(find('get'));find('try').textContent='Start';
-    find('guide').textContent='On your computer you can download it and keep it.';
+  if(desktop){
+    desktop.addEventListener('click',()=>{
+      guide.textContent='Open Lids.exe from Downloads. Choose File → Add a desktop shortcut to keep it.';
+      find('setup').open=true;
+    });
+    // Keep the browser workshop first on phones and other platforms.
+    const platform=navigator.userAgentData?.platform || navigator.platform || '';
+    if((platform && !/^Win/i.test(platform)) || matchMedia('(pointer:coarse) and (max-width:760px)').matches){
+      browser.classList.add('primary');desktop.classList.remove('primary');
+      browser.after(desktop);browser.textContent='Open Lids';
+      guide.textContent='Save a .signbox file to continue your design on another computer.';
+    }
   }
   const SS=window.SignShop;
   if(!SS?.sheetView)return;

@@ -14,37 +14,19 @@
   <meta property="og:image" content="https://britonbaker.github.io/lids/lids-card.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <title>Lids</title>
+  <title>Lids for Windows</title>
   <link rel="icon" href="./lids.svg">
-  <link rel="stylesheet" href="./style.css?v=desktop1">
-  <script defer src="./model.js"></script>
-  <script defer src="./show.js?v=desktop1"></script>
+  <link rel="stylesheet" href="./style.css?v=windows2">
 </head>
 <body>
   <main>
     <h1>Lids</h1>
-    <div id="object" role="img" aria-label="A walnut box with a carved lid. Use the arrow keys to turn it and Enter to change the lid." tabindex="0"><p id="lid" aria-live="polite"></p></div>
-    <section>
-      <p class="intro">Design a wooden box. Sketch on the lid, carve it, then get the cut list and router files.</p>
-      <p class="safe">Router files are for the 500 W TTC450. They haven’t been tested on wood yet. Start with scrap.</p>
-      <div class="actions">
-        <a class="primary" href="./windows/Lids-2.1.1.exe" download="Lids.exe" id="windows">Download for Windows</a>
-        <a href="./box.html" id="try">Open it here</a>
-      </div>
-      <p id="guide" role="status">Version 2.1.1 · Windows 10/11 x64 · 8 MB</p>
-      <div class="more">
-        <details id="setup">
-          <summary>Windows setup &amp; updates</summary>
-          <div class="steps">
-            <p>Open <strong>Lids.exe</strong> from Downloads. Windows may show an unknown publisher because this build has no Windows signing certificate.</p>
-            <p>Choose <strong>File → Add a desktop shortcut</strong>. Use that icon from then on. Lids works offline and checks for signed updates when you’re online.</p>
-            <p>Already have Lids? Choose <strong>Updates</strong> beside <strong>Save</strong>. Older versions may show a circular arrow. When you see <strong>Update ready</strong>, choose <strong>Update and reopen</strong> or update next time.</p>
-            <p>To bring over a browser project, save its <strong>.signbox</strong> file and drop it into Lids. The two versions keep separate workspaces.</p>
-          </div>
-        </details>
-        <a href="./box.html" download="Lids.html" id="get">Save a browser copy</a>
-      </div>
-    </section>
+    <img src="./walnut.webp" width="1600" height="1400" alt="A walnut box with a winding river carved into its lid.">
+    <div class="download">
+      <p class="intro">Design a wooden box and carve the lid.</p>
+      <button id="windows" type="button" disabled aria-describedby="guide"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 21 21" fill="currentColor"><path d="M0 0h10v10H0zm11 0h10v10H11zM0 11h10v10H0zm11 0h10v10H11z"/></svg>Download for Windows</button>
+      <p id="guide" role="status">Downloads are paused. Please don’t open Lids 2.1.1 while we check a Microsoft Defender warning.</p>
+    </div>
   </main>
 </body>
 </html>

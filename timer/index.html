@@ -253,7 +253,7 @@ void main(){
   vec2 d=vec2(.86,0.);
   float sx=carved(p.xy+d.xy)-carved(p.xy-d.xy);
   float sy=carved(p.xy+d.yx)-carved(p.xy-d.yx);
-  N=vec3(3.8*sx,3.8*sy,1.);
+  N=vec3(3.8*sx*scan.w,3.8*sy*scan.w,1.);
  }
  P=p;
  vec3 q=p-center;
@@ -354,13 +354,14 @@ void main(){
 
 let camera=0,yaw=0;
 function framing(shape){
+ if(shape.region)return [shape.sw,shape.sh];
  const aspect=clamp(shape.aspect,.34,3),w=Math.min(178,139*aspect);
  return [w,w/aspect]
 }
 function pose(files,id,pct,idle,shape){
  if(shape.position)return shape.position(id,pct,idle);
  const [w,h]=framing(shape),finished=id===files.length;
- if(finished) return {x:w/2+9,y:h/2+9,z:9,from:1,to:1,forward:1,w,h};
+ if(finished) return {x:w*.4,y:h*.4,z:9,from:1,to:1,forward:1,w,h};
  const f=files[id],isFine=f.k==='f';
  const rough=files.some(a=>a.k==='r'||a.k==='p'),fine=files.some(a=>a.k==='f');
  const phase=a=>(a.k==='f')===isFine;
@@ -368,12 +369,13 @@ function pose(files,id,pct,idle,shape){
  const before=files.slice(0,id).filter(phase).reduce((v,a)=>v+a.s,0);
  const share=(before+pct*f.s)/stage;
  const bottom=rough&&isFine?.66:0,top=(!isFine&&fine)?.66:1;
- const lines=clamp(Math.round(stage*9/w),shape.demo?12:5,460);
+ const [x0,x1,y0,y1]=shape.region||[-w/2,w/2,h/2,-h/2];
+ const lines=clamp(Math.round(stage*9/(x1-x0)),shape.demo?12:5,460);
  const row=clamp(share*lines,0,lines-.000001);
  const num=Math.floor(row),right=num%2===0;
  const along=clamp((row-num)/.952,0,1);
- const x=((right?along:1-along)-.5)*w;
- const y=(.5-row/lines)*h;
+ const x=x0+(right?along:1-along)*(x1-x0);
+ const y=y0+(y1-y0)*row/lines;
  const ix=clamp(Math.floor((x/w+.5)*shape.w),0,shape.w-1),iy=clamp(Math.floor((.5-y/h)*shape.h),0,shape.h-1);
  const z=idle?7:Math.max(-5,-shape.a[ix+shape.w*iy]/255*top*5+.6);
  return {x,y,z,from:idle?.9:bottom,to:idle?.9:top,forward:right?1:-1,w,h};
@@ -421,34 +423,56 @@ function cncRenderer(canvas,shape) {
   gl.uniform2f(u.angle,turn,tilt);gl.uniform2f(u.scale,zoom,zoom*wide);
   gl.uniform3f(u.center,close?r.x*.92:0,close?r.y*.93:0,close?12:top?0:10);
   gl.uniform2f(u.trim,r.w,r.h);gl.uniform3f(u.tip,r.x,r.y,r.z);
-  gl.uniform4f(u.scan,r.from,r.to,r.forward,0);gl.uniform1f(u.overhead,top?1:0);
+  gl.uniform4f(u.scan,r.from,r.to,r.forward,shape.region?1.68:1);gl.uniform1f(u.overhead,top?1:0);
   gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_INT,0);pending=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
  }
 }
-// A plain plan view still tracks the clock if WebGL is unavailable.
+// A shaded plan view still tracks the file clock on phones without
+// WebGL. Compute the slopes from the wood already cut in this frame.
 function flatRenderer(target,shape){
  const ctx=target.getContext('2d'),stamp=document.createElement('canvas');
- stamp.width=shape.w;stamp.height=shape.h;
- const ink=stamp.getContext('2d'),buf=ink.createImageData(shape.w,shape.h);
+ const nx=stamp.width=shape.w,ny=stamp.height=shape.h;
+ const ink=stamp.getContext('2d'),buf=ink.createImageData(nx,ny);
+ const elevation=new Float32Array(nx*ny),grain=new Float32Array(nx*ny);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+  const t=j+1.6*sin(i*.022)+.52*sin(i*.057+j*.15);
+  grain[j*nx+i]=3.7*sin(1.3*t)+2*sin(.37*t)+2.3*sin(t*2.8+i*.012)
+ }
  el('view').parentElement.hidden=true;
+ target.setAttribute('aria-label','Simulated progress. The dot marks the cutter from above.');
  return (r,w,h)=>{
-  const s=Math.min(w/284,h/230),g=ctx;
+  const s=Math.min(w/293,h/248),g=ctx;
   g.setTransform(s,0,0,s,w/2,h/2);
   const rect=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(x,y,a,b)};
-  rect(-800,-800,1600,1600,'#4b5145');const W=shape.sw||218,H=shape.sh||176;
-  rect(-W/2,4-H/2,W,H,'#794831');rect(-W/2,-H/2,W,H,'#e4b481');
-  for(let j=0;j<shape.h;j++)for(let i=0;i<shape.w;i++){
-   const y=(j/shape.h-.5)*r.h,o=(j*shape.w+i)*4;
-   const d=(y< -r.y?r.to:r.from)*shape.a[o/4]/255;
-   const edge=(shape.a[o/4]-(shape.a[o/4-1]||0))*.36;
-   buf.data[o]=228-95*d+edge;buf.data[o+1]=181-95*d+edge;buf.data[o+2]=129-79*d+edge;buf.data[o+3]=255;
+  const dot=(x,y,size,col)=>{g.beginPath();g.arc(x,y,size,0,pi*2);g.fillStyle=col;g.fill()};
+  rect(-800,-800,1600,1600,'#a68563');
+  for(let x=-8;x<=8;x++)for(let y=-6;y<=6;y++)dot(x*32+16,y*32+16,2,'#56402d');
+  const W=shape.sw||218,H=shape.sh||176;
+  rect(3-W/2,5-H/2,W,H,'#725135');rect(-W/2,-H/2,W,H,'#e6af79');
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+   const x=((i+.5)/nx-.5)*r.w,y=(.5-(j+.5)/ny)*r.h;
+   const blend=clamp(.5+(y-r.y-.95*clamp((x-r.x)*r.forward,-1,1))/3,0,1);
+   elevation[j*nx+i]=(r.from+(r.to-r.from)*blend)*shape.a[j*nx+i]/255
+  }
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+   const k=j*nx+i,o=k*4,d=elevation[k];
+   const dx=elevation[i+1<nx?k+1:k]-elevation[i?k-1:k];
+   const dy=elevation[j+1<ny?k+nx:k]-elevation[j?k-nx:k];
+   const glow=grain[k]+clamp((dy-1.4*dx)*(shape.region?260:157),-105,47);
+   buf.data[o]=239-53*d+glow;buf.data[o+1]=174-58*d+.86*glow;
+   buf.data[o+2]=107-43*d+.62*glow;buf.data[o+3]=255
   }
   ink.putImageData(buf,0,0);g.drawImage(stamp,-r.w/2,-r.h/2,r.w,r.h);
-  for(const sign of [-1,1]){
-   rect(-9,sign*(H/2+11)-18,18,36,'#fa9736');rect(sign*(W/2+8)-19,-9,38,18,'#fa9736');
+  for(const turn of [0,1]){
+   g.save();g.rotate(turn*pi/2);
+   for(const sign of [-1,1]){
+    const x=sign*((turn?H:W)/2+11);
+    rect(x-20,-7,42,20,'#75412b');rect(x-20,-10,40,20,'#ff9637');
+    rect(x-12,-3,24,6,'#392412');dot(x,0,6,'#696662');dot(x-1,-1,4.8,'#dbdad4');dot(x-1,-1,2.3,'#414a45')
+   }
+   g.restore()
   }
-  g.beginPath();g.arc(r.x,-r.y,6.5,0,pi*2);g.strokeStyle='#121c18';g.lineWidth=2.6;g.stroke();
-  g.fillStyle='#fff4c2';g.fill()
+  dot(r.x,-r.y,7.8,'#121c18');dot(r.x,-r.y,6,'#fff4c2');dot(r.x,-r.y,2.5,'#121c18')
  }
 }
 
@@ -611,14 +635,103 @@ function pathShape(data){
 
 // Seconds are serialized after a one-letter stage. Only the fragment
 // contains the schedule. No fetches, account or connection to the CNC.
+// Version 2 QR thumbnails are unsigned quantized depths, back row first.
+// Decode a bounded number of bytes in memory. No URL fetch or photo.
+// Mirror the desktop relief encoder. Cap both work and storage before
+// decoding. A CRC catches an incomplete or mistyped link.
+function reliefPixels(packet){
+ const [version,w,h,levels]=packet,limit=packet.length-4;
+ if(version!==2||w<1||h<1||w>96||h>96||levels<1||levels>23||limit<12)throw Error('format');
+ let crc=-1;
+ for(let i=0;i<limit;i++){
+  crc^=packet[i];
+  for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)
+ }
+ if((~crc>>>0)!==new DataView(packet.buffer,packet.byteOffset).getUint32(limit,true))throw Error('incomplete relief');
+ const pixels=new Uint8Array(w*h),counts=new Uint32Array(64).fill(1);
+ let lo=0,hi=16777215,index=64,value=0;
+ function input(){
+  if(index>=limit*8)throw Error('short relief');
+  return (packet[index>>3]>>(7-(index++&7)))&1
+ }
+ for(let i=0;i<24;i++)value=2*value+input();
+ function bit(k){
+  const zero=counts[2*k],mid=lo+Math.floor((hi-lo+1)*zero/(zero+counts[2*k+1]));
+  const on=value>=mid;
+  if(on){lo=mid;counts[2*k+1]++}
+  else{hi=mid-1;counts[2*k]++}
+  while(true){
+   const off=hi<8388608?0:lo>=8388608?8388608:lo>=4194304&&hi<12582912?4194304:-1;
+   if(off<0)break;
+   lo=2*(lo-off);hi=2*(hi-off)+1;value=2*(value-off)+input()
+  }
+  return on
+ }
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const p=j*w+i,a=i?pixels[p-1]:0,b=j?pixels[p-w]:0,c=i&&j?pixels[p-w-1]:0;
+  const guess=clamp(a+b-c,Math.min(a,b),Math.max(a,b));
+  const slope=Math.max(Math.abs(a-c),Math.abs(b-c));
+  const k=!slope?(a?1:0):slope===1?2:slope<=3?3:4;
+  if(!bit(k)){pixels[p]=guess;continue}
+  const up=guess===0||(guess<levels&&bit(5+k)),bound=up?levels-guess:guess;
+  let d=1;
+  while(d<bound&&bit(d<5?5+5*d+k:30))d++;
+  pixels[p]=guess+(up?d:-d)
+ }
+ return pixels
+}
+function unpackRelief(text){
+ if(!/^[A-Za-z0-9_-]{12,1190}$/.test(text))throw Error('map');
+ const packet=Uint8Array.from(atob(text.replace(/-/g,'+').replace(/_/g,'/')),x=>x.charCodeAt(0));
+ const [,w,h,levels]=packet,pixels=reliefPixels(packet);
+ const code=packet[4]?String.fromCharCode(...packet.subarray(4,8)):'';
+ if(code&&!/^[a-z0-9]{4}$/.test(code))throw Error('job');
+ let L=w,R=0,T=h,B=0;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(pixels[j*w+i]){
+  L=Math.min(i,L);R=Math.max(i,R);T=Math.min(j,T);B=Math.max(j,B)
+ }
+ if(L>R||T>B)return null;
+ // Smooth the quantized slopes, keeping each interpolated point within
+ // its neighbours so a raised rim cannot gain a second, phantom ridge.
+ const cubic=(a,b,c,d,t)=>clamp(b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a))),Math.min(b,c),Math.max(b,c));
+ // Soften single-level terraces without moving the outer wall or
+ // smearing the grain across the edge of a recessed frame.
+ const refined=new Float32Array(pixels.length);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const at=j*w+i,v=pixels[at];
+  let acc=4*v,total=4;
+  for(let y=Math.max(0,j-1);y<=Math.min(h-1,j+1);y++){
+   for(let x=Math.max(0,i-1);x<=Math.min(w-1,i+1);x++){
+    const q=pixels[y*w+x];
+    if((x===i&&y===j)||Math.abs(q-v)>1)continue;
+    const weight=(x===i||y===j)?1:.5;
+    acc+=q*weight;total+=weight
+   }
+  }
+  refined[at]=v?acc/total:0
+ }
+ const width=w*3,height=h*3,a=new Uint8Array(width*height);
+ const source=(x,y)=>refined[clamp(y,0,h-1)*w+clamp(x,0,w-1)];
+ for(let x=0;x<width;x++){
+  const u=(x-1)/3,i=Math.floor(u),line=j=>cubic(source(i-1,j),source(i,j),source(i+1,j),source(i+2,j),u-i);
+  for(let y=0;y<height;y++){
+   const v=(y-1)/3,j=Math.floor(v);
+   a[x+y*width]=Math.round(255*cubic(line(j-1),line(j),line(j+1),line(j+2),v-j)/levels)
+  }
+ }
+ const k=Math.min(218/w,176/h);
+ return {a,w:width,h:height,sw:w*k,sh:h*k,aspect:w/h,real:true,code,
+    region:[(L-w/2)*k,(R+1-w/2)*k,(h/2-T)*k,(h/2-B-1)*k]}
+}
 function parseJob(hash){
  if(!hash||hash==='#')return null;
  if(hash.length>4096||!hash.startsWith('#s1'))throw Error('schedule');
  const parts=hash.slice(3).split('~');
- if(parts.length!==1||!/^([rfpc][1-9]\d{0,5}){1,300}$/.test(parts[0]))throw Error('files');
+ if(parts.length>2||!/^([rfpc][1-9]\d{0,5}){1,300}$/.test(parts[0]))throw Error('files');
  const files=Array.from(parts[0].matchAll(/([rfpc])(\d+)/g),m=>({k:m[1],s:Number(m[2])}));
  if(!files.length||files.some(f=>!(f.s>0&&f.s<=604800))) throw Error('time');
- return {files,shape:null}
+ if(parts.length===2&&!parts[1])throw Error('map');
+ return {files,shape:null,packed:parts[1]}
 }
 const labels={r:'Rough cut',f:'Finish',p:'Clearing',c:'Cutout'};
 const short=s=>{
@@ -629,9 +742,12 @@ const stamp=s=>{
  const d=v=>String(v).padStart(2,'0');
  return (s>=3600?Math.floor(s/3600)+':'+d(Math.floor(s/60)%60):Math.floor(s/60))+':'+d(s%60)
 };
-function boot(){
+async function boot(){
  let job;
- try{job=parseJob(location.hash)}
+ try{
+  job=parseJob(location.hash);
+  if(job?.packed)job.shape=unpackRelief(job.packed)
+ }
  catch(e){
   el('alert').hidden=false;el('alert').textContent='This link is incomplete. Scan the code again in Lids or on the setup sheet.';
   document.querySelector('.layout').hidden=true;return
@@ -640,9 +756,11 @@ function boot(){
  shape.demo=demo;
  let files=job?.files||[{k:'r',s:18},{k:'f',s:12}];
 
- el('badge').textContent=demo?'Sample carving':job.shape?'Lid preview':'Sample lid';
+ el('badge').textContent=demo?'Sample carving':job.shape?(shape.code?'Job '+shape.code.toUpperCase()+' · ':'')+'Lid preview':'Sample lid';
 
  if(demo)el('disclaimer').textContent='Try a 30-second example or open your lid ZIP here. Your files stay on this device.';
+ if(job?.shape)el('disclaimer').textContent='Your relief with estimated motion. Stay at the router. The phone can’t see or control it.';
+ if(job?.packed&&!job.shape)el('disclaimer').textContent='This phone couldn’t read the relief. The sample lid uses your times. Stay at the router.';
  const segments=[],rows=[];
  function list(){
  el('total').textContent=short(files.reduce((sum,f)=>sum+f.s,0))+' total';
@@ -681,7 +799,7 @@ function boot(){
  let t=read(),confirming='',prev='',dirty=true,draw,lastFrame=-1;
  let surface=canvas;
  function renderer(){
-  try{draw=cncRenderer(surface,shape)}
+  try{draw=cncRenderer(surface,shape);el('view').parentElement.hidden=false}
   catch(e){
    if(surface.getContext('2d')===null){const replacement=surface.cloneNode();surface.replaceWith(replacement);surface=replacement}
    draw=flatRenderer(surface,shape)
@@ -691,12 +809,14 @@ function boot(){
  renderer();
  if(files.length<=96&&files.some(f=>f.k==='f')&&files.every(f=>'fr'.includes(f.k))){
   el('bring').hidden=false;
+  if(job?.shape)el('bringLabel').textContent='Replay moves from the lid ZIP';
   el('localFile').onchange=async e=>{
    const field=e.currentTarget,chosen=Array.from(field.files);
    if(!chosen.length||field.disabled)return;
    field.disabled=true;el('statusMsg').textContent='Reading the cuts on this device…';
    try {
     const path=parseMoves(await localFiles(chosen),demo?null:files);
+    if(job?.shape?.code)check(path.code===job.shape.code);
     const next=pathShape(path);
     if(demo){
      const planned=planFromMoves(path.tracks);
@@ -709,6 +829,7 @@ function boot(){
      el('disclaimer').textContent='Estimated motion. Stay at the router. This page can’t see or control it.'
     }
     shape=next;
+    el('disclaimer').textContent='Your cutting files, with estimated timing. Stay at the router. This phone can’t see or control it.';
     renderer();
     el('badge').textContent='Job '+path.code.toUpperCase()+' · File replay';
     el('bring').hidden=true;

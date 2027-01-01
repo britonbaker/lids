@@ -4,29 +4,81 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#2b3734">
+  <meta name="theme-color" content="#212121">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="referrer" content="no-referrer">
   <meta name="description" content="Design a wooden box with a carved lid, then make it.">
   <meta property="og:title" content="Lids">
-  <meta property="og:description" content="Design a wooden box, lid and all.">
+  <meta property="og:description" content="Design a wooden box and carve the lid.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://britonbaker.github.io/lids/lids-card.png">
+  <meta property="og:image" content="https://britonbaker.github.io/lids/pictures/card.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <title>Lids for Windows</title>
   <link rel="icon" href="./lids.svg">
-  <link rel="stylesheet" href="./style.css?v=windows2">
+  <link rel="stylesheet" href="./page.css">
 </head>
 <body>
   <main>
-    <h1>Lids</h1>
-    <img src="./walnut.webp" width="1600" height="1400" alt="A walnut box with a winding river carved into its lid.">
-    <div class="download">
-      <p class="intro">Design a wooden box and carve the lid.</p>
-      <a id="windows" href="./windows/Lids-2.3.0.exe" download="Lids.exe" aria-describedby="guide"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 21 21" fill="currentColor"><path d="M0 0h10v10H0zm11 0h10v10H11zM0 11h10v10H0zm11 0h10v10H11z"/></svg>Download for Windows</a>
-      <p id="guide">Windows 10/11 x64 · Version 2.3.0 · 40 MB<br>Don’t open version 2.1.1. It was withdrawn after a Windows Security warning.</p>
-    </div>
+    <header>
+      <h1>Lids</h1>
+      <picture>
+        <source media="(max-width:48rem)" srcset="./pictures/heron-phone.webp" width="1080" height="945">
+        <img src="./pictures/heron.webp" width="1600" height="1400" alt="A cherry box on a workbench, with a heron carved into its lid.">
+      </picture>
+      <div class="download">
+        <p class="intro">Design a wooden box and carve the lid.</p>
+        <a id="windows" href="./windows/Lids-2.4.0.exe" download="Lids.exe" aria-describedby="guide"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 21 21" fill="currentColor"><path d="M0 0h10v10H0zm11 0h10v10H11zM0 11h10v10H0zm11 0h10v10H11z"/></svg>Download for Windows</a>
+        <p id="guide">Windows 10 or 11 · Version 2.4.0 · 58 MB</p>
+      </div>
+    </header>
+    <section>
+      <div>
+        <h2>Build the box your way</h2>
+        <p>Glue it shut and saw the lid off, or make a separate flat lid. Choose the size, the wood and the corners. Every board is drawn with its size, and the cut list is ready to print.</p>
+      </div>
+      <picture>
+        <source media="(max-width:48rem)" srcset="./pictures/boards-phone.webp" width="1080" height="960">
+        <img loading="lazy" src="./pictures/boards.webp" width="1268" height="1105" alt="The six boards of a cherry box, pulled apart, each with its size. A dashed line shows where the lid is sawn off.">
+      </picture>
+    </section>
+    <section>
+      <div>
+        <h2>A picture becomes a carving</h2>
+        <p>Open a photo or a drawing. Lids finds the subject and carves it in detail. The background stays simple, so the router gets through it quickly.</p>
+      </div>
+      <picture>
+        <source media="(max-width:48rem)" srcset="./pictures/carving-phone.webp" width="1080" height="960">
+        <img loading="lazy" src="./pictures/carving.webp" width="1268" height="1105" alt="A deer and a rabbit carved into a cherry board.">
+      </picture>
+    </section>
+    <section>
+      <div>
+        <h2>Which bit, and how long</h2>
+        <p>Say which bits you have. Lids shows every pass, how long it takes and when to change the bit.</p>
+      </div>
+      <picture>
+        <source media="(max-width:48rem)" srcset="./pictures/bits-phone.webp" width="1080" height="1126">
+        <img loading="lazy" src="./pictures/bits.webp" width="1600" height="983" alt="A carved cherry lid with its cutting plan: the passes in order, their times and the change of bit.">
+      </picture>
+    </section>
+    <section>
+      <div>
+        <h2>Step by step at the router</h2>
+        <p>Lids writes the router files and shows where the clamps go, where zero is and which file comes next. You can practice every step on the screen first.</p>
+        <p>The files have only been checked on a computer. Nothing has been cut in real wood yet, so start with scrap and stay with the router.</p>
+      </div>
+      <picture>
+        <source media="(max-width:48rem)" srcset="./pictures/router-phone.webp" width="1080" height="1126">
+        <img loading="lazy" src="./pictures/router.webp" width="1173" height="1105" alt="A step at the router: the board is clamped down and the bit hangs above its front left corner, which is marked as zero.">
+      </picture>
+    </section>
+    <footer>
+      <p>Lids makes files for the Two Trees TTC450 with the 500 W spindle. It needs 64-bit Windows.</p>
+      <p>Already have Lids? Choose Update beside Save. If the update stops halfway, download Lids here instead.</p>
+      <p>Don’t open version 2.1.1. It was withdrawn after a Windows Security warning.</p>
+      <p>SHA-256 of Lids 2.4.0: <code id="sha256">613e25e1927971693660e1a5f7f3c5f708d25b68c11c45934a112675f0e64a22</code></p>
+    </footer>
   </main>
 </body>
 </html>

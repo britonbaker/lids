@@ -1,0 +1,826 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111b18">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>Carving timer · Lids</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23ecd4a3' d='M5 19h30v15H5zM3 13L35 5l1 5L5 18z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#111b18;--well:#23332d;--line:#394a41;--yellow:#f1d9a6;--text:#f4f6f0;--muted:#b8c9bf;--green:#a5e3b6;--warn:#ffca88}
+body,h1,h2,p,ol{margin:0}body{background:var(--bg);color:var(--text);font:500 16px/1.4 "Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,summary{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{background:var(--well);padding:0 16px;border:0;border-radius:12px;min-height:48px;font-weight:630;display:flex;align-items:center;justify-content:center;gap:10px;transition:filter 120ms}
+button:hover{filter:brightness(1.09)}button:active{filter:brightness(.87)}:focus-visible{outline:3px solid #90cef8;outline-offset:2px}
+[hidden]{display:none!important}button:disabled{cursor:default;opacity:.57}svg{flex-shrink:0}h1,h2{font-weight:620;letter-spacing:-.02em}h2{font-size:21px}
+main{max-width:620px;margin:auto;padding:max(13px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header,.line,.toolbar,summary,li{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin:0 0 12px}header h1{font-size:23px;display:flex;align-items:center;gap:9px;letter-spacing:-.04em}
+.brand{width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:#30473c}
+.sim{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--yellow);font-weight:600}
+.camera{position:relative;isolation:isolate;border-radius:17px;overflow:hidden;background:#23352e;aspect-ratio:1.32}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;display:block}
+canvas:active{cursor:grabbing}.toolbar{position:absolute;right:9px;bottom:9px;gap:4px}
+.toolbar button{gap:6px;background:#0d1816ed;color:#fff;font-size:14px;min-height:43px;border:1px solid #ffffff32;border-radius:10px;padding:0 12px}
+#view{min-width:105px}.badge{position:absolute;top:10px;left:10px;background:#0b1513ed;font-size:13px;border-radius:8px;padding:6px 10px;color:#feefca;pointer-events:none}
+.under{font-size:14px;color:var(--muted);margin:10px 1px 0;line-height:1.45}
+#readout{margin-top:18px}.line{font-size:16px}#stage{font-weight:610}#state{color:var(--green);font-size:14px}
+.time{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:7px}
+#clock{font-size:clamp(42px,12vw,65px);line-height:1.12;font-variant-numeric:tabular-nums;letter-spacing:-.05em;font-weight:550}
+#unit{color:var(--muted);font-size:15px;white-space:nowrap}
+.meter{position:relative;display:flex;gap:4px;margin:14px 0 11px;height:8px}
+.bit{height:100%;background:#35463f;overflow:hidden;border-radius:5px;min-width:4px}
+.bit b{display:block;height:100%;width:100%;transform-origin:left;background:var(--green);transform:scaleX(0)}
+.bit[data-active] b{background:var(--yellow)}
+#hint{font-size:15px;line-height:1.43;color:var(--muted);margin:0 0 15px}
+#primary{background:var(--yellow);color:#1b231e;min-height:53px;font-size:18px}#actions{display:grid;gap:9px}
+#alt{font-size:16px}#finish{display:flex;gap:10px;flex-direction:column;padding:14px;background:var(--well);border-radius:12px}
+#finish div{display:flex;gap:8px}#finish button{background:#334940;flex:1}#finish #yes{background:var(--yellow);color:#1b231e}
+details{margin-top:17px;border-top:1px solid var(--line)}
+summary{min-height:54px;font-size:15px;list-style:none}summary::-webkit-details-marker{display:none}
+summary .total{margin-left:auto;color:var(--muted)}summary svg{color:var(--muted);transition:transform 150ms}details[open] summary svg{transform:rotate(180deg)}
+ol{padding:0;list-style:none;max-height:252px;overflow:auto}
+li{min-height:45px;border-bottom:1px solid #ffffff12;font-size:15px;color:var(--muted)}
+li[aria-current]{color:var(--yellow);font-weight:650}li i{font-style:normal;display:inline-block;text-align:center;min-width:22px;margin-right:8px;color:var(--text)}
+#bring{font-size:14px;display:flex;align-items:center;gap:7px;min-height:44px;text-decoration:underline;text-underline-offset:4px;color:var(--yellow);cursor:pointer}#bring:focus-within{outline:2px solid #96c6fe}#localFile{position:absolute;clip-path:inset(50%);width:1px;height:1px}#statusMsg{font-size:14px;color:var(--muted)}#reset{font-size:14px;width:100%;margin-top:12px}#revert{width:100%;font-size:15px;margin-top:12px}
+#alert{background:#372a1f;color:#ffd09a;border-radius:12px;padding:14px;margin-bottom:14px;font-size:15px}
+.small{font-size:14px;color:var(--muted);margin-top:8px}
+@media(max-height:760px) and (max-width:799px){.camera{aspect-ratio:1.57}#readout{margin-top:12px}.time{margin-top:3px}#clock{font-size:43px}.meter{margin:11px 0 8px}header{margin-bottom:9px}#hint{margin-bottom:11px}}
+@media(min-width:800px){main{max-width:1130px;padding:32px}header{margin-bottom:25px}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,1fr);gap:32px}.camera{aspect-ratio:1.15}#readout{margin-top:0}#clock{font-size:54px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1><span class="brand"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 40 40" fill="#f1d9a6"><path d="M5 19h30v15H5zM3 13L35 5l1 5L5 18z"/></svg></span>Lids</h1>
+<div class="sim"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M10 1.5 18 6v8l-8 4.5L2 14V6ZM2 6l8 4.5L18 6m-8 4.5v8"/></svg>Simulation</div>
+</header>
+<noscript>Enable JavaScript for the timer. Follow the file order in Read first.pdf.</noscript>
+<p id="alert" role="alert" hidden></p>
+<div class="layout">
+<section>
+<div class="camera">
+<canvas id="cnc" aria-label="Simulated CNC cutting a wooden lid. Drag sideways to turn the view."></canvas>
+<span class="badge" id="badge">Sample lid</span>
+<div class="toolbar">
+<button type="button" id="view" aria-label="Change camera angle"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 7 4 0 2-3h6l2 3h4v13H3Z"/><circle cx="12" cy="13" r="4"/></svg><span id="viewname">Top view</span></button>
+</div>
+</div>
+<p class="under" id="disclaimer">Estimated motion. Stay at the router. This page can’t see or control it.</p>
+<label id="bring" hidden><input type="file" id="localFile" multiple accept=".zip,.nc,application/zip"><span id="bringLabel">Show my lid from a router ZIP</span></label>
+<p id="statusMsg" role="status"></p>
+</section>
+<section id="readout">
+<div class="line"><span id="stage">Carving timer</span><span id="state" role="status">Ready</span></div>
+<div class="time"><span id="clock" role="timer">0:00</span><span id="unit">est. left</span></div>
+<div class="meter" aria-hidden="true" id="meter"></div>
+<p id="hint"></p>
+<div id="actions">
+<button type="button" id="primary" disabled>Start timer</button>
+<button type="button" id="alt" hidden>File finished</button>
+<div id="finish" hidden><strong id="question"></strong><div><button type="button" id="no">Cancel</button><button type="button" id="yes">Confirm</button></div></div>
+</div>
+<details id="order">
+<summary>File order <span class="total" id="total"></span><svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></summary>
+<ol id="rows"></ol>
+<button type="button" id="revert" hidden>Undo last finish</button>
+<button type="button" id="reset">Reset timer</button>
+<p class="small">This phone keeps your place. Setup and bit changes are extra. Check the file order on your setup sheet.</p>
+</details>
+</section>
+</div>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const canvas=el('cnc'), limitMotion=matchMedia('(prefers-reduced-motion: reduce)');
+const pi=Math.PI,sin=Math.sin,cos=Math.cos;
+
+// Meshes are in millimetres, with the origin at the middle of the board's
+// uncut face. Movement here is illustrative, never a source of toolpaths.
+function sampleShape(){
+ const w=224,h=168,a=new Uint8Array(w*h),sat=t=>clamp(t,0,1);
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+  const x=(i+.5)/w,y=(j+.5)/h,rx=Math.abs(x-.5)-.4,ry=Math.abs(y-.5)*.75-.28;
+  const r=Math.hypot(Math.max(rx,0),Math.max(ry,0))+Math.min(Math.max(rx,ry),0)-.059;
+  let z=.83-.28*y;
+  const sun=Math.hypot(x-.656,(y-.322)*.75);z-=.32*sat((.098-sun)*270);
+  for(let n=0;n<3;n++){
+   const path=.37+n*.15+.092*sin(12*x+2.1*n)+.061*sin(20*x+2*n)+.026*sin(42*x);
+   if(y>path) z=(.49-.135*n)+.12*sat((y-path)*6)+.065*sin(20*x+2*n);
+  }
+  if(y>.65&&Math.abs(x-.54-.102*sin(26*y-17))<.018+(y-.65)*.35)z=.62+.033*sin(y*211);
+  for(const [a,b,k] of [[.153,.84,.55],[.252,.79,.39],[.828,.75,.37],[.888,.73,.25],[.337,.765,.24]]){
+   const t=(b-y)/k,w=Math.abs(x-a)/k;
+   if(t>0&&t<1&&(w<.014||(t>.12&&w<.19*(1-t)*(.6+.4*((t*6)%1)))))z=.045+.1*w+.023*sin(26*t);
+  }
+  if(r>-.027)z=.14+.86*sat((r+.027)*92);
+  if(r>-.008)z=sat(-r*125);
+  a[i+j*w]=Math.round(sat(z)*255);
+ }
+ return {w,h,a,aspect:w/h};
+}
+function machineGeometry(shape){
+ const v=[],idx=[],tau=pi*2;
+ function vertex(p,n,mat,group){v.push(...p,...n,mat,group)}
+ function quad(a,b,c,d,n,mat,group){
+  const k=v.length/8;for(const p of [a,b,c,d])vertex(p,n,mat,group);
+  idx.push(k,k+1,k+2,k,k+2,k+3)
+ }
+ function box(x,y,z,w,d,h,m,g=0){
+  const l=x-w/2,r=x+w/2,b=y+d/2,f=y-d/2,t=z+h;
+  quad([l,f,t],[r,f,t],[r,b,t],[l,b,t],[0,0,1],m,g);
+  quad([l,f,z],[r,f,z],[r,f,t],[l,f,t],[0,-1,0],m,g);
+  quad([l,b,t],[r,b,t],[r,b,z],[l,b,z],[0,1,0],m,g);
+  quad([r,f,z],[r,b,z],[r,b,t],[r,f,t],[1,0,0],m,g);
+  quad([l,f,t],[l,b,t],[l,b,z],[l,f,z],[-1,0,0],m,g);
+  quad([l,b,z],[r,b,z],[r,f,z],[l,f,z],[0,0,-1],m,g)
+ }
+ function tube(x,y,z,r1,r2,h,m,g=0,n=32){
+  const k=v.length/8;
+  for(let i=0;i<=n;i++){
+   const a=i*tau/n,c=cos(a),s=sin(a),p=[x+c*r1,y+s*r1,z],q=[x+c*r2,y+s*r2,z+h];
+   vertex(p,[c,s,(r1-r2)/h],m,g);vertex(q,[c,s,(r1-r2)/h],m,g);
+   vertex(q,[0,0,1],m,g);vertex(p,[0,0,-1],m,g);
+   let a0=k+4*i;
+   if(i)idx.push(a0-4,a0,a0+1,a0-4,a0+1,a0-3);
+   if(i>1)idx.push(k+2,a0-2,a0+2,k+3,a0+3,a0-1)
+  }
+ }
+ function extrusion(x,y,z,w,d,h,g){
+  box(x,y,z,w,d,h,4,g);for(let i=0;i<3;i++){
+   box(x,y-d/2-1,z+i*h/3+1,w,3,h/3-2,5,g);
+   box(x,y-d/2-2.6,z+i*h/3+2,w,1,1,7,g)
+  }
+ }
+ // Wasteboard, T-slots and the aluminium bed.
+ box(0,0,-58,574,545,24,4);box(0,0,-34,462,474,18,3);
+ for(const s of [-1,1]){
+  box(247*s,0,-35,30,535,49,4);
+  for(let j=-1;j<=1;j++)box(247*s+10*j,0,14,5,535,1.3,7);
+  box(266*s,0,-35,7,532,57,5);
+  extrusion(0,s*250,-55,535,27,33,0);
+ }
+ // Light-coloured end grain and a separately displaced upper surface.
+ const sx=shape.real?shape.sw/218:1,sy=shape.real?shape.sh/176:1;
+ const wood=v.length;
+ box(0,0,-16,218,176,9,2);
+ const offset=v.length/8,cols=184,rows=142;
+ for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+  vertex([(i/cols-.5)*218,(.5-j/rows)*176,0],[0,0,1],1,0);
+  if(i&&j){const b=offset+j*(cols+1)+i;idx.push(b-cols-2,b-cols-1,b,b-cols-2,b,b-1)}
+ }
+ for(const s of [-1,1]){
+  box(109*s,0,-15,.05,176,15,2);box(0,88*s,-15,218,.05,15,2);
+ }
+ for(let i=wood;i<v.length;i+=8){v[i]*=sx;v[i+1]*=sy}
+ for(const s of [-1,1]){
+  for(const side of [0,1]){
+   const clampStart=v.length;
+   const x=side?126*s:0,y=side?0:105*s;
+   const bx=side?131*s:0,by=side?0:110*s;
+   box(side?149*s:0,side?0:128*s,-16,side?10:19,side?19:10,16,4);
+   box(x,y,.05,side?51:21,side?21:51,5.2,8);
+   box(x,y,5.25,side?50:20,side?20:50,.4,9);
+   box(x,y,5.75,side?27:6,side?6:27,.4,4);
+   tube(bx,by,6,7,7,1.7,6);tube(bx,by,7.7,6,5.4,4.5,7,0,6);tube(bx,by,12.2,3.2,3.2,2.7,4,0,12);
+   for(let i=clampStart;i<v.length;i+=8){
+    if(side)v[i]+=s*109*(sx-1);else v[i+1]+=s*88*(sy-1)
+   }
+  }
+ }
+ // Moving bridge, sliding carriage, spindle, collet and fluted cutting edge.
+ extrusion(0,83,80,527,34,61,2);
+ for(const s of [-1,1]){
+  box(s*248,83,14,16,80,131,5,2);
+  box(s*248,83,145,16,78,4,7,2)
+ }
+ for(let i=0;i<3;i++)box(0,82+10*(i-1),141,520,5,2,7,2);
+ box(0,50,66,78,19,108,4,3);box(0,41,58,52,10,129,7,3);
+ for(const s of [-1,1]){
+  box(s*21,36,58,4,3,129,5,3);
+  for(const z of [65,108])box(s*29,16,z,12,40,16,5,1)
+ }
+ tube(0,0,.1,.2,1.6,1.45,7,1);tube(0,0,1.55,1.6,1.6,20,10,1);
+ tube(0,0,21.55,5.7,9,3,6,1);tube(0,0,24.55,9,9,11,4,1,12);
+ tube(0,0,35.55,9,10,2,7,1);tube(0,0,37.55,11,15,4,4,1);
+ tube(0,0,41.55,15,15,9,5,1);tube(0,0,50.55,19.5,23,4,7,1);
+ tube(0,0,54.55,23,23,100,6,1,48);
+ for(const z of [62,111]){
+  tube(0,0,z-.5,30.5,31,2,7,1);tube(0,0,z+1.5,31,31,17,4,1);tube(0,0,z+18.5,31,30.2,1,5,1);
+  for(const s of [-1,1]){box(s*30,0,z,12,14,19,5,1);tube(s*30,0,z+19,3,3,2,7,1,12)}
+ }
+ tube(0,0,154.55,23,24,4,5,1);tube(0,0,158.55,24,24,14,4,1);
+ tube(0,0,172.55,24,22,3,6,1);tube(0,0,175.55,12,12,3,4,1);
+ return {v:new Float32Array(v),idx:new Uint32Array(idx)}
+}
+const vertexText=`#version 300 es
+precision highp float;
+layout(location=0) in vec3 pos;
+layout(location=1) in vec3 normal;
+layout(location=2) in float material;
+layout(location=3) in float assembly;
+uniform sampler2D heights;
+uniform vec3 tip,center;
+uniform vec4 scan;
+uniform vec2 trim,angle,scale;
+uniform float overhead;
+out vec3 P,N;
+flat out float M;
+out float D;
+float carved(vec2 p) {
+ vec2 uv=p*vec2(1.,-1.)/trim+.5;
+ if(any(lessThan(uv,vec2(0.)))||any(greaterThan(uv,vec2(1.))))return 0.;
+ float target=texture(heights,uv).r;
+ float edge=(p.x-tip.x)*scan.z;
+ float band=smoothstep(-1.8,1.8,p.y-tip.y-.95*clamp(edge,-1.,1.));
+ return target*mix(scan.x,scan.y,band);
+}
+void main(){
+ vec3 p=pos;N=normal;M=material;D=0.;
+ if(assembly==1.)p+=tip;
+ if(assembly==2.)p.y+=tip.y;
+ if(assembly==3.)p.xy+=tip.xy;
+ if(material==1.){
+  D=carved(p.xy);
+  p.z-=D*5.3;
+  vec2 d=vec2(.86,0.);
+  float sx=carved(p.xy+d.xy)-carved(p.xy-d.xy);
+  float sy=carved(p.xy+d.yx)-carved(p.xy-d.yx);
+  N=vec3(3.8*sx,3.8*sy,1.);
+ }
+ P=p;
+ vec3 q=p-center;
+ vec2 a=vec2(cos(angle.x),sin(angle.x));
+ vec2 b=vec2(cos(angle.y),sin(angle.y));
+ float x=dot(q.xy,a),y=dot(q.xy,vec2(-a.y,a.x));
+ float z=y*b.x-q.z*b.y;
+ gl_Position=vec4(x*scale.x,(y*b.y+q.z*b.x)*scale.y,z/590.,1.+z/850.);
+ if(overhead>0.5&&assembly>0.)gl_Position=vec4(-2.,0.,0.,1.);
+}`;
+const fragmentText=`#version 300 es
+precision highp float;
+in vec3 P,N;
+flat in float M;
+in float D;
+uniform vec3 tip;
+uniform vec2 angle,trim,wood;
+uniform float overhead;
+out vec4 frag;
+float hash(vec2 p) {
+ vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
+ p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);
+}
+float noise(vec2 p) {
+ vec2 a=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(a),hash(a+vec2(1,0)),f.x),mix(hash(a+vec2(0,1)),hash(a+vec2(1)),f.x),f.y);
+}
+float sq(float x){return x*x;}
+float block(vec2 p,vec2 s){
+ vec2 d=abs(p)-s;
+ return length(max(d,0.))+min(max(d.x,d.y),0.);
+}
+void main(){
+ vec3 n=normalize(N),L=normalize(vec3(-.58,-.32,.82));
+ vec3 eye=normalize(vec3(sin(angle.x)*cos(angle.y),-cos(angle.x)*cos(angle.y),sin(angle.y)));
+ float lam=max(0.,dot(n,L)),gloss=0.,shadow=1.;
+ vec3 c=vec3(.15);
+ float grain=hash(floor(P.xy*5.));
+ vec2 off=P.xy-tip.xy;
+ if(M<2.5){
+  vec2 p=P.xy;
+  float w=p.y+.06*P.z+2.9*noise(p*.022)+.007*P.x+sin(p.x*.047+p.y*.031)*.38;
+  float lines=noise(vec2(p.x*.021,w*1.12));
+  float rings=fract(.194*w+noise(vec2(.012*p.x,w*.07))*.65);
+  float pore=noise(vec2(.15*p.x,w*4.));
+  float value=.91+.095*lines+.089*pore+.04*grain-.077*smoothstep(.84,.99,rings);
+  c=mix(vec3(.85,.565,.33),vec3(.99,.745,.47),.46*noise(vec2(p.x*.008,w*.077)))*value;
+  c*=1.-vec3(.21,.32,.38)*D;
+  c*=1.-.17*(1.-n.z);
+  if(M==2.)c*=.87+.095*sin(2.*P.z+w*.04);
+  float d=block(p,wood);
+  c*=1.-.16*smoothstep(-1.15,0.,d);
+  float edge=block(p,trim*.5);
+  if(abs(edge)<.35&&(abs(p.x)>trim.x*.5-8.&&abs(p.y)>trim.y*.5-8.))c*=.65;
+  float clamps=min(block(abs(p)-vec2(wood.x+17.,0.),vec2(25.,11.)),block(abs(p)-vec2(0.,wood.y+17.),vec2(11.,25.)));
+  shadow*=.52+.48*smoothstep(0.,8.,clamps);
+  gloss=.072*pow(max(0.,dot(n,normalize(L+eye))),18.);
+ } else if(M==3.){
+  vec2 a=mod(P.xy+16.,32.)-16.;
+  float d=length(a);
+  c=vec3(.644,.531,.394)*(.95+.081*grain+.07*noise(P.xy*.12));
+  c*=.24+.76*smoothstep(1.64,2.38,d);
+  c+=.075*smoothstep(2.,2.49,d)*(1.-smoothstep(2.49,3.1,d));
+  shadow=.5+.5*smoothstep(0.,14.,block(P.xy-vec2(4.,2.),wood+1.));
+  shadow*=.63+.37*smoothstep(0.,9.,min(block(abs(P.xy)-vec2(wood.x+17.,0.),vec2(26.,12.)),block(abs(P.xy)-vec2(0.,wood.y+17.),vec2(12.,26.))));
+ } else {
+  float spec=max(0.,dot(n,normalize(L+eye)));
+  vec3 refl=reflect(-eye,n);
+  float strip=pow(abs(dot(refl,normalize(vec3(.83,.17,.26)))),13.);
+  gloss=.14*pow(spec,29.)+.083*strip;
+  if(M==4.)c=vec3(.095,.115,.125);
+  if(M==5.)c=vec3(.206,.242,.247);
+  if(M==6.||M==7.||M==10.){
+   c=M==7.?vec3(.705,.74,.745):vec3(.5,.535,.56);
+   float t=.75+.26*sin(refl.x*6.+P.z*.023)+.12*noise(vec2(P.z*6.,.5));
+   c*=t;gloss+=.36*strip+.44*pow(spec,56.)+.26*pow(1.-abs(dot(n,eye)),3.);
+   if(M==10.)c*=.8+.2*sin(P.z*2.1+atan(n.y,n.x)*2.);
+  }
+  if(M==8.)c=vec3(.78,.285,.043);
+  if(M==9.)c=vec3(1.,.545,.112);
+ }
+ if(M<3.5&&overhead<.5){
+  shadow*=1.-.31*exp(-sq(length((off-vec2(30.,17.))/vec2(40.,25.))));
+  shadow*=1.-.17*exp(-sq(length((off-vec2(7.,3.))/vec2(10.,6.))));
+  shadow*=1.-.22*exp(-sq((off.y-101.)/32.));
+ }
+ if(M<3.5)shadow*=1.-.59*exp(-sq(length(off)/2.9));
+ vec3 lit=c*(vec3(.43,.454,.458)+vec3(.746,.707,.661)*lam)+gloss;
+ lit*=mix(vec3(.18,.095,.02),vec3(1.),shadow);
+ if(overhead>.5&&M==1.){
+    float rad=length(off);
+    if(rad<2.)lit=vec3(.08,.16,.14);
+    if(abs(rad-5.8)<.65)lit=vec3(1.,.86,.53);
+    if(abs(rad-6.8)<.55)lit=vec3(.10,.18,.18);
+ }
+ frag=vec4(lit,1.);
+}`;
+
+let camera=0,yaw=0;
+function framing(shape){
+ const aspect=clamp(shape.aspect,.34,3),w=Math.min(178,139*aspect);
+ return [w,w/aspect]
+}
+function pose(files,id,pct,idle,shape){
+ if(shape.position)return shape.position(id,pct,idle);
+ const [w,h]=framing(shape),finished=id===files.length;
+ if(finished) return {x:w/2+9,y:h/2+9,z:9,from:1,to:1,forward:1,w,h};
+ const f=files[id],isFine=f.k==='f';
+ const rough=files.some(a=>a.k==='r'||a.k==='p'),fine=files.some(a=>a.k==='f');
+ const phase=a=>(a.k==='f')===isFine;
+ const stage=files.filter(phase).reduce((v,a)=>v+a.s,0);
+ const before=files.slice(0,id).filter(phase).reduce((v,a)=>v+a.s,0);
+ const share=(before+pct*f.s)/stage;
+ const bottom=rough&&isFine?.66:0,top=(!isFine&&fine)?.66:1;
+ const lines=clamp(Math.round(stage*9/w),shape.demo?12:5,460);
+ const row=clamp(share*lines,0,lines-.000001);
+ const num=Math.floor(row),right=num%2===0;
+ const along=clamp((row-num)/.952,0,1);
+ const x=((right?along:1-along)-.5)*w;
+ const y=(.5-row/lines)*h;
+ const ix=clamp(Math.floor((x/w+.5)*shape.w),0,shape.w-1),iy=clamp(Math.floor((.5-y/h)*shape.h),0,shape.h-1);
+ const z=idle?7:Math.max(-5,-shape.a[ix+shape.w*iy]/255*top*5+.6);
+ return {x,y,z,from:idle?.9:bottom,to:idle?.9:top,forward:right?1:-1,w,h};
+}
+function cncRenderer(canvas,shape) {
+ const gl=canvas.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'low-power',preserveDrawingBuffer:false});
+ if(!gl)throw Error('no 3D driver');
+ const program=gl.createProgram();
+ for(let [kind,src] of [[gl.VERTEX_SHADER,vertexText],[gl.FRAGMENT_SHADER,fragmentText]]){
+  const s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+  gl.attachShader(program,s);
+ }
+ gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
+ gl.useProgram(program);
+ const {v,idx}=machineGeometry(shape);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);
+ [3,3,1,1].forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,32,[0,12,24,28][i])});
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
+ gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());
+ gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+ for(const p of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);
+ for(const p of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
+ gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,shape.w,shape.h,0,gl.RED,gl.UNSIGNED_BYTE,shape.a);
+ let revision=shape.revision;
+ gl.clearColor(.077,.110,.105,1);gl.enable(gl.DEPTH_TEST);
+ const u={};for(const key of ['angle','tip','scale','center','scan','overhead','trim','wood'])u[key]=gl.getUniformLocation(program,key);
+ let pending=null;
+ return (r,w,h,interactive)=>{
+  // Do not queue simulation frames while the preceding draw is still
+  // running on a slow GPU. User input and the clock remain independent.
+  if(pending){
+   if(!interactive&&gl.clientWaitSync(pending,0,0)===gl.TIMEOUT_EXPIRED)return;
+   gl.deleteSync(pending);pending=null
+  }
+  if(shape.revision!==revision){
+   gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,shape.w,shape.h,gl.RED,gl.UNSIGNED_BYTE,shape.a);revision=shape.revision
+  }
+  gl.uniform2f(u.wood,shape.real?shape.sw*.5:109,shape.real?shape.sh*.5:88);
+  const wide=w/h,top=camera===1,close=camera===2;
+  const turn=top?0:-.14+yaw,tilt=top?pi/2:close?.93:1.03;
+  const span=close?Math.max(106,wide*86):top?Math.max(276,wide*228):Math.max(315,wide*231);
+  const zoom=2/span;
+  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniform2f(u.angle,turn,tilt);gl.uniform2f(u.scale,zoom,zoom*wide);
+  gl.uniform3f(u.center,close?r.x*.92:0,close?r.y*.93:0,close?12:top?0:10);
+  gl.uniform2f(u.trim,r.w,r.h);gl.uniform3f(u.tip,r.x,r.y,r.z);
+  gl.uniform4f(u.scan,r.from,r.to,r.forward,0);gl.uniform1f(u.overhead,top?1:0);
+  gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_INT,0);pending=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
+ }
+}
+// A plain plan view still tracks the clock if WebGL is unavailable.
+function flatRenderer(target,shape){
+ const ctx=target.getContext('2d'),stamp=document.createElement('canvas');
+ stamp.width=shape.w;stamp.height=shape.h;
+ const ink=stamp.getContext('2d'),buf=ink.createImageData(shape.w,shape.h);
+ el('view').parentElement.hidden=true;
+ return (r,w,h)=>{
+  const s=Math.min(w/284,h/230),g=ctx;
+  g.setTransform(s,0,0,s,w/2,h/2);
+  const rect=(x,y,a,b,c)=>{g.fillStyle=c;g.fillRect(x,y,a,b)};
+  rect(-800,-800,1600,1600,'#4b5145');const W=shape.sw||218,H=shape.sh||176;
+  rect(-W/2,4-H/2,W,H,'#794831');rect(-W/2,-H/2,W,H,'#e4b481');
+  for(let j=0;j<shape.h;j++)for(let i=0;i<shape.w;i++){
+   const y=(j/shape.h-.5)*r.h,o=(j*shape.w+i)*4;
+   const d=(y< -r.y?r.to:r.from)*shape.a[o/4]/255;
+   const edge=(shape.a[o/4]-(shape.a[o/4-1]||0))*.36;
+   buf.data[o]=228-95*d+edge;buf.data[o+1]=181-95*d+edge;buf.data[o+2]=129-79*d+edge;buf.data[o+3]=255;
+  }
+  ink.putImageData(buf,0,0);g.drawImage(stamp,-r.w/2,-r.h/2,r.w,r.h);
+  for(const sign of [-1,1]){
+   rect(-9,sign*(H/2+11)-18,18,36,'#fa9736');rect(sign*(W/2+8)-19,-9,38,18,'#fa9736');
+  }
+  g.beginPath();g.arc(r.x,-r.y,6.5,0,pi*2);g.strokeStyle='#121c18';g.lineWidth=2.6;g.stroke();
+  g.fillStyle='#fff4c2';g.fill()
+ }
+}
+
+// Optional local playback. Read only the numbered ball-nose .nc members of
+// a Lids ZIP. The image, design, PDF and filenames stay on this device.
+// No execution, fetching, ZIP extraction to disk or control of a machine.
+function check(ok){if(!ok)throw Error('This set doesn’t match the lid files for this timer.')}
+async function localFiles(input){
+ const entries=[],decoder=new TextDecoder('utf-8',{fatal:true});
+ check(input.length&&input.length<=96&&input.reduce((n,x)=>n+x.size,0)<40000000);
+ if(input.length===1&&/\.zip$/i.test(input[0].name)){
+  const data=await input[0].arrayBuffer(),v=new DataView(data);
+  const short=x=>v.getUint16(x,true),long=x=>v.getUint32(x,true);
+  let p=0,count=0,total=0;
+  while(p+30<data.byteLength&&long(p)===0x04034b50){
+   check(++count<128&&short(p+6)===0&&short(p+26)<170);
+   const method=short(p+8),packed=long(p+18),size=long(p+22),length=short(p+26);
+   const filename=decoder.decode(data.slice(p+30,p+30+length));
+   const begin=p+30+length+short(p+28);
+   p=begin+packed;check(p<=data.byteLength);
+   if(!/\.nc$/i.test(filename))continue;
+   check((method===8||method===0)&&size>0&&(total+=size)<12000000&&/^[a-z0-9.-]+$/i.test(filename));
+   let view=new Uint8Array(data,begin,packed);
+   if(method===8){
+    let stream;
+    try{stream=new DecompressionStream('deflate-raw')}catch(e){throw Error('Unzip it on this device, then choose all its .nc files together.')}
+    const reader=new Blob([view]).stream().pipeThrough(stream).getReader();
+    view=new Uint8Array(size);let n=0;
+    for(;;){
+     const part=await reader.read();if(part.done)break;
+     if(n+part.value.length>size){await reader.cancel();check(false)}
+     view.set(part.value,n);n+=part.value.length
+    }
+    check(n===size)
+   }
+   check(view.length===size);entries.push([filename,decoder.decode(view)])
+  }
+  check(p+4<=data.byteLength&&long(p)===0x02014b50);
+ }else{
+  check(input.reduce((n,x)=>n+x.size,0)<12000000);
+  for(const file of input)entries.push([file.name,await file.text()])
+ }
+ return entries
+}
+// Use the same accumulated travel, setup allowance and whole-minute
+// distribution as the Lids run order if a QR is not available.
+function planFromMoves(tracks){
+ const span=tracks.map(m=>m.t*1.15/60+.2);
+ const sum=span.reduce((a,b)=>a+b,0);
+ const rough=span.reduce((v,x,i)=>v+(tracks[i].k==='r'?x:0),0);
+ const minutes=Math.ceil(sum),bulk=rough?clamp(Math.round(minutes*rough/sum),1,Math.max(1,minutes-1)):0;
+ let previous={r:0,f:0};
+ return tracks.map((m,i)=>{
+  const prior=previous[m.k],length=m.k==='r'?rough:sum-rough;
+  const target=m.k==='r'?bulk:Math.max(1,minutes-bulk);
+  const allocated=Math.round((prior+span[i])*target/length)-Math.round(prior*target/length);
+  previous[m.k]+=span[i];
+  return {k:m.k,s:allocated>0?allocated*60:Math.max(1,Math.round(Math.min(span[i],.98)*60))}
+ })
+}
+function parseMoves(members,schedule){
+ const fromZip=!schedule;
+ check(members.length>0&&members.length<=96);
+ if(fromZip)schedule=new Array(members.length);
+ check(members.length===schedule.length);
+ let ref='',code='',w,h,count=0,maxDepth=.2,totalTravel=0;
+ const tracks=new Array(schedule.length).fill(null);
+ for(const [filename,text] of members){
+  const name=/^(lid|carve)-([a-z0-9]{4})-(\d{1,3})of(\d{1,3})-(rough|finish)\.nc$/.exec(filename);
+  check(name&&Number(name[4])===schedule.length);
+  const index=Number(name[3])-1;
+  check(index>=0&&index<schedule.length&&!tracks[index]&&(fromZip||name[5][0]===schedule[index].k));
+  const lines=text.trim().split(/\r?\n/);
+  check(lines.length>16&&lines[1]==='; Job '+name[2]+', file '+(index+1)+' of '+schedule.length+', '+name[5]+'ing'&&lines[4]==='; Bit: 1/8 in ball nose');
+  const board=/^; (Board|Holder) ([\d.]+) x ([\d.]+) x [\d.]+ mm/.exec(lines[3]);
+  check(board&&(!ref||(ref===lines[3]&&code===name[2])));
+  w=Number(board[2]);h=Number(board[3]);ref=lines[3];code=name[2];
+  check(w>=80&&w<=460&&h>=80&&h<=460&&lines[7]==='G21'&&lines[8]==='G90'&&lines.at(-1)==='M2');
+  check((count+=lines.length)<400000);
+  const move=new Float32Array(lines.length*5);
+  let x=0,y=0,z=15,t=0,n=0,F=0;
+  for(const line of lines.slice(11)){
+   if(/^(M3 S25000|G4 P3|M5|M2)$/.test(line))continue;
+   check(line.length<90&&/^G[01]( [XYZF]-?\d+(\.\d+)?){1,4}$/.test(line));
+   const fast=line[1]==='0',a=x,b=y,c=z;
+   for(const v of line.split(' ').slice(1)){
+    const val=Number(v.slice(1));
+    if(v[0]==='X')x=val;else if(v[0]==='Y')y=val;else if(v[0]==='Z')z=val;else F=val
+   }
+   check(x>=0&&x<=w+.1&&y>=0&&y<=h+.1&&z>=-20&&z<=50&&(fast||F>=1&&F<=10000));
+   const length=Math.hypot(x-a,y-b,z-c);
+   check((totalTravel+=length)<1500000);
+   if(n>5)t+=length*60/(fast?800:F);
+   maxDepth=Math.max(maxDepth,-z);
+   move[n++]=x;move[n++]=y;move[n++]=z;move[n++]=t;move[n++]=fast?1:0;
+  }
+  check(t>0&&(fromZip||Math.abs(t*1.15+12-schedule[index].s)<128));
+  tracks[index]={move,n,t,k:name[5][0]}
+ }
+ check(tracks.every(a=>!!a)&&tracks[tracks.length-1].k==='f');
+ check(!tracks.map(a=>a.k).join('').includes('fr'));
+ return {tracks,w,h,code,maxDepth}
+}
+// Replay individual feed segments with a 1/8 in ball tip in board space.
+// Quantisation and interpolation are for display only. They never affect a file.
+function pathShape(data){
+ const {w,h,maxDepth,tracks}=data;
+ const k=306/Math.max(w,h),W=Math.round(k*w),H=Math.round(k*h),a=new Uint8Array(W*H);
+ const scale=Math.min(218/w,176/h),sw=w*scale,sh=h*scale;
+ const shape={w:W,h:H,a,aspect:w/h,real:true,revision:0,sw,sh};
+ let cursor=0,next=5,prior=-1;
+ function mark(x,y,z){
+  const r=1.5875;if(z>=0)return;
+  const ix=x*k-.5,iy=(h-y)*k-.5,n=r*k;
+  const x0=Math.max(0,Math.ceil(ix-n)),x1=Math.min(W-1,Math.floor(ix+n));
+  for(let j=Math.max(0,Math.ceil(iy-n));j<=Math.min(H-1,Math.floor(iy+n));j++){
+   const dy=(iy-j)/k;
+   for(let i=x0;i<=x1;i++){
+    const dx=(ix-i)/k,sq=r*r-dx*dx-dy*dy;
+    if(sq<0)continue;
+    const d=Math.round((-z-r+Math.sqrt(sq))/maxDepth*255);
+    if(d>a[j*W+i])a[j*W+i]=Math.min(255,d)
+   }
+  }
+ }
+ function line(m,i,part){
+  if(m[i+4]||Math.min(m[i+2],m[i-3])>=0)return;
+  const dx=m[i]-m[i-5],dy=m[i+1]-m[i-4],dz=m[i+2]-m[i-3];
+  const ticks=Math.max(1,Math.ceil(part*Math.hypot(dx,dy)*k*1.5));
+  for(let j=0;j<=ticks;j++){
+   const b=j*part/ticks;
+   mark(m[i-5]+b*dx,m[i-4]+b*dy,m[i-3]+b*dz)
+  }
+ }
+ function position(id,progress,idle){
+  // Show the final relief while waiting for the first start.
+  const step=idle?tracks.length:id+progress;
+  if(step<prior){a.fill(0);cursor=0;next=5;shape.revision++}
+  const head={x:sw*.42,y:sh*.43,z:11,from:1,to:1,forward:1,w:sw,h:sh};
+  let changed=false;
+  while(cursor<tracks.length&&cursor<=step){
+   const {move:m,n,t}=tracks[cursor],end=(step-cursor)*t;
+   while(next<n&&m[next+3]<=end){
+    line(m,next,1);next+=5;changed=true
+   }
+   if(step>=cursor+1){cursor++;next=5;continue}
+   const i=Math.min(n-5,next),f=clamp((end-m[i-2])/Math.max(.00001,m[i+3]-m[i-2]),0,1);
+   if(prior!==step&&!m[i+4]){line(m,i,f);changed=true}
+   const axis=o=>m[i+o-5]+f*(m[i+o]-m[i+o-5]);
+   head.x=(axis(0)-w/2)*scale;head.y=(axis(1)-h/2)*scale;
+   const z=axis(2);head.z=z>=0?z*scale:z*5.3/maxDepth;
+   break
+  }
+  prior=step;if(changed)shape.revision++;
+  return head
+ }
+ shape.position=position;
+ return shape
+}
+
+// Seconds are serialized after a one-letter stage. Only the fragment
+// contains the schedule. No fetches, account or connection to the CNC.
+function parseJob(hash){
+ if(!hash||hash==='#')return null;
+ if(hash.length>4096||!hash.startsWith('#s1'))throw Error('schedule');
+ const parts=hash.slice(3).split('~');
+ if(parts.length!==1||!/^([rfpc][1-9]\d{0,5}){1,300}$/.test(parts[0]))throw Error('files');
+ const files=Array.from(parts[0].matchAll(/([rfpc])(\d+)/g),m=>({k:m[1],s:Number(m[2])}));
+ if(!files.length||files.some(f=>!(f.s>0&&f.s<=604800))) throw Error('time');
+ return {files,shape:null}
+}
+const labels={r:'Rough cut',f:'Finish',p:'Clearing',c:'Cutout'};
+const short=s=>{
+ const m=Math.ceil(s/60);
+ return s<60?s+' sec':m<60?m+' min':Math.floor(m/60)+'h'+(m%60?' '+m%60+'m':'')
+};
+const stamp=s=>{
+ const d=v=>String(v).padStart(2,'0');
+ return (s>=3600?Math.floor(s/3600)+':'+d(Math.floor(s/60)%60):Math.floor(s/60))+':'+d(s%60)
+};
+function boot(){
+ let job;
+ try{job=parseJob(location.hash)}
+ catch(e){
+  el('alert').hidden=false;el('alert').textContent='This link is incomplete. Scan the code again in Lids or on the setup sheet.';
+  document.querySelector('.layout').hidden=true;return
+ }
+ let demo=!job;let shape=job?.shape||sampleShape();
+ shape.demo=demo;
+ let files=job?.files||[{k:'r',s:18},{k:'f',s:12}];
+
+ el('badge').textContent=demo?'Sample carving':job.shape?'Lid preview':'Sample lid';
+
+ if(demo)el('disclaimer').textContent='Try a 30-second example or open your lid ZIP here. Your files stay on this device.';
+ const segments=[],rows=[];
+ function list(){
+ el('total').textContent=short(files.reduce((sum,f)=>sum+f.s,0))+' total';
+ el('rows').replaceChildren();el('meter').replaceChildren();rows.length=0;segments.length=0;
+ for(const f of files){
+  const part=document.createElement('span'),bar=document.createElement('b');
+  part.className='bit';part.style.flexGrow=f.s;part.append(bar);el('meter').append(part);segments.push(bar);
+  const li=document.createElement('li'),name=document.createElement('span'),i=document.createElement('i'),time=document.createElement('span');
+  i.textContent=rows.length+1;name.append(i,labels[f.k]);time.textContent=short(f.s);
+  li.append(name,time);el('rows').append(li);rows.push(li)
+ }
+ }
+ list();
+ // Keep the clock locally. The original link and the relief are not saved
+ // to localStorage. Returning from a locked screen uses absolute time.
+ function timerKey(hash){
+ let key=2166136261;
+ for(const ch of hash)key=Math.imul(key^ch.charCodeAt(0),16777619);
+ return 'lids.timer.1.'+(key>>>0)
+ }
+ let storage=timerKey(location.hash);
+ function clean(){return {i:0,elapsed:0,start:0,last:null}}
+ function read(){
+  if(demo)return clean();
+  try {
+   const t=JSON.parse(localStorage.getItem(storage));
+   const ok=q=>q&&Number.isInteger(q.i)&&q.i>=0&&q.i<=files.length&&Number.isSafeInteger(q.elapsed)&&q.elapsed>=0&&q.elapsed<31536000000&&Number.isSafeInteger(q.start)&&q.start>=0&&q.start<=Date.now()+60000;
+   if(ok(t)&&(!t.last||ok(t.last)))return t;
+  } catch(e){}
+  return clean()
+ }
+ let saved=true;
+ function save(){
+  if(!demo)try{localStorage.setItem(storage,JSON.stringify(t))}catch(e){saved=false}
+ }
+ let t=read(),confirming='',prev='',dirty=true,draw,lastFrame=-1;
+ let surface=canvas;
+ function renderer(){
+  try{draw=cncRenderer(surface,shape)}
+  catch(e){
+   if(surface.getContext('2d')===null){const replacement=surface.cloneNode();surface.replaceWith(replacement);surface=replacement}
+   draw=flatRenderer(surface,shape)
+  }
+  dirty=true
+ }
+ renderer();
+ if(files.length<=96&&files.some(f=>f.k==='f')&&files.every(f=>'fr'.includes(f.k))){
+  el('bring').hidden=false;
+  el('localFile').onchange=async e=>{
+   const field=e.currentTarget,chosen=Array.from(field.files);
+   if(!chosen.length||field.disabled)return;
+   field.disabled=true;el('statusMsg').textContent='Reading the cuts on this device…';
+   try {
+    const path=parseMoves(await localFiles(chosen),demo?null:files);
+    const next=pathShape(path);
+    if(demo){
+     const planned=planFromMoves(path.tracks);
+     const link='#s1'+planned.map(a=>a.k+a.s).join('');
+     parseJob(link);
+     history.replaceState(null,'',link);
+     storage=timerKey(link);
+     files=planned;demo=false;list();t=read();
+     confirming='';el('finish').hidden=true;
+     el('disclaimer').textContent='Estimated motion. Stay at the router. This page can’t see or control it.'
+    }
+    shape=next;
+    renderer();
+    el('badge').textContent='Job '+path.code.toUpperCase()+' · File replay';
+    el('bring').hidden=true;
+    el('statusMsg').textContent='Replaying this file set locally. Reloading keeps the clock only.';
+    refresh();
+   }catch(error){
+    el('statusMsg').textContent=error.message.startsWith('Unzip ')?error.message:'Choose the matching Lids ball-nose ZIP or all its numbered .nc files. Nothing is uploaded.'
+   }finally{field.value='';field.disabled=false}
+  }
+ }
+ const primary=el('primary'),alt=el('alt');
+ function spent(){return Math.max(0,t.elapsed+(t.start?Date.now()-t.start:0))}
+ function paint(force=false){
+  const id=t.i,done=id===files.length,f=files[Math.min(id,files.length-1)];
+  const elapsed=done?f.s:spent()/1000,ended=elapsed>=f.s,running=!!t.start&&!done&&!ended,ready=!(t.start||t.elapsed);
+  const elapsedWhole=Math.min(f.s,Math.floor(elapsed)),remaining=f.s-elapsedWhole;
+  const pct=Math.min(1,elapsed/f.s);
+  const left=files.slice(id+1).reduce((v,a)=>v+a.s,0)+remaining;
+  const status=done?'Finished':ended?'Check router':ready?'Ready':running?'Timing':'Paused';
+  const presentation=[status,id,remaining,confirming,saved].join('/');
+  if(presentation!==prev||force){
+   prev=presentation;
+   el('state').textContent=demo?(ended&&!done?'Sample':status):status;
+   el('state').style.color=ended&&!done?'var(--warn)':'';
+   el('stage').textContent=done?'All files marked finished':'File '+(id+1)+' of '+files.length+' · '+labels[f.k];
+   el('clock').textContent=stamp(remaining);el('unit').textContent=done?'left':ended?'estimate reached':'est. left in file';
+   primary.disabled=false;
+   primary.textContent=done?(demo?'Try again':'Start a new run'):ended?(demo?'Finish sample file':'Mark file '+(id+1)+' finished'):running?'Pause timer':ready?(demo&&id===0?'Try the simulation':'Start file '+(id+1)+' timer'):'Resume timer';
+   alt.textContent='File '+(id+1)+' finished early';
+   primary.hidden=!!confirming;alt.hidden=ready||ended||!!confirming||done||demo;
+   let hint=done?'You marked all files finished. Check the router before touching the work.':
+    ended?'Check that the router has stopped. The timer can’t detect the end of a cut.':
+    ready?'Tap when file '+(id+1)+' starts on the router.':
+    running?short(left)+' left in this set, excluding stops.':
+    'Only the timer is paused. Resume it with the router.';
+   if(demo)hint=done?'Scan your code in Lids to time your own files.':ended?'The next file waits until you start it.':'The timer follows the file you start. Change the view to follow the cutter.';
+   if(!saved)hint+=' Keep this page open. This browser can’t save your place.';
+   el('hint').textContent=hint;
+   rows.forEach((li,i)=>{
+    if(i===id)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');
+    li.querySelector('i').textContent=i<id?'✓':String(i+1);
+    segments[i].parentElement.toggleAttribute('data-active',id===i);
+    segments[i].style.transform='scaleX('+(i<id?1:i>id?0:pct)+')'
+   });
+   el('revert').hidden=!(t.last&&!t.start&&t.elapsed===0);el('reset').hidden=ready&&id===0;
+   if(done||!running)dirty=true;
+  }
+  if(dirty||force||(running&&Math.abs(elapsed-lastFrame)>=.03)) {
+   const d=Math.min(2,window.devicePixelRatio||1),w=Math.floor(surface.clientWidth*d),h=Math.floor(surface.clientHeight*d);
+   if(w&&h){
+    if(surface.width!==w||surface.height!==h){surface.width=w;surface.height=h}
+    draw(pose(files,id,pct,ready&&id===0&&!done,shape),w,h,dirty||force);lastFrame=elapsed;
+    dirty=false
+   }
+  }
+  return running
+ }
+ let scheduled,frame;
+ function tick(){
+  clearTimeout(scheduled);cancelAnimationFrame(frame);
+  if(document.hidden)return;
+  if(paint())scheduled=setTimeout(()=>{frame=requestAnimationFrame(tick)},limitMotion.matches?1000:(el('view').parentElement.hidden?200:demo?25:55))
+ }
+ function refresh(){dirty=true;prev='';tick()}
+ function ask(mode=''){
+  confirming=mode;
+  el('finish').hidden=!mode;
+  if(mode){
+   el('question').textContent=mode==='reset'?'Reset all file timers for this set?':'Has file '+(t.i+1)+' finished on the router?';
+   el('yes').textContent=mode==='reset'?'Reset':'Yes, finished';
+   el('no').focus({preventScroll:true})
+  }
+  refresh()
+ }
+ function finished(){
+  t={i:t.i+1,elapsed:0,start:0,last:{i:t.i,start:0,elapsed:Math.round(spent())}};save();ask()
+ }
+ primary.onclick=()=>{
+  if(t.i===files.length){
+   if(demo){t=clean();t.start=Date.now();refresh()}else ask('reset');
+   return
+  }
+  if(spent()>=files[t.i].s*1000){if(demo)finished();else ask('finish');return}
+  if(t.start){t.elapsed=Math.round(spent());t.start=0}
+  else t.start=Date.now();
+  save();refresh()
+ };
+ alt.onclick=()=>ask('finish');
+ el('no').onclick=()=>{ask();primary.focus({preventScroll:true})};
+ el('yes').onclick=()=>{
+  if(confirming==='reset'){t=clean();save();ask()}
+  else if(confirming==='finish'&&t.i<files.length)finished();
+  primary.focus({preventScroll:true})
+ };
+ el('revert').onclick=()=>{if(t.last&&!t.start&&!t.elapsed){t={...t.last,last:null};save();ask()}};
+ el('reset').onclick=()=>{el('order').open=false;ask('reset')};
+ el('view').onclick=()=>{camera=(camera+1)%3;yaw=0;el('viewname').textContent=['Top view','Follow bit','Angled'][camera];refresh()};
+ let dragging=null;
+ surface.addEventListener('pointerdown',e=>{if(camera!==1){dragging={x:e.clientX,y:yaw};surface.setPointerCapture(e.pointerId)}});
+ surface.addEventListener('pointermove',e=>{if(dragging){yaw=clamp(dragging.y+(e.clientX-dragging.x)*.009,-1.08,1.35);dirty=true;paint()}});
+ surface.addEventListener('lostpointercapture',()=>{dragging=null});
+ surface.addEventListener('webglcontextlost',e=>e.preventDefault());
+ surface.addEventListener('webglcontextrestored',()=>{renderer();refresh()});
+ document.addEventListener('visibilitychange',refresh);
+ window.addEventListener('pageshow',()=>{if(!demo&&saved)t=read();refresh()});
+ window.addEventListener('storage',e=>{if(!demo&&e.key===storage){t=read();ask()}});
+ window.addEventListener('resize',refresh);new ResizeObserver(refresh).observe(surface);
+ window.addEventListener('keydown',e=>{if(e.key==='Escape')ask()});
+ refresh()
+}
+window.addEventListener('hashchange',()=>location.reload());
+boot();
+</script>
+</body>
+</html>

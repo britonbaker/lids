@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#171717">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval' 'unsafe-eval'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>At the router · Lids</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23d6d6d6' d='M5 19h30v15H5zM3 13L35 5l1 5L5 18z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--dark:#171717;--pane:#212121;--card:#2f2f2f;--on:#454545;--ink:#ececec;--soft:#a8a8a8;--paper:#f7f7f7;--black:#111;--look:#ffac50;--look-fill:#51372c;
+--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px);--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+html{background:#171717}
+body{margin:0}
+.now #plain{display:none}
+#plain{padding:20px 18px 40px;max-width:640px;margin:0 auto;color:#ececec;font:400 19px/1.4 -apple-system,Roboto,"Segoe UI",sans-serif}
+#plain h2{font-size:23px;line-height:1.2;margin:28px 0 12px}#plain p{margin:0 0 14px}#plain .big{font-size:23px;line-height:1.3;font-weight:600}
+html:not(.now) #stop,html:not(.now) #walk{display:none!important}
+html.now,html.now body{height:100%;margin:0;overflow:hidden;background:var(--dark);color:var(--ink);font:400 19px/1.36 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+[hidden]{display:none!important}
+h1,p{margin:0}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;text-align:left;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#walk{position:fixed;inset:0;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;padding-top:var(--t)}
+#view{position:relative;flex:none;overflow:hidden;background:#1b1b1b;width:100%;height:292px}
+#stage{position:absolute}
+#bed{position:absolute;left:0;top:0;width:100%;height:100%}
+#pic{position:absolute;width:100%;height:100%;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#lcd,#press{position:absolute;left:0;top:0;transform-origin:0 0}
+#lcd{width:480px;height:320px;mix-blend-mode:multiply}
+#press{width:480px;height:320px}
+#tags{position:absolute;inset:0;top:0;right:0;bottom:0;left:0;pointer-events:none}
+#tags svg{position:absolute;width:100%;height:100%;left:0;top:0}
+.tag{position:absolute;white-space:nowrap;font-weight:650;font-size:16px;line-height:30px;height:30px;padding:0 10px;border-radius:6px;background:#f4f1e8;color:#1d1d1d}
+.tag.look{background:var(--look);color:var(--black)}
+.near{position:absolute;border-radius:6px;box-shadow:0 0 0 2px #f4f1e8,0 0 0 3.5px #171717}
+#side{flex:1;min-height:0;display:flex;flex-direction:column;position:relative}
+#head{padding:0 calc(18px + var(--r)) 0 calc(18px + var(--l))}
+#all{width:100%;display:flex;flex-wrap:wrap;justify-content:space-between;min-height:44px;align-items:center;font-size:16px;font-weight:600;color:var(--soft)}
+#where{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#count{margin:0 10px;white-space:nowrap}
+#whole{background:var(--card);color:var(--ink);border-radius:6px;padding:4px 10px;white-space:nowrap}
+#bar{display:flex;gap:4px;width:100%;height:5px}
+#bar i{flex:1;background:var(--on);border-radius:2px;overflow:hidden}
+#bar b{display:block;height:100%;background:var(--paper)}
+/* Android may enlarge the words as its owner has set it. An iPhone would do it
+   only when it lies, and ignores the second one. */
+#body,#foot{-webkit-text-size-adjust:100%;text-size-adjust:auto}
+#body{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px calc(18px + var(--r)) 14px calc(18px + var(--l));outline:0}
+h1{font-size:27px;line-height:1.16;font-weight:680;letter-spacing:-.01em;margin-bottom:10px;color:var(--paper)}
+#say p{margin:0 0 11px;overflow-wrap:break-word}#say .do span{min-width:0;overflow-wrap:anywhere}
+#say .do{display:flex;gap:11px}
+#say .do b{flex:none;width:28px;height:28px;border-radius:14px;background:var(--on);text-align:center;line-height:28px;font-size:16px;font-weight:650;margin-top:-1px}
+#say .see{background:var(--look-fill);color:var(--look);font-weight:620;border-radius:8px;padding:10px 12px}
+#more p{margin:0 0 10px}
+#say .plain,#more .plain{color:var(--soft);font-size:17px}
+#more ol{margin:0 0 12px;padding:0;list-style:none}
+#more li{display:flex;gap:11px;padding:5px 0;font-size:17px;overflow-wrap:anywhere}
+#more li b{flex:none;width:26px;height:26px;border-radius:13px;background:var(--on);text-align:center;line-height:26px;font-size:15px}
+#more li.now{color:var(--paper);font-weight:650}
+#more li.now b{background:var(--paper);color:var(--black)}
+.fact{background:var(--card);border-radius:8px;padding:9px 12px;margin-bottom:8px}
+.fact span{display:block;color:var(--soft);font-size:16px}
+.quiet{display:block;width:100%;background:var(--card);border-radius:8px;min-height:50px;padding:10px 14px;font-weight:600;font-size:17px;margin-bottom:10px}
+#time{margin-bottom:12px}
+#time strong{display:block;font-size:34px;line-height:1.1;font-weight:650;color:var(--paper);font-variant-numeric:tabular-nums}
+#time i{display:block;height:8px;border-radius:3px;background:var(--on);overflow:hidden;margin:8px 0}
+#time i b{display:block;height:100%;background:var(--paper)}
+#time span{display:block;color:var(--soft);font-size:17px}
+#time button{margin:10px 0 0}
+#nopic{position:absolute;left:0;right:0;top:42%;padding:0 24px;text-align:center;color:var(--soft)}
+#below{flex:none;width:100%;background:var(--card);color:var(--paper);font-weight:620;font-size:16px;line-height:40px;min-height:40px;text-align:center}
+#foot{flex:none;display:flex;gap:10px;padding:10px calc(14px + var(--r)) calc(12px + var(--b)) calc(14px + var(--l));background:var(--dark);border-top:1px solid var(--card)}
+#foot button{min-height:64px;border-radius:10px;font-weight:660;font-size:19px;text-align:center;line-height:1.15;padding:6px 12px}
+#back{flex:none;width:96px;background:var(--card)}
+#back:disabled{opacity:.35}
+#next{flex:1;background:var(--paper);color:var(--black);font-size:21px!important}
+#foot button:active,.quiet:active{opacity:.75}
+#list{position:fixed;inset:0;top:0;right:0;bottom:0;left:0;background:var(--dark);overflow-y:auto;padding:calc(10px + var(--t)) calc(14px + var(--r)) calc(20px + var(--b)) calc(14px + var(--l))}
+#list button{display:block;width:100%;min-height:52px;padding:10px 12px;border-radius:8px;font-size:18px}
+#list button.now{background:var(--card);font-weight:650}
+#list .close{background:var(--paper);color:var(--black);font-weight:660;text-align:center;position:sticky;top:0}
+#list h2{font-size:16px;color:var(--soft);margin:18px 12px 4px;font-weight:600}
+#resume{position:fixed;inset:0;top:0;right:0;bottom:0;left:0;background:var(--dark);overflow-y:auto;padding:calc(24px + var(--t)) calc(18px + var(--r)) calc(24px + var(--b)) calc(18px + var(--l));max-width:640px;margin:0 auto}
+#was{font-size:23px;line-height:1.3;font-weight:650;color:var(--paper);margin-bottom:16px}
+#zeros{background:var(--look-fill);color:var(--look);font-weight:620;border-radius:8px;padding:10px 12px;margin-bottom:16px}
+#resume button{display:block;width:100%;min-height:64px;border-radius:10px;background:var(--card);color:var(--paper);font-weight:660;font-size:19px;text-align:center;padding:8px 12px;margin-bottom:10px}
+/* Three answers: all of them in view on his phone, with Safari's bar. */
+#resume.three{padding-top:calc(16px + var(--t));padding-bottom:calc(12px + var(--b))}.three #was{font-size:21px;line-height:1.25;margin-bottom:12px}.three #zeros{font-size:17px;line-height:1.32;margin-bottom:12px}#resume.three button{min-height:54px;margin-bottom:8px}
+#photo{position:fixed;inset:0;top:0;right:0;bottom:0;left:0;background:var(--dark);display:flex;flex-direction:column;padding:var(--t) var(--r) 0 var(--l)}
+#shotview{flex:1;min-height:0;position:relative;background:#111}
+#shot{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none;-webkit-user-select:none;user-select:none}
+#asked{flex:none;padding:12px 18px 2px;min-height:128px}
+#ask{color:var(--look);font-weight:650;font-size:21px;line-height:1.25;margin-bottom:6px}
+#care{color:var(--soft);font-size:16px}
+#shotfoot{flex:none;display:flex;gap:10px;padding:8px 14px calc(12px + var(--b))}
+#shotfoot button{flex:1;min-height:60px;border-radius:10px;font-weight:660;font-size:18px;text-align:center;line-height:1.15;padding:6px 10px;background:var(--card)}
+#done{background:var(--paper)!important;color:var(--black)}
+#stop{position:fixed;inset:0;top:0;right:0;bottom:0;left:0;display:flex;align-items:center;justify-content:center;padding:28px;background:var(--dark);font-size:21px;text-align:center}
+#stop[hidden]{display:none}
+@media (max-width:350px),(max-height:600px){html.now,html.now body{font-size:17px}h1{font-size:23px}#foot button{min-height:56px}}
+@media (max-height:600px){#asked{min-height:96px}#ask{font-size:18px}#care{font-size:14px}#shotfoot button{min-height:48px;font-size:15px}}
+/* A page that he made larger by half or twice: the words come first. */
+@media (max-width:270px){html.now,html.now body{font-size:15px}h1{font-size:18px;margin-bottom:6px}.tag{font-size:12px;line-height:24px;height:24px;padding:0 7px}#head{padding-left:10px;padding-right:10px}#all{min-height:32px;font-size:13px}#body{padding:8px 10px}
+#foot{gap:6px;padding:6px 8px}#foot button{min-height:44px;padding:4px 6px;font-size:15px}#foot #next{font-size:16px!important}#back{width:58px}#below{line-height:28px;min-height:28px;font-size:13px}#say .do b{width:22px;height:22px;line-height:22px;font-size:13px}#say .see{padding:7px 9px}#time strong{font-size:24px}}
+@media (min-width:414px) and (min-height:820px){html.now,html.now body{font-size:20px}}
+@media (orientation:landscape) and (max-height:560px){
+#walk{flex-direction:row;padding-top:0}
+#view{width:50%;height:100%!important}
+#head{padding:calc(2px + var(--t)) calc(14px + var(--r)) 0 14px}
+#body{padding:8px calc(14px + var(--r)) 10px 14px}
+#foot{padding-left:14px;padding-top:7px;padding-bottom:calc(8px + var(--b))}
+h1{font-size:22px}#time strong{font-size:28px}
+#photo{display:grid;grid-template-columns:60% 40%;grid-template-rows:minmax(0,1fr) auto}#shotview{grid-row:1/3}#asked{min-height:0;overflow-y:auto}#shotfoot{flex-wrap:wrap}#shotfoot button{min-height:48px}#done{flex-basis:100%!important}}
+@media (min-width:700px) and (min-height:561px){#side{max-width:700px;width:100%;margin:0 auto}}
+
+</style>
+<script>
+/* Old browsers get plain words. Only a new one may run the page below. */
+document.documentElement.className=(function(){
+  try{new Function('async function f(){const {a,...b}={a:1};try{await 0}catch(e){}return [...[a]]}');return window.WebAssembly&&WebAssembly.instantiate&&window.fetch&&window.TextDecoder&&window.Set?'now':''}catch(e){return ''}
+})()
+</script>
+</head>
+<body>
+<main id="walk" hidden>
+<div id="view">
+<div id="stage"><img id="pic" alt=""><canvas id="bed" hidden></canvas><canvas id="lcd" width="480" height="320" hidden></canvas><button id="press" hidden></button></div>
+<div id="tags"></div>
+<p id="nopic" hidden></p>
+</div>
+<div id="side">
+<div id="head"><button id="all"><span id="where"></span><span id="count"></span><span id="whole"></span><span id="bar"></span></button></div>
+<div id="body" tabindex="-1"><h1 id="title"></h1><div id="time" hidden><strong id="big"></strong><i><b id="gone"></b></i><span id="small"></span><button id="began" class="quiet"></button><button id="still" class="quiet" hidden></button></div><div id="say"></div><div id="more"></div></div>
+<button id="below" hidden></button>
+<div id="foot"><button id="back"></button><button id="next"></button></div>
+</div>
+</main>
+<div id="list" hidden></div>
+<div id="resume" hidden><p id="was"></p><p id="zeros"></p><button id="yes"></button><button id="other"></button><button id="no"></button></div>
+<input id="camera" type="file" accept="image/*" capture="environment" hidden>
+<div id="photo" hidden><div id="shotview"><canvas id="shot"></canvas></div><div id="asked"><p id="ask"></p><p id="care"></p></div><div id="shotfoot"><button id="again"></button><button id="turn"></button><button id="done"></button></div></div>
+<div id="plain">
+<p class="big">The browser on this phone can’t show the steps with their pictures. Use another phone, or go on with the steps in Lids on your computer.</p>
+<p>The sizes, the bit, the files and the clamps for your job are on the printed sheet and in Lids. Here is what the sheet says for every job of this kind.</p>
+<section id="plain-first"><h2>The first set on a board</h2>
+<p>Allow extra time for setup, tool changes and pauses.</p>
+<p>Put the router’s memory card in its USB reader and plug it into the computer. In Lids choose Copy files to the card. The router skips folders and ZIPs. Its files must lie loose on the card, as Lids copies them. To copy them yourself, take only the listed .nc files out of the folder that Lids saved. The card must be formatted as FAT32, like the small one that came with the router. Eject the card and return it to the router.</p>
+<p>You fit it by hand before you set any zero. Take the power brick off the bed. Turn the red button clockwise until it pops up, then plug the router in. The screen lights up. Tap the mm button until it says 10mm, not 100mm. Tap the top right arrow until both wrenches fit. Wait until the bit stands still. Pull the router’s plug out of the wall. The screen goes dark, and nothing can start the bit. When the bit is in and the work is clamped: Plug the router in again. Pull out the motor’s yellow plug while you set the zeros, and push it back in only when X, Y and Z are all set.</p>
+<p>Look at the mm button before every arrow. The mm button is above the right arrow on the router’s screen and says how far one tap moves the bit. It goes round 0.1, 1, 10 and 100: at 100mm one tap is 4 inches. Tap it until it says 10mm, and read it before every arrow. Near the wood use 1mm, at the end 0.1mm.</p>
+<p>The router is still unplugged. Grain left to right. Turn the long bolts down until their heads are no higher than the short ones. Plug the router in again. Its bottom left button must show a bit, not a laser. Don’t tap it: it starts the bit. Tap the mm button until it says 10mm, not 100mm. Then tap the top right arrow until the tip is higher than the board. Steer around the clamps, not over them. If the screen says Limit switch, nothing is lost yet: tap Unlock.</p>
+<p>Measure each edge at both ends.</p>
+<p>Nuts count from the left and rows from the front. The distance is from the front-left corner to the nut, along the edge. Turn the long bolts down until their heads are no higher than the short ones. The bolts stand higher than the wood: with the arrows, go around them. Verify motor and tool clearance.</p>
+<p>Before your first carve, try the red button. Bit high, glasses on, hands clear. On the page with the arrows, tap the button at the bottom left. When the bit spins, press the red button: it must stop. If it keeps turning, pull the plug and don’t carve. If it doesn’t start, never help it by hand: tap Tool, then Power, then 50% and the check mark. It can start at once. At the end turn the red button until it pops up. Hands clear then too: if the bit turns, tap the button at the bottom left, that stops it. No spin at all? Tap that button so that it turns white and unplug the router. Push the motor’s yellow plug, behind the head, into the socket marked 775. Hands clear, plug the router in and try once more. Still no spin? Stop here and don’t carve.</p>
+<p>Unplug the motor. Wait until the bit stands still. Leave the router on. Pull out the motor’s yellow plug: it sits behind the head, in the socket marked 775. Only that plug, and hold the small box that it sits in with your other hand: a push moves the head, and the router doesn’t notice. Nobody touches the screen while your hands are at the bit. Don’t tap the button at the bottom left while the motor is unplugged: nothing would happen, but the bit would start as soon as you plug it in.</p>
+<p>Front-left corner. Look at the mm button again: 10mm, not 100mm. With the arrows bring the middle of the bit over the front-left corner of the board. Look at the gap before every tap down. From half an inch above the wood on, set the mm button to 1mm, at the end to 0.1mm. Lower the bit with the arrow at the bottom right until it hangs just above the corner. Use the other arrows too, until the corner is right under the middle of the bit. Tap XY_Origin. Don’t push the head by hand: the router wouldn’t notice, and the zero would be off.</p>
+<p>Don’t use X/Y or Z0 in Tool. They set nothing. X/Y drives the bit to the corner, Z0 drives it straight down. Only XY_Origin, Z_Origin and Probe set a zero.</p>
+<p>You can leave this out. It shows whether a clamp is in the way, and says nothing about the depth. Do it before you set the height. X and Y zero are set and the motor is still unplugged. If the bit sticks out more than 38 mm (1 1/2 in), leave the flight out. With the tip just above the corner, set the mm button to 10mm, never 100mm. Then tap the top right arrow two times, and not more: above that the head is close to its top. Where it comes closest to a clamp, it waits 3 seconds, also when that clamp is far away. The bit must not turn, and it must stay at one height. If it turns or moves up or down, press the red button: it is the wrong file, or the motor is plugged in. Neither the tip nor the nut above it may pass over a clamp. If something is about to touch, press the red button too. After the red button or Stop, X and Y zero are lost: turn the button clockwise until it pops up. Only if the tip touches something, set the mm button to 10mm and raise it with the arrow at the top right. Then set X and Y zero again at the corner. If a clamp is in the way, loosen only that one, slide it outward and tighten it, without moving the board. Then lower the bit to the corner, set X and Y zero again and fly again. If the screen says Limit switch while you raise the bit, X and Y zero are lost: set them again, leave the flight out and set the height with the sheet of paper. At the end tap Yes, then the bent arrow, so that you see the arrows. X and Y must read 0.0, with the bit right over the corner. Then leave the bit as high as it is. If not, lower it to the corner and set X and Y zero again.</p>
+<p>Set the height in one of two ways: with the router’s probe, a metal puck with a cable and a red clip, or with a sheet of paper.</p>
+<p>With the probe: Room for the puck. Measure the puck first: it must be 19.5 mm high, a hair over 3/4 in. If it isn’t, or if the bit sticks out more than 38 mm (1 1/2 in), use a sheet of paper. Tap the mm button until it says 10mm, not 100mm. Lay the puck on the wood beside the tip. Does it fit under the tip? Then leave the height as it is. If it doesn’t, tap the top right arrow once and look again. Tap it once more only if the puck still doesn’t fit. No higher: the head is close to its top. If the screen says Limit switch, all zeros are lost and there is no room for the puck: tap Unlock, set the corner again and use a sheet of paper.</p>
+<p>With the probe: In over the wood. Tap the mm button until it says 10mm, not 100mm. Then tap the arrow right of XY_Origin twice and the arrow above XY_Origin twice: now the bit is over the wood. User coords must read X:20.0 Y:20.0. If they don’t, tap the arrows until they do.</p>
+<p>With the probe: Puck, cable and clip. Push the probe’s cable into the white socket marked Probe, on the small box behind the head. Lay the puck flat on the wood under the bit. Put the red clip on the bit, where it can’t touch the puck. Nobody touches the screen while your hands are at the bit. Don’t lower the bit with the arrows: they don’t stop at the puck.</p>
+<p>With the probe: Tap Probe. The bit must stand still. Tap Tool, then only Probe. The bit comes down slowly, touches the puck twice and lifts. If it touches and keeps pushing, press the red button. Then all zeros are lost. Turn the red button clockwise until it pops up. Set the mm button to 10mm, not 100mm, and tap the top right arrow until the bit is free of the puck. Only then take the clip, the puck and the cable away. Begin again at the corner.</p>
+<p>With the probe: Read the height. It must say Successfully! Then tap Yes and the bent arrow: User coords must read X:20.0 Y:20.0 Z:24.5. Take the clip off the bit, the puck off the wood and the cable out. Don’t tap Z_Origin or Position.</p>
+<p>With the probe: Only if it said Failed! If it says Failed!, the height is not set. Tap Yes, Unlock and the bent arrow. Set the mm button to 1mm and tap the top right arrow until the tip is off the puck. Check the clip, the cable and the puck, then tap Tool and Probe again. X and Y zero are still there. When it says Successfully!, tap Yes and the bent arrow, read Z:24.5, and take the clip, the puck and the cable away as above.</p>
+<p>Or with paper: Clear of the wood. If you tried the probe, first take the red clip off the bit, the puck off the wood and the cable out. Tap the mm button until it says 10mm, not 100mm. If the tip is less than 1/4 in (6 mm) above the wood, tap the top right arrow once.</p>
+<p>Or with paper: In over the wood. Tap the mm button until it says 10mm, not 100mm. Then tap the arrow right of XY_Origin twice and the arrow above XY_Origin twice: now the bit is over the wood. User coords must read X:20.0 Y:20.0. If they don’t, tap the arrows until they do.</p>
+<p>Or with paper: Down to the paper. Tap the mm button until it says 1mm, at the end 0.1mm. Lower the bit with the arrow at the bottom right until it just holds a sheet of paper. Tap Z_Origin. If it says A_Origin there, tap the picture left of the lower right arrow first.</p>
+<p>Or with paper: Read the height. User coords must read X:20.0 Y:20.0 Z:0.0. Set the mm button to 1mm, tap the top right arrow three times and take the paper away.</p>
+<p>Apart from the clamps at their marks, nothing may stand in that space.</p>
+<p>Grip only the smooth shank with the correct collet. Follow the bit and spindle makers' limits.</p>
+<p>Keep rotary mode off. Check spindle and controller behavior against your manuals. Cut it on scrap first. These programs were checked in software only.</p>
+<p>When the bit is in and Z is set, and before you tap File: On the page with the arrows, look at the button at the bottom left. If it is orange, tap it once so that it turns white. Push the motor’s yellow plug back into the socket marked 775 without pushing the head, then take your hands away.</p>
+<p>Back to the corner. Look at the corner once more. The motor has power again: keep your hands off the bit, and don’t tap the button at the bottom left. Tap the mm button until it says 10mm, never 100mm. Tap the arrow left of XY_Origin and the arrow below XY_Origin until User coords read X:0.0 Y:0.0. Leave the arrow at the bottom right alone: it drives the bit into the wood. The front-left corner of the board must be right under the middle of the bit. If it isn’t, set the mm button to 1mm, then to 0.1mm, bring the bit back over the corner only with the four arrows around XY_Origin, and tap XY_Origin once more.</p>
+<p>Use guards, eye and hearing protection and dust control. Secure loose clothing. Stay at the machine and know how to stop it. Before every start of a file that cuts: No red clip on the bit, no puck on the wood, no probe cable in its socket. Glasses on, hands clear, one near the red button. The bit must be spinning before it touches the wood. If it isn’t, press the red button. First the bit moves up or down to its start height, clear of the wood, and only then it spins: that is right. If the bit slows down, squeals or smokes, press the red button. Pause stops the moving, but the bit keeps spinning: hands off. Stop asks first, and the bit keeps cutting until you tap Yes. Then the router forgets all three zeros. In danger press the red button. At the end: The bit goes up, drives back to the corner and stays up. When the screen says Printing completed!, tap Yes. If the bit goes down instead, press the red button. After Stop, the red button or a power cut the zeros are lost, even if the screen reads 0.0. First free the bit: turn the red button clockwise until it pops up, go to the page with the arrows, set the mm button to 10mm and tap the top right arrow until the bit is out of the wood. Nothing cut yet? Pull out the motor’s yellow plug and set all zeros again. Wood already cut? Take a fresh board. Before you remove work: Wait until the bit stands still. Then pull the router’s plug out of the wall.</p>
+<p>On the router’s screen: Tap File, then the black picture above the name: the name itself does nothing. Read the whole name, files of other sets may be in the list. Leave times at 1. The check mark starts it at once. Follow the numbered order, keeping the same board, bit and zero for this set. If it says No SD Card, tap the bent arrow, push the card in fully and tap File again. Still nothing? Use the small card that came with the router. If the list is empty, the files must lie loose on the card and not in a folder: copy them again with Lids.</p>
+</section>
+<section id="plain-next"><h2>The next set, with the board still clamped</h2>
+<p>Allow extra time for setup, tool changes and pauses.</p>
+<p>Leave the router on. Put the router’s memory card in its USB reader and plug it into the computer. In Lids choose Copy files to the card. The router skips folders and ZIPs. Its files must lie loose on the card, as Lids copies them. To copy them yourself, take only the listed .nc files out of the folder that Lids saved. The card must be formatted as FAT32, like the small one that came with the router. Eject the card and return it to the router. If the router’s screen no longer answers after that, X and Y zero are lost: stop here.</p>
+<p>Swap before file 1. Wait until the bit stands still. Leave the router on. Pull out the motor’s yellow plug: it sits behind the head, in the socket marked 775. Only that plug, and hold the small box that it sits in with your other hand: a push moves the head, and the router doesn’t notice. Nobody touches the screen while your hands are at the bit. Don’t tap the button at the bottom left while the motor is unplugged: nothing would happen, but the bit would start as soon as you plug it in. Too tight for the wrenches? If the old bit sticks out no more than 27 mm (1 1/16 in), set the mm button to 1mm and tap the top right arrow, not more than 10 times: at its top stop the router loses the zeros. Still too tight? Don’t drive to the sides: the clamps stand higher than the bit. Turn one wrench against the other and don’t push the head: the router wouldn’t notice. Did you swap it in front of the board? Its tip must be higher than the board. If it isn’t, set the mm button to 1mm and tap the top right arrow until it just is. Then tap the arrow above XY_Origin until Y reads 0.0. Keep X and Y zero and set only Z again, before the motor’s plug goes back in. Leave the router on until the last file on this board has ended.</p>
+<p>Keep X and Y zero. Set Z again on the uncut surface after the swap.</p>
+<p>Leave the router switched on between the two sets. That is how it remembers X and Y zero. If the router was off, its screen went dark or said Limit switch, or you tapped Stop, XY_Origin or anything under Tool (other than Probe for the height, or Unlock after Probe failed), or pressed the red button since the last set, X and Y zero are lost. Don’t set them again by eye.</p>
+<p>If the screen still shows the list of files, tap the bent arrow first. Then you see the arrows. Look at the mm button before every arrow. The mm button is above the right arrow on the router’s screen and says how far one tap moves the bit. It goes round 0.1, 1, 10 and 100: at 100mm one tap is 4 inches. Tap it until it says 1mm, and read it before every arrow.</p>
+<p>Keep the same board where it is, still clamped. X and Y zero stay at its front left. Look first: User coords, top left, must read X:0.0 Y:0.0, and the front-left corner of the board must be right under the middle of the bit. From up here your eye can be a little off: 1/16 in (1.5 mm) is fine. Is it more? Then the zero is lost: stop here and don’t carve. Don’t tap XY_Origin. Don’t push the head by hand: the router wouldn’t notice, and the zero would be off.</p>
+<p>Don’t use X/Y or Z0 in Tool. They set nothing. X/Y drives the bit to the corner, Z0 drives it straight down. Only XY_Origin, Z_Origin and Probe set a zero.</p>
+<p>Set the height in one of two ways: with the router’s probe, a metal puck with a cable and a red clip, or with a sheet of paper. Set the height the same way in both sets of this board. The probe in one and paper in the other is fine only if the puck is 19.5 mm high.</p>
+<p>With the probe: Room for the puck. Set only Z: another bit has another length. Brush the chips off the wood. Measure the puck first: it must be 19.5 mm high, a hair over 3/4 in. If it isn’t, or if the bit sticks out more than 38 mm (1 1/2 in), use a sheet of paper. Set the mm button to 1mm and tap the top right arrow only until the puck just fits under the bit. If it doesn’t fit, use a sheet of paper. No higher: at its top stop the router loses the zeros.</p>
+<p>With the probe: In over the wood. Tap the mm button until it says 10mm, not 100mm. Then tap the arrow right of XY_Origin twice and the arrow above XY_Origin twice: now the bit is over the wood. User coords must read X:20.0 Y:20.0. If they don’t, tap the arrows until they do.</p>
+<p>With the probe: Puck, cable and clip. Push the probe’s cable into the white socket marked Probe, on the small box behind the head. Lay the puck flat on the wood under the bit. Put the red clip on the bit, where it can’t touch the puck. Nobody touches the screen while your hands are at the bit. Don’t lower the bit with the arrows: they don’t stop at the puck.</p>
+<p>With the probe: Tap Probe. The bit must stand still. Tap Tool, then only Probe. The bit comes down slowly, touches the puck twice and lifts. If it touches and keeps pushing, press the red button. Then X and Y zero are lost. Turn the red button clockwise until it pops up. Set the mm button to 10mm, not 100mm, and tap the top right arrow until the bit is free of the puck. Only then take the clip, the puck and the cable away. Stop here and don’t carve.</p>
+<p>With the probe: Read the height. It must say Successfully! Then tap Yes and the bent arrow: User coords must read X:20.0 Y:20.0 Z:24.5. Take the clip off the bit, the puck off the wood and the cable out. Don’t tap Z_Origin or Position.</p>
+<p>With the probe: Only if it said Failed! If it says Failed!, the height is not set. Tap Yes, Unlock and the bent arrow. Set the mm button to 1mm and tap the top right arrow until the tip is off the puck. Check the clip, the cable and the puck, then tap Tool and Probe again. X and Y zero are still there. When it says Successfully!, tap Yes and the bent arrow, read Z:24.5, and take the clip, the puck and the cable away as above.</p>
+<p>Or with paper: Clear of the wood. Set only Z: another bit has another length. Brush the chips off the wood. If you tried the probe, first take the red clip off the bit, the puck off the wood and the cable out. Look from the side: the tip must stand clear above the wood, about 1/4 in (6 mm). If it doesn’t, set the mm button to 1mm and tap the top right arrow until it does. No higher: at its top stop the router loses the zeros.</p>
+<p>Or with paper: In over the wood. Tap the mm button until it says 10mm, not 100mm. Then tap the arrow right of XY_Origin twice and the arrow above XY_Origin twice: now the bit is over the wood. User coords must read X:20.0 Y:20.0. If they don’t, tap the arrows until they do.</p>
+<p>Or with paper: Down to the paper. Tap the mm button until it says 1mm, at the end 0.1mm. Lower the bit with the arrow at the bottom right until it just holds a sheet of paper. Tap Z_Origin. If it says A_Origin there, tap the picture left of the lower right arrow first.</p>
+<p>Or with paper: Read the height. User coords must read X:20.0 Y:20.0 Z:0.0. Set the mm button to 1mm, tap the top right arrow three times and take the paper away.</p>
+<p>Don’t drive there to check: at a stop the router loses the zeros.</p>
+<p>Grip only the smooth shank with the correct collet. Follow the bit and spindle makers' limits.</p>
+<p>The clamps stay as they are. Don’t loosen or move them. Check by eye that the bit, collet and motor clear them.</p>
+<p>Keep rotary mode off. Check spindle and controller behavior against your manuals. Don’t take this board off to test. These programs were checked in software only.</p>
+<p>When the bit is in and Z is set, and before you tap File: On the page with the arrows, look at the button at the bottom left. If it is orange, tap it once so that it turns white. Push the motor’s yellow plug back into the socket marked 775 without pushing the head, then take your hands away.</p>
+<p>Back to the corner. Look at the corner once more. The motor has power again: keep your hands off the bit, and don’t tap the button at the bottom left. Tap the mm button until it says 10mm, never 100mm. Tap the arrow left of XY_Origin and the arrow below XY_Origin until User coords read X:0.0 Y:0.0. Leave the arrow at the bottom right alone: it drives the bit into the wood. The front-left corner of the board must be right under the middle of the bit. From up here your eye can be a little off: 1/16 in (1.5 mm) is fine. Is it more? Then the head was pushed and the zero is lost: stop here.</p>
+<p>Use guards, eye and hearing protection and dust control. Secure loose clothing. Stay at the machine and know how to stop it. Before every start of a file that cuts: No red clip on the bit, no puck on the wood, no probe cable in its socket. Glasses on, hands clear, one near the red button. The bit must be spinning before it touches the wood. If it isn’t, press the red button. First the bit moves up or down to its start height, clear of the wood, and only then it spins: that is right. If the bit slows down, squeals or smokes, press the red button. Pause stops the moving, but the bit keeps spinning: hands off. Stop asks first, and the bit keeps cutting until you tap Yes. Then the router forgets all three zeros. In danger press the red button. At the end: The bit goes up, drives back to the corner and stays up. When the screen says Printing completed!, tap Yes. If the bit goes down instead, press the red button. After Stop, the red button or a power cut the zeros are lost, even if the screen reads 0.0. First free the bit: turn the red button clockwise until it pops up, go to the page with the arrows, set the mm button to 10mm and tap the top right arrow until the bit is out of the wood. Don’t start a file again on this board. Don’t tap XY_Origin or anything under Tool (other than Probe for the height, or Unlock after Probe failed), and don’t run the bit up into its top stop: each of them loses the zero. Before you remove work: Wait until the bit stands still. Then pull the router’s plug out of the wall.</p>
+<p>On the router’s screen: Tap File, then the black picture above the name: the name itself does nothing. Read the whole name, files of other sets may be in the list. Leave times at 1. The check mark starts it at once. Follow the numbered order, keeping the same board, bit and zero for this set. If it says No SD Card, tap the bent arrow, push the card in fully and tap File again. Still nothing? Use the small card that came with the router. If the list is empty, the files must lie loose on the card and not in a folder: copy them again with Lids.</p>
+</section>
+<section id="plain-held"><h2>A lid on its holder, first set</h2>
+<p>Allow extra time for setup, tool changes and pauses.</p>
+<p>Put the router’s memory card in its USB reader and plug it into the computer. In Lids choose Copy files to the card. The router skips folders and ZIPs. Its files must lie loose on the card, as Lids copies them. To copy them yourself, take only the listed .nc files out of the folder that Lids saved. The card must be formatted as FAT32, like the small one that came with the router. Eject the card and return it to the router.</p>
+<p>You fit it by hand before you set any zero. Take the power brick off the bed. Turn the red button clockwise until it pops up, then plug the router in. The screen lights up. Tap the mm button until it says 10mm, not 100mm. Tap the top right arrow until both wrenches fit. Wait until the bit stands still. Pull the router’s plug out of the wall. The screen goes dark, and nothing can start the bit. When the bit is in and the work is clamped: Plug the router in again. Pull out the motor’s yellow plug while you set the zeros, and push it back in only when X, Y and Z are all set. Leave the router on until the last file has ended. If, since file 1 started, it was off, its screen said Limit switch, you pressed the red button, or you tapped Stop, XY_Origin, Z_Origin or anything under Tool, don’t start another file: the zeros are lost.</p>
+<p>Look at the mm button before every arrow. The mm button is above the right arrow on the router’s screen and says how far one tap moves the bit. It goes round 0.1, 1, 10 and 100: at 100mm one tap is 4 inches. Tap it until it says 10mm, and read it before every arrow. Near the wood use 1mm, at the end 0.1mm.</p>
+<p>Use this set only for a lid that has already been sawn off.</p>
+<p>Glue and screw the block from below, with the screw heads sunk so that the base lies flat on the bed.</p>
+<p>Check against the actual inside of the lid.</p>
+<p>The top must rest flat on the block. Hold the lid down on the block with double-sided woodworking tape, pressed on firmly. Stop if the lid shifts, rocks or lifts.</p>
+<p>The router is still unplugged. The lid is taped down on its holder, hinge edge at the back. Turn the long bolts down until their heads are no higher than the short ones. Plug the router in again. Its bottom left button must show a bit, not a laser. Don’t tap it: it starts the bit. Tap the mm button until it says 10mm, not 100mm. Before you set any zero, tap the top right arrow until the tip stands at least 5/8 in (16 mm) above the lid, and bring it over the lid: the beam must pass over it too. If the screen says Limit switch, nothing is lost yet: tap Unlock. Not enough room? Unplug the router, push the bit in to 18 mm and tighten it. Plug the router in again, set the mm button to 10mm again and look once more. Still not enough? Don’t carve.</p>
+<p>Verify the assembled height with the actual base, support, adhesive and lid. The height of the beam over the bed is not published, so check that it passes over the lid too. Workholding strength is not simulated.</p>
+<p>Measure each edge at both ends.</p>
+<p>Nuts count from the left and rows from the front. The distance is from the front-left corner to the nut, along the edge. Turn the long bolts down until their heads are no higher than the short ones. The lid must stay snug on its support. Verify motor and tool clearance on scrap, including travel beyond the lid.</p>
+<p>Before your first carve, try the red button. First move the bit off to the side, so that it is not over the lid. Don't cross a clamp: its bolts are higher than the lid. Bit high, glasses on, hands clear. On the page with the arrows, tap the button at the bottom left. When the bit spins, press the red button: it must stop. If it keeps turning, pull the plug and don’t carve. If it doesn’t start, never help it by hand: tap Tool, then Power, then 50% and the check mark. It can start at once. At the end turn the red button until it pops up. Hands clear then too: if the bit turns, tap the button at the bottom left, that stops it. No spin at all? Tap that button so that it turns white and unplug the router. Push the motor’s yellow plug, behind the head, into the socket marked 775. Hands clear, plug the router in and try once more. Still no spin? Stop here and don’t carve.</p>
+<p>Unplug the motor. Wait until the bit stands still. Leave the router on. Pull out the motor’s yellow plug: it sits behind the head, in the socket marked 775. Only that plug, and hold the small box that it sits in with your other hand: a push moves the head, and the router doesn’t notice. Nobody touches the screen while your hands are at the bit. Don’t tap the button at the bottom left while the motor is unplugged: nothing would happen, but the bit would start as soon as you plug it in.</p>
+<p>Front-left corner. Look at the mm button again: 10mm, not 100mm. With the arrows bring the middle of the bit over the front-left corner of the holder. Look at the gap before every tap down. From half an inch above the holder on, set the mm button to 1mm, at the end to 0.1mm. Lower the bit with the arrow at the bottom right until it hangs just above the corner. Use the other arrows too, until the corner is right under the middle of the bit. Go slowly: the motor must stay clear of the lid. Tap XY_Origin. Don’t push the head by hand: the router wouldn’t notice, and the zero would be off.</p>
+<p>Don’t use X/Y or Z0 in Tool. They set nothing. X/Y drives the bit to the corner, Z0 drives it straight down. Only XY_Origin and Z_Origin set a zero.</p>
+<p>Set the height: Over the lid, then down to the paper. Set the mm button to 1mm and lift the tip just clear of the lid, no higher: at its top stop the router loses the zeros. Now tap the mm button until it says 10mm, never 100mm. With the arrows go to the front-left corner of the lid first, then stay over the lid: don’t cross a clamp. Near the spot use 1mm, then 0.1mm. Tap the mm button until it says 1mm, at the end 0.1mm. Lower the bit with the arrow at the bottom right until it just holds a sheet of paper. Tap Z_Origin. If it says A_Origin there, tap the picture left of the lower right arrow first.</p>
+<p>Set the height: Read the height. Z must now read 0.0. X and Y show how far the bit is from the corner: leave them, and don’t tap XY_Origin again. Set the mm button to 1mm, tap the top right arrow three times and take the paper away.</p>
+<p>Apart from the clamps at their marks, nothing may stand in that space.</p>
+<p>Allow 3/4 in (18 to 19 mm) and no more tip to collet. Grip only the smooth shank with the correct collet. Follow the bit and spindle makers' limits.</p>
+<p>Keep rotary mode off. Check spindle and controller behavior against your manuals. Cut it on scrap first. These programs were checked in software only.</p>
+<p>When the bit is in and Z is set, and before you tap File: On the page with the arrows, look at the button at the bottom left. If it is orange, tap it once so that it turns white. Push the motor’s yellow plug back into the socket marked 775 without pushing the head, then take your hands away.</p>
+<p>Back to the corner. Look at the corner once more. The motor has power again: keep your hands off the bit, and don’t tap the button at the bottom left. Use only the four arrows around XY_Origin. Leave the arrow at the bottom right alone: it drives the bit into the lid. Tap the mm button until it says 10mm, never 100mm. Stay over the lid to its front-left corner. Then set the mm button to 1mm, at the end to 0.1mm, and go on until User coords read X:0.0 Y:0.0. Don’t cross a clamp. The front-left corner of the holder must be right under the middle of the bit. If it isn’t, set the mm button to 1mm, then to 0.1mm, bring the bit back over the corner only with the four arrows around XY_Origin, and tap XY_Origin once more.</p>
+<p>Use guards, eye and hearing protection and dust control. Secure loose clothing. Stay at the machine and know how to stop it. Before every start of a file that cuts: Glasses on, hands clear, one near the red button. The bit must be spinning before it touches the wood. If it isn’t, press the red button. First the bit moves up or down to its start height, clear of the wood, and only then it spins: that is right. If the bit slows down, squeals or smokes, press the red button. Pause stops the moving, but the bit keeps spinning: hands off. Stop asks first, and the bit keeps cutting until you tap Yes. Then the router forgets all three zeros. In danger press the red button. At the end: The bit goes up, drives back to the corner and stays up. When the screen says Printing completed!, tap Yes. If the bit goes down instead, press the red button. After Stop, the red button or a power cut the zeros are lost, even if the screen reads 0.0. First free the bit: turn the red button clockwise until it pops up, go to the page with the arrows, set the mm button to 10mm and tap the top right arrow until the bit is out of the wood. Nothing cut yet? Pull out the motor’s yellow plug and set all zeros again. Wood already cut? Stop with this lid. Before you remove work: Wait until the bit stands still. Then pull the router’s plug out of the wall.</p>
+<p>On the router’s screen: Tap File, then the black picture above the name: the name itself does nothing. Read the whole name, files of other sets may be in the list. Leave times at 1. The check mark starts it at once. Follow the numbered order, keeping the same lid, bit and zero for this set. If it says No SD Card, tap the bent arrow, push the card in fully and tap File again. Still nothing? Use the small card that came with the router. If the list is empty, the files must lie loose on the card and not in a folder: copy them again with Lids.</p>
+</section>
+<section id="plain-held-next"><h2>A lid on its holder, next set</h2>
+<p>Allow extra time for setup, tool changes and pauses.</p>
+<p>Leave the router on. Put the router’s memory card in its USB reader and plug it into the computer. In Lids choose Copy files to the card. The router skips folders and ZIPs. Its files must lie loose on the card, as Lids copies them. To copy them yourself, take only the listed .nc files out of the folder that Lids saved. The card must be formatted as FAT32, like the small one that came with the router. Eject the card and return it to the router. If the router’s screen no longer answers after that, X and Y zero are lost: stop here.</p>
+<p>Swap before file 1. Wait until the bit stands still. Leave the router on. Pull out the motor’s yellow plug: it sits behind the head, in the socket marked 775. Only that plug, and hold the small box that it sits in with your other hand: a push moves the head, and the router doesn’t notice. Nobody touches the screen while your hands are at the bit. Don’t tap the button at the bottom left while the motor is unplugged: nothing would happen, but the bit would start as soon as you plug it in. Don’t raise the bit for the wrenches: the top stop is close, and there the router loses the zeros. Turn one wrench against the other and don’t push the head: the router wouldn’t notice. Let the bit stick out 3/4 in (18 to 19 mm) and no more. Keep X and Y zero and set only Z again, before the motor’s plug goes back in. Leave the router on until the last file on this board has ended.</p>
+<p>Keep X and Y zero. Set Z again on the uncut surface after the swap.</p>
+<p>Required check before using this setup. I finished every flat-bit file for this exact design on this lid. The router has stayed switched on since, its screen never said Limit switch, and I did not tap Stop, XY_Origin or anything under Tool, and did not press the red button. Skipping that pass can break the bit.</p>
+<p>Leave the router switched on between the two sets. That is how it remembers X and Y zero. If the router was off, its screen went dark or said Limit switch, or you tapped Stop, XY_Origin or anything under Tool, or pressed the red button since the last set, X and Y zero are lost. Don’t set them again by eye. Don’t carve on with this lid.</p>
+<p>If the screen still shows the list of files, tap the bent arrow first. Then you see the arrows. Look at the mm button before every arrow. The mm button is above the right arrow on the router’s screen and says how far one tap moves the bit. It goes round 0.1, 1, 10 and 100: at 100mm one tap is 4 inches. Tap it until it says 1mm, and read it before every arrow.</p>
+<p>Use this set only for a lid that has already been sawn off. Look first: User coords, top left, must read X:0.0 Y:0.0, and the front-left corner of the holder must be right under the middle of the bit. From up here your eye can be a little off: 1/16 in (1.5 mm) is fine. Is it more? Then the zero is lost: stop here and don’t carve. Look from the side: the tip must stand higher than the lid, by at least 3/8 in (10 mm). If it is lower, the bit sticks out too far: push it in to 18 mm and tighten it, with the motor still unplugged. Still too low at that length? Set the mm button to 1mm and tap the top right arrow, one tap at a time, only until the tip stands that much above the lid. If the screen says Limit switch, the zeros are lost: stop here.</p>
+<p>The lid stays on its holder as it is. Don’t lift, center or tape it again.</p>
+<p>You checked the room over the lid before the first set. Don’t tap Z up, unless the tip is still too low over the lid with the bit pushed in to 18 mm. The lid is close: set the mm button to 1mm before you lower the bit. Workholding strength is not simulated.</p>
+<p>Don’t use X/Y or Z0 in Tool. They set nothing. X/Y drives the bit to the corner, Z0 drives it straight down. Only XY_Origin and Z_Origin set a zero.</p>
+<p>Set the height: Over the lid, then down to the paper. Set only Z: another bit has another length. Brush the chips off the lid. Now tap the mm button until it says 10mm, never 100mm. With the arrows go to the front-left corner of the lid first, then stay over the lid: don’t cross a clamp. Near the spot use 1mm, then 0.1mm. Tap the mm button until it says 1mm, at the end 0.1mm. Lower the bit with the arrow at the bottom right until it just holds a sheet of paper. Tap Z_Origin. If it says A_Origin there, tap the picture left of the lower right arrow first.</p>
+<p>Set the height: Read the height. Z must now read 0.0. X and Y show how far the bit is from the corner: leave them, and don’t tap XY_Origin again. Set the mm button to 1mm, tap the top right arrow three times and take the paper away.</p>
+<p>Don’t drive there to check: at a stop the router loses the zeros.</p>
+<p>Allow 3/4 in (18 to 19 mm) and no more tip to collet. Grip only the smooth shank with the correct collet. Follow the bit and spindle makers' limits.</p>
+<p>The clamps stay as they are. Don’t loosen or move them. Check by eye that the bit, collet and motor clear them.</p>
+<p>The lid is already cut to size. The short mark moves outside the lid pass through air. Keep that space clear. No trimming follows this carving.</p>
+<p>Keep rotary mode off. Check spindle and controller behavior against your manuals. Don’t take the lid off its holder to test. These programs were checked in software only.</p>
+<p>When the bit is in and Z is set, and before you tap File: On the page with the arrows, look at the button at the bottom left. If it is orange, tap it once so that it turns white. Push the motor’s yellow plug back into the socket marked 775 without pushing the head, then take your hands away.</p>
+<p>Back to the corner. Look at the corner once more. The motor has power again: keep your hands off the bit, and don’t tap the button at the bottom left. Use only the four arrows around XY_Origin. Leave the arrow at the bottom right alone: it drives the bit into the lid. Tap the mm button until it says 10mm, never 100mm. Stay over the lid to its front-left corner. Then set the mm button to 1mm, at the end to 0.1mm, and go on until User coords read X:0.0 Y:0.0. Don’t cross a clamp. The front-left corner of the holder must be right under the middle of the bit. From up here your eye can be a little off: 1/16 in (1.5 mm) is fine. Is it more? Then the head was pushed and the zero is lost: stop here.</p>
+<p>Use guards, eye and hearing protection and dust control. Secure loose clothing. Stay at the machine and know how to stop it. Before every start of a file that cuts: Glasses on, hands clear, one near the red button. The bit must be spinning before it touches the wood. If it isn’t, press the red button. First the bit moves up or down to its start height, clear of the wood, and only then it spins: that is right. If the bit slows down, squeals or smokes, press the red button. Pause stops the moving, but the bit keeps spinning: hands off. Stop asks first, and the bit keeps cutting until you tap Yes. Then the router forgets all three zeros. In danger press the red button. At the end: The bit goes up, drives back to the corner and stays up. When the screen says Printing completed!, tap Yes. If the bit goes down instead, press the red button. After Stop, the red button or a power cut the zeros are lost, even if the screen reads 0.0. First free the bit: turn the red button clockwise until it pops up, go to the page with the arrows, set the mm button to 10mm and tap the top right arrow until the bit is out of the wood. Don’t start a file again on this lid. Don’t tap XY_Origin or anything under Tool, and don’t run the bit up into its top stop: each of them loses the zero. Before you remove work: Wait until the bit stands still. Then pull the router’s plug out of the wall.</p>
+<p>On the router’s screen: Tap File, then the black picture above the name: the name itself does nothing. Read the whole name, files of other sets may be in the list. Leave times at 1. The check mark starts it at once. Follow the numbered order, keeping the same lid, bit and zero for this set. If it says No SD Card, tap the bent arrow, push the card in fully and tap File again. Still nothing? Use the small card that came with the router. If the list is empty, the files must lie loose on the card and not in a folder: copy them again with Lids. Leave the router on until the last file has ended. If, since file 1 started, it was off, its screen said Limit switch, you pressed the red button, or you tapped Stop, XY_Origin, Z_Origin or anything under Tool, don’t start another file: the zeros are lost.</p>
+</section>
+</div>
+<div id="stop"><p id="why">Getting the steps ready…</p></div>
+<script>
+/* Only the kind of job that the code is for. Its second and third number say it. */
+(function(){
+  try{
+    var c=location.hash.slice(1).split('.')[0].replace(/-/g,'+').replace(/_/g,'/'),s=atob(c.slice(0,16)),at=0,i,e
+    function take(){var n=0,by=1,b;do{b=s.charCodeAt(at++);n+=b%128*by;by*=128}while(b>127);return n}
+    if(take()!==1)return
+    take();i=take()
+    var own=(i%2?'held':'')+(i>>1&1?(i%2?'-next':'next'):(i%2?'':'first')),all=document.getElementById('plain').getElementsByTagName('section')
+    if(document.getElementById('plain-'+own))for(i=0;i<all.length;i++)if(all[i].id!=='plain-'+own)all[i].style.display='none'
+  }catch(x){}
+})()
+</script>
+<script>
+// His own photo of the clamped board. He puts four dots on the corners of the
+// wood, and since its size is known the line that the cuts stay inside can be
+// laid onto the photo. The photo stays in the memory of this page.
+const CORNERS=['fl','fr','br','bl']
+// From millimetres on the wood, counted from the front left, to the photo.
+function onto(c,w,h){
+  const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=c,a=x1-x2,b=x3-x2,s=x0-x1+x2-x3,e=y1-y2,f=y3-y2,t=y0-y1+y2-y3,n=a*f-b*e
+  const g=(s*f-b*t)/n,i=(a*t-s*e)/n
+  return (x,y)=>{const u=x/w,v=y/h,q=g*u+i*v+1;return [((x1-x0+g*x1)*u+(x3-x0+i*x3)*v+x0)/q,((y1-y0+g*y1)*u+(y3-y0+i*y3)*v+y0)/q]}
+}
+// Every corner turns the same way, or two dots are mixed up.
+const whole=c=>c.every((p,i)=>{const a=c[(i+1)%4],b=c[(i+2)%4];return (a[0]-p[0])*(b[1]-a[1])-(a[1]-p[1])*(b[0]-a[0])<-1})
+let shot=null
+// The bit comes down at the front-left corner, and the puck lies near it. As
+// in the words of the test cut no clamp is nearer than 2 in, but one of his
+// own steps may put a clamp a little nearer: then the corner ends before it.
+function corner(b){
+  let free=50.8
+  for(const [x,y,turn] of b.clamps){
+    const a=turn*Math.PI/180,X=x+b.w/2,Y=b.h/2-y
+    for(const side of [-12.5,12.5])for(let n=0;n<=10;n++){
+      const u=X+Math.cos(a)*n-Math.sin(a)*side,v=Y-Math.sin(a)*n-Math.cos(a)*side
+      if(u>=0&&v>=0)free=Math.min(free,Math.max(u,v)-2)
+    }
+  }
+  return free
+}
+// Seen from above the board is about as wide and high as it is. One that looks
+// like its own shape on its side lies turned, as far as that can be told.
+function sideways(s){
+  const [a,b,c,e]=s.at,n=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]),r=Math.log((n(a,b)+n(c,e))/(n(b,c)+n(e,a))),w=Math.log(s.bed.w/s.bed.h)
+  return Math.abs(r+w)+.1<Math.abs(r-w)
+}
+function photo(){
+  // It is part of the page: Safari may forget one that is not.
+  const i=$('camera');i.value='';camera=true;i.click()
+}
+function opened(file,bed){
+  const url=URL.createObjectURL(file),im=new Image()
+  im.onerror=()=>{URL.revokeObjectURL(url);shot=null;$('photo').hidden=false;const c=$('shot');c.width=c.height=1;$('turn').hidden=true;$('ask').textContent=d.words.unread;$('care').textContent=''}
+  im.onload=()=>{
+    // Small enough for an older phone, and the full photo is let go.
+    const f=Math.min(1,1800/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas')
+    c.width=Math.round(im.naturalWidth*f);c.height=Math.round(im.naturalHeight*f);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url)
+    $('photo').hidden=false;lay(c,bed)
+  }
+  im.src=url
+}
+// The dots begin where the board would be if he stood well.
+function lay(c,bed){
+  const r=bed.w/bed.h,w=Math.min(c.width*.7,c.height*.7*r),h=w/r,x=c.width/2,y=c.height/2
+  shot={c,bed,at:[[x-w/2,y+h/2],[x+w/2,y+h/2],[x+w/2,y-h/2],[x-w/2,y-h/2]],hold:-1,moved:new Set()};$('turn').hidden=false;frame()
+}
+// A phone held flat often guesses wrong which way is up.
+function turned(){
+  if(!shot)return
+  const a=shot.c,c=document.createElement('canvas');c.width=a.height;c.height=a.width
+  const g=c.getContext('2d');g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(a,0,0);a.width=a.height=1;lay(c,shot.bed)
+}
+function frame(){
+  if(!shot)return
+  const v=$('shotview'),W=v.clientWidth,H=v.clientHeight,dpr=Math.min(devicePixelRatio||1,2.5),c=$('shot')
+  c.width=W*dpr;c.height=H*dpr;shot.f=Math.min((W-28)/shot.c.width,(H-28)/shot.c.height)
+  shot.x=(W-shot.c.width*shot.f)/2;shot.y=(H-shot.c.height*shot.f)/2;shot.dpr=dpr;shot.H=H;draw()
+}
+const seen=p=>[shot.x+p[0]*shot.f,shot.y+p[1]*shot.f]
+function path(g,all,close){g.beginPath();all.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));if(close)g.closePath()}
+function lines(g,put,width){
+  const b=shot.bed,[l,f,r,a]=b.reach,to=onto(shot.at,b.w,b.h),at=(x,y)=>put(to(x,y)),ok=whole(shot.at)
+  g.lineJoin='round'
+  path(g,shot.at.map(put),true);g.lineWidth=width*1.6;g.strokeStyle='rgba(23,23,23,.75)';g.stroke();g.lineWidth=width*.8;g.strokeStyle='#f4f1e8';g.stroke()
+  // No line before every dot has been put somewhere: it would only mislead.
+  if(!ok||shot.moved.size<4)return ok
+  // The strip along the edge is where a clamp may hold the board.
+  // Not at the corner where the zero is.
+  const C=corner(b),area=q=>{q.forEach((p,i)=>{const o=at(p[0],p[1]);i?g.lineTo(o[0],o[1]):g.moveTo(o[0],o[1])});g.closePath()}
+  g.beginPath();area([[0,0],[C,0],[C,C],[0,C]]);g.fillStyle='rgba(255,172,80,.5)';g.fill()
+  g.save();g.beginPath();area([[C,0],[b.w,0],[b.w,b.h],[0,b.h],[0,C],[C,C]]);g.clip()
+  g.beginPath();for(const q of [[[0,0],[b.w,0],[b.w,b.h],[0,b.h]],[[l,f],[l,a],[r,a],[r,f]]])area(q)
+  g.fillStyle='rgba(244,241,232,.3)';g.fill('evenodd');g.restore()
+  path(g,[[l,f],[r,f],[r,a],[l,a]].map(p=>at(p[0],p[1])),true)
+  g.lineWidth=width*2.6;g.strokeStyle='rgba(23,23,23,.8)';g.stroke();g.setLineDash([width*5,width*3.4]);g.lineWidth=width*1.5;g.strokeStyle='#ffac50';g.stroke();g.setLineDash([])
+  // Where the step wants his clamps.
+  for(const [x,y] of b.clamps){const o=at(x+b.w/2,b.h/2-y);g.beginPath();g.arc(o[0],o[1],6.5,0,7);g.fillStyle='#ffac50';g.fill();g.lineWidth=1.8;g.strokeStyle='#171717';g.stroke()}
+  return true
+}
+function draw(){
+  const g=$('shot').getContext('2d'),s=shot,W=$('shotview').clientWidth,H=$('shotview').clientHeight
+  g.setTransform(s.dpr,0,0,s.dpr,0,0);g.clearRect(0,0,W,H);g.drawImage(s.c,s.x,s.y,s.c.width*s.f,s.c.height*s.f)
+  const ok=lines(g,seen,2),all=ok&&s.moved.size===4
+  s.at.forEach((p,i)=>{
+    const [x,y]=seen(p);g.beginPath();g.arc(x,y,i===s.hold?4:10,0,7);g.fillStyle=i?'#f4f1e8':'#ffac50';g.fill();g.lineWidth=2;g.strokeStyle='#171717';g.stroke()
+    // With every dot in place only the corner that stays free has a name.
+    if(s.hold>=0||all&&i)return
+    const t=d.words[!i&&all?'corner':CORNERS[i]];g.font='650 14px system-ui,-apple-system,sans-serif';const w=g.measureText(t).width+16
+    const tx=Math.max(4,Math.min(W-w-4,x-w/2)),ty=i<2?Math.min(H-28,y+16):Math.max(4,y-40)
+    g.fillStyle=i?'#f4f1e8':'#ffac50';g.fillRect(tx,ty,w,24);g.fillStyle='#171717';g.fillText(t,tx+8,ty+17)
+  })
+  // Under the finger: the same place, larger, in the corner away from it.
+  if(s.hold>=0){
+    const p=s.at[s.hold],q=seen(p),R=66,cx=q[0]<W/2?W-R-10:R+10,cy=q[1]<H/2&&H>340?H-R-10:R+10,z=s.f*3.2
+    g.save();g.beginPath();g.arc(cx,cy,R,0,7);g.fillStyle='#171717';g.fill();g.clip()
+    g.drawImage(s.c,cx-p[0]*z,cy-p[1]*z,s.c.width*z,s.c.height*z)
+    path(g,s.at.map(o=>[cx+(o[0]-p[0])*z,cy+(o[1]-p[1])*z]),true);g.lineWidth=1.5;g.strokeStyle='#ffac50';g.stroke()
+    g.restore();g.beginPath();g.arc(cx,cy,R,0,7);g.lineWidth=3;g.strokeStyle='#f4f1e8';g.stroke()
+    g.beginPath();g.moveTo(cx-9,cy);g.lineTo(cx+9,cy);g.moveTo(cx,cy-9);g.lineTo(cx,cy+9);g.lineWidth=1.5;g.strokeStyle='#171717';g.stroke()
+  }
+  // The words change only when the finger is off, since they move the photo.
+  if(s.hold>=0)return
+  $('ask').textContent=!ok?d.words.mixed:all?d.words.ask:d.words.dots
+  $('care').textContent=all?(sideways(s)?d.words.turned+' ':'')+d.words.care:''
+  if($('shotview').clientHeight!==s.H)frame()
+}
+function touch(e){
+  const r=$('shot').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,s=shot
+  if(e.type==='pointerdown'){
+    // One finger at a time: a second one would pull the dot away.
+    if(s.hold>=0)return e.preventDefault()
+    s.id=e.pointerId;let best=70;s.at.forEach((p,i)=>{const q=seen(p),n=Math.hypot(q[0]-x,q[1]-y);if(n<best){best=n;s.hold=i;s.off=[q[0]-x,q[1]-y]}})
+    if(s.hold>=0){try{$('shot').setPointerCapture(e.pointerId)}catch(z){}}
+  }else if(e.pointerId!==s.id)return
+  else if(e.type==='pointermove'){
+    if(s.hold<0)return
+    s.at[s.hold]=[Math.max(0,Math.min(s.c.width,(x+s.off[0]-s.x)/s.f)),Math.max(0,Math.min(s.c.height,(y+s.off[1]-s.y)/s.f))];s.moved.add(s.hold)
+  }else s.hold=-1
+  e.preventDefault();draw()
+}
+function shut(){shot=null;$('photo').hidden=true;const c=$('shot');c.width=c.height=1;camera=false;if(newer)location.reload()}
+function photoReady(){
+  $('camera').onchange=e=>{camera=false;const f=e.target.files[0],s=d.steps[k];if(f&&s.bed)opened(f,s.bed)}
+  for(const t of ['pointerdown','pointermove','pointerup','pointercancel'])$('shot').addEventListener(t,e=>{if(shot)touch(e)})
+  $('again').textContent=d.words.again;$('again').onclick=photo
+  $('turn').textContent=d.words.turn;$('turn').onclick=turned
+  $('done').textContent=d.words.done;$('done').onclick=shut
+  addEventListener('resize',frame)
+}
+'use strict'
+window.begun=true
+const PICS={"bench-01001-b1":"../pics/0623aabbbdde.webp","bench-01001-b2":"../pics/5ca10b0430fd.webp","bench-01001-b3":"../pics/4e108a1d5054.webp","bench-01001-m3":"../pics/b76feb6e709d.webp","bench-01001-s1":"../pics/568844f42938.webp","bench-01001-s2":"../pics/d7b1bdea5592.webp","bench-01001-s3":"../pics/de60b39969b0.webp","bench-01001-t1":"../pics/29197b00bcc7.webp","bench-01001-t2":"../pics/a69d4c7c52da.webp","bench-01001-t3":"../pics/14252150b22d.webp","bench-60000-b1":"../pics/6d3d8a60fa36.webp","bench-60000-b2":"../pics/4b2d9fd6ccad.webp","bench-60000-b3":"../pics/93f814528622.webp","bench-60000-m3":"../pics/cfb35780bd76.webp","bench-60000-s1":"../pics/0ae29fef2334.webp","bench-60000-s2":"../pics/e70bd8a38329.webp","bench-60000-s3":"../pics/5cd6ff3ab911.webp","bench-60000-t1":"../pics/21f8095e24dd.webp","bench-60000-t2":"../pics/ee9ed03cd5a0.webp","bench-60000-t3":"../pics/839e4a76bc97.webp","bench-60000h-b1":"../pics/6c6a1417e44c.webp","bench-60000h-b2":"../pics/c3913a1a7c20.webp","bench-60000h-b3":"../pics/cbd318e74d70.webp","bench-60000h-m3":"../pics/2413b62fadea.webp","bench-60000h-s1":"../pics/dce4eac1fd20.webp","bench-60000h-s2":"../pics/208ca65e9bc8.webp","bench-60000h-s3":"../pics/44f1a4780d77.webp","bench-60000h-t1":"../pics/5b10b1fe7eb8.webp","bench-60000h-t2":"../pics/77dba8e47020.webp","bench-60000h-t3":"../pics/fd4d08bffeb1.webp","bench-60001-b1":"../pics/b090895afe7a.webp","bench-60001-b2":"../pics/9fbf578f5dd6.webp","bench-60001-b3":"../pics/430cd70c58f1.webp","bench-60001-m3":"../pics/2c74672133fe.webp","bench-60001-s1":"../pics/26be288e2ead.webp","bench-60001-s2":"../pics/8fe86de792b6.webp","bench-60001-s3":"../pics/5f4f5f2b1c49.webp","bench-60001-t1":"../pics/4ff7a3dd6e27.webp","bench-60001-t2":"../pics/61afd41301a6.webp","bench-60001-t3":"../pics/d0d0bed708ae.webp","bench-60001h-b1":"../pics/8a4489c90d84.webp","bench-60001h-b2":"../pics/273454100f7c.webp","bench-60001h-b3":"../pics/77b3ca12797d.webp","bench-60001h-m3":"../pics/0058630a9c61.webp","bench-60001h-s1":"../pics/88556b50645c.webp","bench-60001h-s2":"../pics/f0243fdb0372.webp","bench-60001h-s3":"../pics/53542d2d5c63.webp","bench-60001h-t1":"../pics/b5604379bdcb.webp","bench-60001h-t2":"../pics/ee0c845445f1.webp","bench-60001h-t3":"../pics/8acf77f06bab.webp","card-03000":"../pics/3c2c6205d494.webp","card-03000h":"../pics/4a27fcca7118.webp","card-03001":"../pics/3c2c6205d494.webp","card-03001h":"../pics/4a27fcca7118.webp","corner-10000-b1":"../pics/c60470ded3d0.webp","corner-10000-b2":"../pics/029e6c062a96.webp","corner-10000-b3":"../pics/827243bd2291.webp","corner-10000-m3":"../pics/bfe39914ca8b.webp","corner-10000-s1":"../pics/e8a24f1fda48.webp","corner-10000-s2":"../pics/8065e972b63c.webp","corner-10000-s3":"../pics/fab7253e83aa.webp","corner-10000-t1":"../pics/349861ce6656.webp","corner-10000-t2":"../pics/87e28de9f20c.webp","corner-10000-t3":"../pics/a694762efe6f.webp","corner-10000h-b1":"../pics/1899bff9e1a9.webp","corner-10000h-b2":"../pics/2162243210ee.webp","corner-10000h-b3":"../pics/9340c7eb0156.webp","corner-10000h-m3":"../pics/dfb2277e2e12.webp","corner-10000h-s1":"../pics/29050ca4c2cf.webp","corner-10000h-s2":"../pics/ae3831f884fa.webp","corner-10000h-s3":"../pics/c7df0b1b48d6.webp","corner-10000h-t1":"../pics/647cb475d4b4.webp","corner-10000h-t2":"../pics/f77da64af9de.webp","corner-10000h-t3":"../pics/998fc1b5a8bb.webp","corner-160000-b1":"../pics/0b87ce7774c3.webp","corner-160000-b2":"../pics/2804d2c1a081.webp","corner-160000-b3":"../pics/cff53694e8a1.webp","corner-160000-m3":"../pics/62f34faa0741.webp","corner-160000-s1":"../pics/9f5e3ce09ae4.webp","corner-160000-s2":"../pics/f006224c23e7.webp","corner-160000-s3":"../pics/f713f38c70c3.webp","corner-160000-t1":"../pics/fa2401e723cf.webp","corner-160000-t2":"../pics/3dc29de57d60.webp","corner-160000-t3":"../pics/105e9bcda7e4.webp","corner-160000h-b1":"../pics/419d6b59777d.webp","corner-160000h-b2":"../pics/22d1ba398e4f.webp","corner-160000h-b3":"../pics/6ee88e888e18.webp","corner-160000h-m3":"../pics/9b6daf9b0740.webp","corner-160000h-s1":"../pics/6f36b573ccb1.webp","corner-160000h-s2":"../pics/388d17f68f4f.webp","corner-160000h-s3":"../pics/8b564095d3e1.webp","corner-160000h-t1":"../pics/46250fa9de8e.webp","corner-160000h-t2":"../pics/d2bdb58611ad.webp","corner-160000h-t3":"../pics/713a249fac18.webp","corner-160000p-b1":"../pics/2f16c7067bba.webp","corner-160000p-b2":"../pics/e7b0ae502eec.webp","corner-160000p-b3":"../pics/d9e5be482012.webp","corner-160000p-m3":"../pics/9ca8b3202f87.webp","corner-160000p-s1":"../pics/9e96817815f8.webp","corner-160000p-s2":"../pics/e1b756222ca7.webp","corner-160000p-s3":"../pics/2f790d533486.webp","corner-160000p-t1":"../pics/3c07af1a979d.webp","corner-160000p-t2":"../pics/2204f7bdcfb2.webp","corner-160000p-t3":"../pics/2ac5bb7d893a.webp","corner-180000-b1":"../pics/07e400d8dc1e.webp","corner-180000-b2":"../pics/03b05b7605f2.webp","corner-180000-b3":"../pics/e1570fff4a45.webp","corner-180000-m3":"../pics/efd90cbf7d57.webp","corner-180000-s1":"../pics/1624eb5341f8.webp","corner-180000-s2":"../pics/e245807d3998.webp","corner-180000-s3":"../pics/4358d379e28a.webp","corner-180000-t1":"../pics/bb3b7e477fe7.webp","corner-180000-t2":"../pics/7bac95b5d7b7.webp","corner-180000-t3":"../pics/0ba2d02a78c4.webp","corner-60000h-b1":"../pics/d016d1960e2b.webp","corner-60000h-b2":"../pics/f705534c43ab.webp","corner-60000h-b3":"../pics/a788aff643f3.webp","corner-60000h-m3":"../pics/1fb6d1ac4cc1.webp","corner-60000h-s1":"../pics/a41efc8ba925.webp","corner-60000h-s2":"../pics/8f62f585309d.webp","corner-60000h-s3":"../pics/d8f3cd7b4d88.webp","corner-60000h-t1":"../pics/6432f18ea981.webp","corner-60000h-t2":"../pics/f937a8eb0e60.webp","corner-60000h-t3":"../pics/e37493494aab.webp","corner-70000-b1":"../pics/b1d26b6baee9.webp","corner-70000-b2":"../pics/ac6e34b9ae62.webp","corner-70000-b3":"../pics/f3b0c2d25ed2.webp","corner-70000-m3":"../pics/abb2b969ac00.webp","corner-70000-s1":"../pics/6b25293e464d.webp","corner-70000-s2":"../pics/e8a586a394b9.webp","corner-70000-s3":"../pics/94a2695d059e.webp","corner-70000-t1":"../pics/31b225e05f80.webp","corner-70000-t2":"../pics/d3a589d8d795.webp","corner-70000-t3":"../pics/0fca09810e73.webp","cut-110000h-b1":"../pics/987f7bdcd91f.webp","cut-110000h-b2":"../pics/6414bf33c122.webp","cut-110000h-b3":"../pics/5fa6a2cdc20f.webp","cut-110000h-m3":"../pics/25b34d635354.webp","cut-110000h-s1":"../pics/01c097d5d15d.webp","cut-110000h-s2":"../pics/f93cc9af883f.webp","cut-110000h-s3":"../pics/37dd2ad86251.webp","cut-110000h-t1":"../pics/72a89f87c3c7.webp","cut-110000h-t2":"../pics/977c807b6a64.webp","cut-110000h-t3":"../pics/edc43428916e.webp","cut-160000-b1":"../pics/5cc85a86d115.webp","cut-160000-b2":"../pics/909c8bc1cbfb.webp","cut-160000-b3":"../pics/f6b905fa09db.webp","cut-160000-m3":"../pics/fc198b3dec78.webp","cut-160000-s1":"../pics/ceb8acfea15c.webp","cut-160000-s2":"../pics/644ae18b0d34.webp","cut-160000-s3":"../pics/8773663087a5.webp","cut-160000-t1":"../pics/cae8650ba6f6.webp","cut-160000-t2":"../pics/6451b7bc8280.webp","cut-160000-t3":"../pics/76092391ce71.webp","cut-160000h-b1":"../pics/5abac7ebfdc7.webp","cut-160000h-b2":"../pics/b030c5dff232.webp","cut-160000h-b3":"../pics/e7d6adb7ec13.webp","cut-160000h-m3":"../pics/4d23e4693ccc.webp","cut-160000h-s1":"../pics/48ba8312e0f5.webp","cut-160000h-s2":"../pics/10f9c34d5c46.webp","cut-160000h-s3":"../pics/280dadf985b6.webp","cut-160000h-t1":"../pics/cf5063ce10af.webp","cut-160000h-t2":"../pics/f9124fce7543.webp","cut-160000h-t3":"../pics/a6959f0c6bca.webp","cut-160000p-b1":"../pics/3a7a5fcffa34.webp","cut-160000p-b2":"../pics/8ca162a51423.webp","cut-160000p-b3":"../pics/72d5851d2a1c.webp","cut-160000p-m3":"../pics/46f2ff432d22.webp","cut-160000p-s1":"../pics/eb4542cf1aab.webp","cut-160000p-s2":"../pics/476b5f5062f5.webp","cut-160000p-s3":"../pics/666a98a787cb.webp","cut-160000p-t1":"../pics/7dd2bad77c8b.webp","cut-160000p-t2":"../pics/5c154551221f.webp","cut-160000p-t3":"../pics/d2a546458a52.webp","cut-30010h-b1":"../pics/f47d9cd6395e.webp","cut-30010h-b2":"../pics/a43622e695b9.webp","cut-30010h-b3":"../pics/77b78203800d.webp","cut-30010h-m3":"../pics/fb52e602bca0.webp","cut-30010h-s1":"../pics/496168bafeda.webp","cut-30010h-s2":"../pics/e93af53678b1.webp","cut-30010h-s3":"../pics/eb3cc026dc8d.webp","cut-30010h-t1":"../pics/269abac9c404.webp","cut-30010h-t2":"../pics/2c382917e6ed.webp","cut-30010h-t3":"../pics/9a7fb3775094.webp","cut-50000-b1":"../pics/22ac307f89db.webp","cut-50000-b2":"../pics/06f8eeb6e08a.webp","cut-50000-b3":"../pics/c76891f2186e.webp","cut-50000-m3":"../pics/41016942a256.webp","cut-50000-s1":"../pics/fb49ed92f255.webp","cut-50000-s2":"../pics/339815ca3e55.webp","cut-50000-s3":"../pics/d488ef5447ae.webp","cut-50000-t1":"../pics/90c249055d9f.webp","cut-50000-t2":"../pics/97450406cbe0.webp","cut-50000-t3":"../pics/17a58834e648.webp","cut-50000h-b1":"../pics/8cee8736aa54.webp","cut-50000h-b2":"../pics/809ce0812090.webp","cut-50000h-b3":"../pics/f59fc73f4570.webp","cut-50000h-m3":"../pics/0aebfd41a424.webp","cut-50000h-s1":"../pics/1d47723d2006.webp","cut-50000h-s2":"../pics/de97d9728623.webp","cut-50000h-s3":"../pics/084eb709cd57.webp","cut-50000h-t1":"../pics/dc761a062ffb.webp","cut-50000h-t2":"../pics/e6f86a0cd940.webp","cut-50000h-t3":"../pics/c7f9173bc7d5.webp","cut-60001-b1":"../pics/41e54d789884.webp","cut-60001-b2":"../pics/fe727ff0bdbb.webp","cut-60001-b3":"../pics/ea17c451b31c.webp","cut-60001-m3":"../pics/53f50998301f.webp","cut-60001-s1":"../pics/8c1bc9ff3d42.webp","cut-60001-s2":"../pics/3880672966c9.webp","cut-60001-s3":"../pics/ebaa05649558.webp","cut-60001-t1":"../pics/47c8af516ea9.webp","cut-60001-t2":"../pics/5dd5cb50f782.webp","cut-60001-t3":"../pics/b4ef92a2bb7f.webp","cut-60010h-b1":"../pics/d7674ddef786.webp","cut-60010h-b2":"../pics/612dd6c4d300.webp","cut-60010h-b3":"../pics/a86ce5078895.webp","cut-60010h-m3":"../pics/a972b924a3ed.webp","cut-60010h-s1":"../pics/802de1f07614.webp","cut-60010h-s2":"../pics/60b8d0912180.webp","cut-60010h-s3":"../pics/7e2389274c16.webp","cut-60010h-t1":"../pics/b2daac95f373.webp","cut-60010h-t2":"../pics/c81ab272e586.webp","cut-60010h-t3":"../pics/f8940329e6ab.webp","laptop-01000":"../pics/fbb6c90cf5d3.webp","laptop-01000h":"../pics/3b28b27f7a50.webp","motor-00010-b1":"../pics/f02e14720876.webp","motor-00010-b2":"../pics/f02e14720876.webp","motor-00010-b3":"../pics/f02e14720876.webp","motor-00010-m3":"../pics/f02e14720876.webp","motor-00010-s1":"../pics/f02e14720876.webp","motor-00010-s2":"../pics/f02e14720876.webp","motor-00010-s3":"../pics/f02e14720876.webp","motor-00010-t1":"../pics/f02e14720876.webp","motor-00010-t2":"../pics/f02e14720876.webp","motor-00010-t3":"../pics/f02e14720876.webp","motor-00010h-b1":"../pics/206281c8939f.webp","motor-00010h-b2":"../pics/206281c8939f.webp","motor-00010h-b3":"../pics/206281c8939f.webp","motor-00010h-m3":"../pics/206281c8939f.webp","motor-00010h-s1":"../pics/206281c8939f.webp","motor-00010h-s2":"../pics/206281c8939f.webp","motor-00010h-s3":"../pics/206281c8939f.webp","motor-00010h-t1":"../pics/206281c8939f.webp","motor-00010h-t2":"../pics/206281c8939f.webp","motor-00010h-t3":"../pics/206281c8939f.webp","motor-140000-b1":"../pics/d9a3c3a5c662.webp","motor-140000-b2":"../pics/d9a3c3a5c662.webp","motor-140000-b3":"../pics/d9a3c3a5c662.webp","motor-140000-m3":"../pics/d9a3c3a5c662.webp","motor-140000-s1":"../pics/d9a3c3a5c662.webp","motor-140000-s2":"../pics/d9a3c3a5c662.webp","motor-140000-s3":"../pics/d9a3c3a5c662.webp","motor-140000-t1":"../pics/d9a3c3a5c662.webp","motor-140000-t2":"../pics/d9a3c3a5c662.webp","motor-140000-t3":"../pics/d9a3c3a5c662.webp","motor-150000-b1":"../pics/09bf4a67062e.webp","motor-150000-b2":"../pics/09bf4a67062e.webp","motor-150000-b3":"../pics/09bf4a67062e.webp","motor-150000-m3":"../pics/09bf4a67062e.webp","motor-150000-s1":"../pics/09bf4a67062e.webp","motor-150000-s2":"../pics/09bf4a67062e.webp","motor-150000-s3":"../pics/09bf4a67062e.webp","motor-150000-t1":"../pics/09bf4a67062e.webp","motor-150000-t2":"../pics/09bf4a67062e.webp","motor-150000-t3":"../pics/09bf4a67062e.webp","motor-150000h-b1":"../pics/a3e698872e8a.webp","motor-150000h-b2":"../pics/a3e698872e8a.webp","motor-150000h-b3":"../pics/a3e698872e8a.webp","motor-150000h-m3":"../pics/a3e698872e8a.webp","motor-150000h-s1":"../pics/a3e698872e8a.webp","motor-150000h-s2":"../pics/a3e698872e8a.webp","motor-150000h-s3":"../pics/a3e698872e8a.webp","motor-150000h-t1":"../pics/a3e698872e8a.webp","motor-150000h-t2":"../pics/a3e698872e8a.webp","motor-150000h-t3":"../pics/a3e698872e8a.webp","motor-60010h-b1":"../pics/d74c51adc8d0.webp","motor-60010h-b2":"../pics/d74c51adc8d0.webp","motor-60010h-b3":"../pics/d74c51adc8d0.webp","motor-60010h-m3":"../pics/d74c51adc8d0.webp","motor-60010h-s1":"../pics/d74c51adc8d0.webp","motor-60010h-s2":"../pics/d74c51adc8d0.webp","motor-60010h-s3":"../pics/d74c51adc8d0.webp","motor-60010h-t1":"../pics/d74c51adc8d0.webp","motor-60010h-t2":"../pics/d74c51adc8d0.webp","motor-60010h-t3":"../pics/d74c51adc8d0.webp","motor-70010-b1":"../pics/d217bd63cfe4.webp","motor-70010-b2":"../pics/d217bd63cfe4.webp","motor-70010-b3":"../pics/d217bd63cfe4.webp","motor-70010-m3":"../pics/d217bd63cfe4.webp","motor-70010-s1":"../pics/d217bd63cfe4.webp","motor-70010-s2":"../pics/d217bd63cfe4.webp","motor-70010-s3":"../pics/d217bd63cfe4.webp","motor-70010-t1":"../pics/d217bd63cfe4.webp","motor-70010-t2":"../pics/d217bd63cfe4.webp","motor-70010-t3":"../pics/d217bd63cfe4.webp","plug-00000":"../pics/a5870b6055f5.webp","plug-00000h":"../pics/f90ef5aea604.webp","plug-00001":"../pics/a5870b6055f5.webp","plug-00001h":"../pics/f90ef5aea604.webp","ports-01000":"../pics/837a335d1908.webp","ports-01000h":"../pics/69db5f01ccb3.webp","puck-130100-b1":"../pics/a0db401d63ed.webp","puck-130100-b2":"../pics/14eaabe0f78d.webp","puck-130100-b3":"../pics/2f4e3ed8512e.webp","puck-130100-m3":"../pics/d5e462e872b9.webp","puck-130100-s1":"../pics/db2c7d3d7c1d.webp","puck-130100-s2":"../pics/0a35123f26aa.webp","puck-130100-s3":"../pics/605185c37921.webp","puck-130100-t1":"../pics/1b45a62750f3.webp","puck-130100-t2":"../pics/7c99c9b8ae6a.webp","puck-130100-t3":"../pics/4a94a37bd082.webp","puck-140100-b1":"../pics/835534bd563e.webp","puck-140100-b2":"../pics/211a1f77f3c3.webp","puck-140100-b3":"../pics/e94e7f72c458.webp","puck-140100-m3":"../pics/ce1193f5d1de.webp","puck-140100-s1":"../pics/bda5ba31d2c6.webp","puck-140100-s2":"../pics/eb5491818dbc.webp","puck-140100-s3":"../pics/b7245fbe2f8a.webp","puck-140100-t1":"../pics/6a95d1054107.webp","puck-140100-t2":"../pics/80ed4874f67e.webp","puck-140100-t3":"../pics/f72584f3f4a5.webp","screen-00000":"../pics/be2dc75a60b3.webp","screen-00000h":"../pics/65240243066a.webp","side-00000":"../pics/edd28dca2ac4.webp","side-00000h":"../pics/5d7aecf276ef.webp","slot-02000":"../pics/d7fd7ac42a09.webp","slot-02000h":"../pics/8c2ede67a624.webp","slot-02001":"../pics/c0b3d2914758.webp","slot-02001h":"../pics/d732c26042b7.webp","socket-130110-b1":"../pics/b1669d64f8ce.webp","socket-130110-b2":"../pics/b1669d64f8ce.webp","socket-130110-b3":"../pics/b1669d64f8ce.webp","socket-130110-m3":"../pics/b1669d64f8ce.webp","socket-130110-s1":"../pics/b1669d64f8ce.webp","socket-130110-s2":"../pics/b1669d64f8ce.webp","socket-130110-s3":"../pics/b1669d64f8ce.webp","socket-130110-t1":"../pics/b1669d64f8ce.webp","socket-130110-t2":"../pics/b1669d64f8ce.webp","socket-130110-t3":"../pics/b1669d64f8ce.webp","stop-00000":"../pics/ba2a428019ff.webp","stop-00000h":"../pics/17e7b9206ea8.webp","touch-40000h-b1":"../pics/c2354c6d3890.webp","touch-40000h-b2":"../pics/521f8831f6bd.webp","touch-40000h-b3":"../pics/b26d1b5d5b9c.webp","touch-40000h-m3":"../pics/4c83fd4ecea6.webp","touch-40000h-s1":"../pics/60658275f95b.webp","touch-40000h-s2":"../pics/48a32fa9824a.webp","touch-40000h-s3":"../pics/f6f36afd14bf.webp","touch-40000h-t1":"../pics/1cffc7c63603.webp","touch-40000h-t2":"../pics/cc0642214c57.webp","touch-40000h-t3":"../pics/af545c8d0538.webp","touch-90000-b1":"../pics/429096b9fb25.webp","touch-90000-b2":"../pics/7da90463e90a.webp","touch-90000-b3":"../pics/278fcdc0ee7e.webp","touch-90000-m3":"../pics/823dc1aa44d1.webp","touch-90000-s1":"../pics/2edaa033b2fd.webp","touch-90000-s2":"../pics/b31101ea5d26.webp","touch-90000-s3":"../pics/a282007237ec.webp","touch-90000-t1":"../pics/5323014555f9.webp","touch-90000-t2":"../pics/5e72506de54c.webp","touch-90000-t3":"../pics/2e9102e1454d.webp","tray4-b1-up":"../pics/13a060dd20c6.webp","tray4-b1":"../pics/a91b9cca5b77.webp","tray4-b2-up":"../pics/486e62d5cbde.webp","tray4-b2":"../pics/8b75c6a59095.webp","tray4-b3-up":"../pics/8fc5a7ab8242.webp","tray4-b3":"../pics/4dc0b9447eaa.webp","tray4-m3-up":"../pics/e7af3ef7cb16.webp","tray4-m3":"../pics/6763293a1395.webp","tray4-none":"../pics/756e86e7e12d.webp","tray4-s1-up":"../pics/ce71f112fe66.webp","tray4-s1":"../pics/fd50ac789de8.webp","tray4-s2-up":"../pics/9abe7905b91f.webp","tray4-s2":"../pics/51488bee6f6f.webp","tray4-s3-up":"../pics/d4bc127246e9.webp","tray4-s3":"../pics/193668df54b4.webp","tray4-t1-up":"../pics/dcf42f9a4a37.webp","tray4-t1":"../pics/d557d6263d2b.webp","tray4-t2-up":"../pics/35d7168b49dd.webp","tray4-t2":"../pics/53cb4e547f9b.webp","tray4-t3-up":"../pics/b60fc49c981d.webp","tray4-t3":"../pics/6f1f7fb93800.webp","tray5-b1-up":"../pics/ce5776518d29.webp","tray5-b1":"../pics/5d79788a740c.webp","tray5-b2-up":"../pics/916a07c9b85b.webp","tray5-b2":"../pics/a245fe71d633.webp","tray5-b3-up":"../pics/e0f6dec9ba10.webp","tray5-b3":"../pics/11996b9e96dd.webp","tray5-m3-up":"../pics/c88c4d7dadef.webp","tray5-m3":"../pics/32d42fda93ee.webp","tray5-none":"../pics/130d006bff0b.webp","tray5-s1-up":"../pics/bf082ba022f1.webp","tray5-s1":"../pics/48d2d8fa4c57.webp","tray5-s2-up":"../pics/763f9deb2400.webp","tray5-s2":"../pics/b59dc7e567dd.webp","tray5-s3-up":"../pics/c5cfa9653487.webp","tray5-s3":"../pics/841ef912c4cb.webp","tray5-t1-up":"../pics/c0a58cd2d7d9.webp","tray5-t1":"../pics/b555aef0e702.webp","tray5-t2-up":"../pics/70d5763f464a.webp","tray5-t2":"../pics/aa184141767d.webp","tray5-t3-up":"../pics/0e9ea4a0fd4d.webp","tray5-t3":"../pics/19845c63e2fc.webp","tray6-b1-up":"../pics/86d4980e5b03.webp","tray6-b1":"../pics/fcfaefd6bae6.webp","tray6-b2-up":"../pics/6c8f09aff6f1.webp","tray6-b2":"../pics/f384ff41f813.webp","tray6-b3-up":"../pics/8c26d33ff71f.webp","tray6-b3":"../pics/6589718f4548.webp","tray6-m3-up":"../pics/553086e03a2f.webp","tray6-m3":"../pics/05302c90640d.webp","tray6-none":"../pics/d207f8fa06c8.webp","tray6-s1-up":"../pics/66ae15afa424.webp","tray6-s1":"../pics/959b8e50f2c5.webp","tray6-s2-up":"../pics/4368904810c2.webp","tray6-s2":"../pics/778c4ef2f274.webp","tray6-s3-up":"../pics/b712be6fdb2e.webp","tray6-s3":"../pics/a946f249e9b2.webp","tray6-t1-up":"../pics/f98506c4f761.webp","tray6-t1":"../pics/5e94b8e68bbc.webp","tray6-t2-up":"../pics/7b159ad6da79.webp","tray6-t2":"../pics/b03f597823cd.webp","tray6-t3-up":"../pics/af9023e73666.webp","tray6-t3":"../pics/c7c723d7ee9f.webp","tray7-b1-up":"../pics/9304439a6140.webp","tray7-b1":"../pics/9d05703f82cc.webp","tray7-b2-up":"../pics/4bbdbb33c6e9.webp","tray7-b2":"../pics/663f3bd75ac9.webp","tray7-b3-up":"../pics/2213d88232f3.webp","tray7-b3":"../pics/bbbe88659e37.webp","tray7-m3-up":"../pics/6bbce706c93b.webp","tray7-m3":"../pics/bb022ea1feca.webp","tray7-none":"../pics/f9e2a6a998fe.webp","tray7-s1-up":"../pics/299a2bfa9974.webp","tray7-s1":"../pics/64f0a69f0f4b.webp","tray7-s2-up":"../pics/ff3837aeaafb.webp","tray7-s2":"../pics/9da660cda651.webp","tray7-s3-up":"../pics/b791deccbed7.webp","tray7-s3":"../pics/f9008b2a74d5.webp","tray7-t1-up":"../pics/351e61c4db37.webp","tray7-t1":"../pics/77cec8a8caac.webp","tray7-t2-up":"../pics/cf5b8d3f2d41.webp","tray7-t2":"../pics/d571063f6b56.webp","tray7-t3-up":"../pics/463bd8e3a942.webp","tray7-t3":"../pics/694931901f62.webp","tray8-b1-up":"../pics/53f396b6c1e2.webp","tray8-b1":"../pics/549716ab0a91.webp","tray8-b2-up":"../pics/d37ed6863310.webp","tray8-b2":"../pics/b6392b99ad53.webp","tray8-b3-up":"../pics/10af22006611.webp","tray8-b3":"../pics/0404a40512f7.webp","tray8-m3-up":"../pics/cd4555345dc3.webp","tray8-m3":"../pics/5724902c7927.webp","tray8-none":"../pics/abf5b85cd5c4.webp","tray8-s1-up":"../pics/c36e63182b9c.webp","tray8-s1":"../pics/024c7905a8b7.webp","tray8-s2-up":"../pics/3cb529320b66.webp","tray8-s2":"../pics/c160a02b58d8.webp","tray8-s3-up":"../pics/195579dd969b.webp","tray8-s3":"../pics/08ab59bbbeb4.webp","tray8-t1-up":"../pics/5bdb899b9cbc.webp","tray8-t1":"../pics/1d68d0fa1027.webp","tray8-t2-up":"../pics/d77237e418ca.webp","tray8-t2":"../pics/8c8fd57557f6.webp","tray8-t3-up":"../pics/f4e1cce2a843.webp","tray8-t3":"../pics/ec98681bee72.webp"},BED={"bed":"../pics/bc40c7e2ced9.webp","size":2000,"scale":2.0,"x":150.0,"y":200.0,"margin":62.0,"boards":{"base-12.7":"../pics/3210a91e53e5.webp","base-19":"../pics/cd197fa7e96c.webp","base-25.4":"../pics/f96c8ba9ff8a.webp","base-9.5":"../pics/c2482e40a12d.webp","basswood-12.7t":"../pics/afd3446d320c.webp","basswood-12.7":"../pics/c4f27a10a4b4.webp","basswood-19t":"../pics/60e5599a9055.webp","basswood-19":"../pics/504a81b2672c.webp","basswood-25.4t":"../pics/4ac85a6b6b20.webp","basswood-25.4":"../pics/323fdceb529c.webp","basswood-9.5t":"../pics/f1053e879028.webp","basswood-9.5":"../pics/fed57ce2a175.webp","cedar-12.7t":"../pics/48f99d8850ce.webp","cedar-12.7":"../pics/44d332f816a0.webp","cedar-19t":"../pics/1387eb8073a6.webp","cedar-19":"../pics/2db8f26fd068.webp","cedar-25.4t":"../pics/fd5fd0d455bd.webp","cedar-25.4":"../pics/ae52f51ea38f.webp","cedar-9.5t":"../pics/8eba6ece8174.webp","cedar-9.5":"../pics/4d70d73b0664.webp","cherry-12.7t":"../pics/322e89a4a67b.webp","cherry-12.7":"../pics/0a6c75a2f0d7.webp","cherry-19t":"../pics/f7af79e2ce47.webp","cherry-19":"../pics/7b61b368c4a4.webp","cherry-25.4t":"../pics/8139a19617e1.webp","cherry-25.4":"../pics/f60aeaec2dde.webp","cherry-9.5t":"../pics/0cf4d1598728.webp","cherry-9.5":"../pics/de4e7a0081ce.webp","mahogany-12.7t":"../pics/609edc4e1e90.webp","mahogany-12.7":"../pics/496a987c2955.webp","mahogany-19t":"../pics/73f843409f32.webp","mahogany-19":"../pics/d4cf3c03fd0a.webp","mahogany-25.4t":"../pics/db6196fd6e73.webp","mahogany-25.4":"../pics/e98131be1c43.webp","mahogany-9.5t":"../pics/1be3de80f5c7.webp","mahogany-9.5":"../pics/79ac4ffb0a88.webp","maple-12.7t":"../pics/9a9868c0b007.webp","maple-12.7":"../pics/648f695b0fba.webp","maple-19t":"../pics/4524bd1d2f19.webp","maple-19":"../pics/8e8e31655e50.webp","maple-25.4t":"../pics/78ce3fd33295.webp","maple-25.4":"../pics/de3572eed319.webp","maple-9.5t":"../pics/c87ce90f62b6.webp","maple-9.5":"../pics/aafede568019.webp","oak-12.7t":"../pics/4997f230bcbb.webp","oak-12.7":"../pics/463e2045eb9e.webp","oak-19t":"../pics/854d4caf4d4c.webp","oak-19":"../pics/2cf4fee50b40.webp","oak-25.4t":"../pics/dcba362e4e93.webp","oak-25.4":"../pics/4357cb99ee2e.webp","oak-9.5t":"../pics/d9b8dc00cb85.webp","oak-9.5":"../pics/636c93db1634.webp","pine-12.7t":"../pics/ab6ddbb15a97.webp","pine-12.7":"../pics/6cc21e56595c.webp","pine-19t":"../pics/be7b584f3e54.webp","pine-19":"../pics/aed23517eda8.webp","pine-25.4t":"../pics/62699c035633.webp","pine-25.4":"../pics/4fcaa2aa6346.webp","pine-9.5t":"../pics/397a850fa617.webp","pine-9.5":"../pics/c8a10dc513a9.webp","poplar-12.7t":"../pics/aa78f4636da6.webp","poplar-12.7":"../pics/fe2ff1b0dd24.webp","poplar-19t":"../pics/ec41b692df8d.webp","poplar-19":"../pics/ed163e9d824e.webp","poplar-25.4t":"../pics/bcc50558b6bf.webp","poplar-25.4":"../pics/f5bf9bbb0538.webp","poplar-9.5t":"../pics/88150ce537e7.webp","poplar-9.5":"../pics/1a71844c4e1f.webp","walnut-12.7t":"../pics/b033a7f69e36.webp","walnut-12.7":"../pics/c03c8a26758c.webp","walnut-19t":"../pics/7cf67bf8b56b.webp","walnut-19":"../pics/bfa2e0cf3de8.webp","walnut-25.4t":"../pics/68c3375f0571.webp","walnut-25.4":"../pics/2d186c284ede.webp","walnut-9.5t":"../pics/1c693deadbcf.webp","walnut-9.5":"../pics/e0c5ff7f9fa8.webp"},"clamps":{"12.7":{"12":{"file":"../pics/6a8dbc8ebfcf.webp","at":[[0,0,200,73,0.3,40.0],[204,0,183,142,28.0,1.3],[391,0,246,60,155.7,32.0],[641,0,183,146,28.0,145.7]]},"16":{"file":"../pics/c8ab7a16475a.webp","at":[[0,0,200,73,0.3,40.0],[204,0,183,142,28.0,1.3],[391,0,238,60,155.7,32.0],[633,0,183,146,28.0,145.7]]},"20":{"file":"../pics/e9a4a07dacb5.webp","at":[[0,0,200,73,0.3,40.0],[204,0,183,142,28.0,1.3],[391,0,231,60,155.7,32.0],[626,0,183,146,28.0,145.7]]},"24":{"file":"../pics/6888d309cfca.webp","at":[[0,0,200,73,0.3,40.0],[204,0,183,142,28.0,1.3],[391,0,223,60,155.7,32.0],[618,0,183,146,28.0,145.7]]},"28":{"file":"../pics/a89ecadf4dca.webp","at":[[0,0,200,73,0.3,40.0],[204,0,183,142,28.0,1.3],[391,0,215,60,155.7,32.0],[610,0,183,146,28.0,145.7]]},"32":{"file":"../pics/ebe00ca0492e.webp","at":[[0,0,200,73,0.3,40.0],[204,0,183,142,28.0,1.3],[391,0,206,59,155.7,31.0],[601,0,183,146,28.0,145.7]]},"36":{"file":"../pics/211437bc9fc7.webp","at":[[0,0,200,74,0.3,41.0],[204,0,183,142,28.0,1.3],[391,0,198,59,155.7,31.0],[593,0,183,146,28.0,145.7]]},"40":{"file":"../pics/039b4746533b.webp","at":[[0,0,200,74,0.3,41.0],[204,0,183,142,28.0,1.3],[391,0,191,60,155.7,32.0],[586,0,183,146,28.0,145.7]]},"44":{"file":"../pics/1ec6a39372b5.webp","at":[[0,0,200,74,0.3,40.0],[204,0,183,142,28.0,1.3],[391,0,183,64,155.7,36.0],[578,0,183,146,28.0,145.7]]}},"19":{"12":{"file":"../pics/d2f0bad9921e.webp","at":[[0,0,200,79,0.3,41.0],[204,0,183,142,28.0,1.3],[391,0,230,62,156.7,34.0],[625,0,183,148,28.0,147.7]]},"16":{"file":"../pics/5644b822aa73.webp","at":[[0,0,200,80,0.3,42.0],[204,0,183,142,28.0,1.3],[391,0,221,62,156.7,34.0],[616,0,183,148,28.0,147.7]]},"20":{"file":"../pics/87025e56ec8e.webp","at":[[0,0,200,84,0.3,46.0],[204,0,183,142,28.0,1.3],[391,0,214,62,156.7,34.0],[609,0,183,148,28.0,147.7]]},"24":{"file":"../pics/17d431aea69d.webp","at":[[0,0,200,84,0.3,46.0],[204,0,183,142,28.0,1.3],[391,0,206,62,156.7,34.0],[601,0,183,148,28.0,147.7]]},"28":{"file":"../pics/2c5e87830f46.webp","at":[[0,0,200,80,0.3,42.0],[204,0,183,142,28.0,1.3],[391,0,198,62,156.7,34.0],[593,0,183,148,28.0,147.7]]},"32":{"file":"../pics/61b76c8135a0.webp","at":[[0,0,200,80,0.3,42.0],[204,0,183,142,28.0,1.3],[391,0,189,62,156.7,34.0],[584,0,183,148,28.0,147.7]]},"36":{"file":"../pics/ca268828e5fb.webp","at":[[0,0,200,84,0.3,46.0],[204,0,183,142,28.0,1.3],[391,0,182,62,156.7,34.0],[577,0,183,148,28.0,147.7]]},"40":{"file":"../pics/ffe5fd3fb26e.webp","at":[[0,0,200,79,0.3,42.0],[204,0,183,142,28.0,1.3],[391,0,174,62,156.7,34.0],[569,0,183,148,28.0,147.7]]},"44":{"file":"../pics/fa5efdd56d94.webp","at":[[0,0,200,80,0.3,42.0],[204,0,183,142,28.0,1.3],[391,0,167,62,156.7,34.0],[562,0,183,148,28.0,147.7]]}},"25.4":{"12":{"file":"../pics/229db58bb4c3.webp","at":[[0,0,200,88,0.3,45.0],[204,0,183,142,28.0,1.3],[391,0,213,64,157.7,36.0],[608,0,183,151,28.0,150.7]]},"16":{"file":"../pics/caf93e9a95dd.webp","at":[[0,0,200,88,0.3,45.0],[204,0,183,142,28.0,1.3],[391,0,205,64,157.7,36.0],[600,0,183,151,28.0,150.7]]},"20":{"file":"../pics/6fb08abb356d.webp","at":[[0,0,200,87,0.3,45.0],[204,0,183,142,28.0,1.3],[391,0,198,64,157.7,36.0],[593,0,183,151,28.0,150.7]]},"24":{"file":"../pics/3f0b6eb5ac8d.webp","at":[[0,0,200,87,0.3,45.0],[204,0,183,142,28.0,1.3],[391,0,189,64,157.7,36.0],[584,0,183,151,28.0,150.7]]},"28":{"file":"../pics/2e47e1f5e285.webp","at":[[0,0,200,88,0.3,46.0],[204,0,183,142,28.0,1.3],[391,0,181,64,157.7,36.0],[576,0,183,151,28.0,150.7]]},"32":{"file":"../pics/4178cb80c2bd.webp","at":[[0,0,200,87,0.3,45.0],[204,0,183,142,28.0,1.3],[391,0,173,64,157.7,36.0],[568,0,183,151,28.0,150.7]]},"36":{"file":"../pics/74ef2db1a096.webp","at":[[0,0,200,89,0.3,46.0],[204,0,183,142,28.0,1.3],[391,0,167,64,157.7,36.0],[562,0,183,151,28.0,150.7]]},"40":{"file":"../pics/d429f8e92ef3.webp","at":[[0,0,200,89,0.3,46.0],[204,0,183,142,28.0,1.3],[391,0,167,64,157.7,36.0],[562,0,183,151,28.0,150.7]]},"44":{"file":"../pics/1380f9e263e0.webp","at":[[0,0,200,89,0.3,47.0],[204,0,183,142,28.0,1.3],[391,0,167,64,157.7,36.0],[562,0,183,151,28.0,150.7]]}},"9.5":{"12":{"file":"../pics/a1398e80affc.webp","at":[[0,0,200,71,0.3,39.0],[204,0,183,142,28.0,1.3],[391,0,254,60,153.7,32.0],[649,0,183,145,28.0,144.7]]},"16":{"file":"../pics/6d7bf6780f75.webp","at":[[0,0,200,70,0.3,39.0],[204,0,183,142,28.0,1.3],[391,0,245,60,153.7,32.0],[640,0,183,145,28.0,144.7]]},"20":{"file":"../pics/567c2f12439a.webp","at":[[0,0,200,70,0.3,39.0],[204,0,183,142,28.0,1.3],[391,0,238,60,153.7,32.0],[633,0,183,145,28.0,144.7]]},"24":{"file":"../pics/465c93939f08.webp","at":[[0,0,200,71,0.3,39.0],[204,0,183,142,28.0,1.3],[391,0,230,59,153.7,31.0],[625,0,183,145,28.0,144.7]]},"28":{"file":"../pics/d07580045774.webp","at":[[0,0,200,70,0.3,38.0],[204,0,183,142,28.0,1.3],[391,0,221,59,153.7,31.0],[616,0,183,145,28.0,144.7]]},"32":{"file":"../pics/0266e493b126.webp","at":[[0,0,200,72,0.3,39.0],[204,0,183,142,28.0,1.3],[391,0,214,58,154.7,30.0],[609,0,183,145,28.0,144.7]]},"36":{"file":"../pics/70b8321e6277.webp","at":[[0,0,200,71,0.3,39.0],[204,0,183,142,28.0,1.3],[391,0,205,59,153.7,31.0],[600,0,183,145,28.0,144.7]]},"40":{"file":"../pics/5d11c6d9ca82.webp","at":[[0,0,200,73,0.3,41.0],[204,0,183,142,28.0,1.3],[391,0,198,62,153.7,34.0],[593,0,183,145,28.0,144.7]]},"44":{"file":"../pics/6393fee13f8a.webp","at":[[0,0,200,73,0.3,41.0],[204,0,183,142,28.0,1.3],[391,0,190,64,153.7,36.0],[585,0,183,145,28.0,144.7]]}}}}
+const $=id=>document.getElementById(id)
+// After the dot: the step he was on when he scanned it.
+const [code,from='0']=location.hash.slice(1).trim().split('.')
+const DAY=5e7,HOUR=36e5
+// runs: when each file started, as far as he has said so here. before: the
+// time that a new start took the place of. ran: a file that cuts may have
+// started on this board. power: the motor has its plug again.
+let box,at,room=1048576,d,k=0,faces,noletters=false,runs={},before={},paper='k',ran=0,power=0
+const halt=s=>{$('why').textContent=s;$('stop').hidden=false}
+// Where he is in the steps, and how it is kept.
+// The name of the first file says which job it is: the code of the same job
+// changes when its files go onto the card. The step is known by its title and
+// its file, because then the list changes too.
+const KEY=()=>'lids-walk '+location.pathname.split('/').slice(-2)[0]+' '+d.files[0].name
+// A step in the link counts once. used: those that have counted.
+const LINK=code.slice(-8)+'.'+from
+let used=[],wrote=0,marked=0,asking=false
+const kept=()=>{try{return JSON.parse(localStorage.getItem(KEY())||'null')}catch(e){return null}}
+// In this tab, and not long ago: a reload asks him nothing.
+function mark(){if(asking||!d)return;marked=Date.now();try{sessionStorage.setItem('lids-tab',JSON.stringify([KEY(),marked]))}catch(e){}}
+const here=()=>{try{const [job,t]=JSON.parse(sessionStorage.getItem('lids-tab'));return job===KEY()&&Date.now()-t<HOUR}catch(e){return false}}
+function keep(){
+  if(asking)return
+  const s=d.steps[k];wrote=Date.now()
+  try{localStorage.setItem(KEY(),JSON.stringify({k,title:s.title,file:s.file,runs,before,paper:d.paper?'p':'r',ran,power,used,t:wrote}))}catch(e){}
+  mark()
+}
+function begin(){k=0;runs={};before={};ran=power=0;stepped=-1;if(paper!=='k'){paper='k';read()}}
+// Puts him where he was. false: that step is not in this list.
+function take(o){
+  runs=o.runs||{};before=o.before||{};ran=o.ran;power=o.power;wrote=o.t;stepped=-1
+  if(d.paper!==+(o.paper==='p')){paper=o.paper;read()}
+  const fits=i=>d.steps[i]&&d.steps[i].title===o.title&&d.steps[i].file===o.file
+  let n=-1;for(let i=0;i<d.steps.length;i++)if(fits(i)&&(n<0||Math.abs(i-o.k)<Math.abs(n-o.k)))n=i
+  if(n<0){begin();return false}
+  k=n;return true
+}
+// Opened or scanned. true: he has to say first whether it is the same board.
+function whereNow(){
+  const o=kept(),fresh=o&&Date.now()-o.t<DAY,n=Math.min(parseInt(from)||0,d.steps.length-1)
+  used=o&&o.used||[]
+  if(n>0&&!used.includes(LINK)){
+    // He has just scanned it in the app, which stands on this step.
+    used=[...used,LINK].slice(-20)
+    if(fresh){runs=o.runs||{};ran=o.ran}
+    k=n;if(d.steps[k].ran)ran=1;power=d.steps[k].power||0
+    // From here on what is kept counts. A phone deletes that after a while, and
+    // then this old link must not put him on a step of another day.
+    try{history.replaceState(null,'','#'+code)}catch(e){}
+    return false
+  }
+  if(!fresh||!take(o)||here())return false
+  // After the last step nothing is left to go on with.
+  if(k===d.steps.length-1)begin()
+  return matters()
+}
+// Whether there is something to ask on this step. Before a board is clamped
+// there is not.
+const matters=()=>k>0&&!!d.steps[k].ask
+function onward(){asking=false;$('resume').hidden=true;$('walk').hidden=false;keep();show()}
+function question(){
+  const s=d.steps[k]
+  asking=true;try{sessionStorage.removeItem('lids-tab')}catch(e){}
+  $('walk').hidden=true;$('list').hidden=true;$('resume').hidden=false
+  $('was').textContent=s.ask;$('yes').hidden=false;$('zeros').textContent=s.zeros;$('zeros').hidden=!s.zeros
+  $('yes').textContent=d.yes;$('other').textContent=d.ready;$('other').hidden=!d.ready;$('resume').className=d.ready?'three':'';$('no').textContent=d.no
+  // The set before this one has cut another board already: this set begins.
+  $('other').onclick=()=>{begin();onward()}
+  $('yes').onclick=onward;$('no').onclick=()=>{if(d.first)return otherSet();begin();onward()};$('resume').scrollTop=0
+}
+// This set goes on with a board that another set has begun. A new board needs
+// that one, and its code is not on this phone. His place stays as it is.
+function otherSet(){
+  $('was').textContent=d.first;$('zeros').hidden=$('yes').hidden=$('other').hidden=true
+  $('no').textContent=d.words.back;$('no').onclick=question;$('resume').scrollTop=0
+}
+// This tab comes into view, or another one of the same job has gone on. The
+// newest place counts. Was he away for long, and no file can still be running?
+// Then it may be another board.
+function back(){
+  if(!d||document.hidden||$('walk').hidden&&!asking||!$('photo').hidden)return
+  const o=kept(),long=!asking&&marked&&Date.now()-marked>HOUR&&!d.files.some((f,i)=>running(i))
+  mark()
+  if(o&&o.t>wrote){used=o.used||used;take(o);if(asking)matters()?question():onward();else show()}
+  if(!long||!k)return
+  if(k===d.steps.length-1){begin();onward()}else if(matters())question()
+}
+
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+
+// The words come out of the app itself.
+function ask(from,extra){
+  const m=new Uint8Array(box.memory.buffer,at,room),q=new TextEncoder().encode(paper+code)
+  m.fill(0,0,from+q.length+1)
+  if(extra)extra(m)
+  m.set(q,from)
+  return from?box.lids_screen(at,room):box.lids_steps(at,room)
+}
+function read(){
+  const n=ask(0)
+  if(!n)return false
+  d=JSON.parse(new TextDecoder().decode(new Uint8Array(box.memory.buffer,at,n)))
+  return true
+}
+function screen(){
+  if(!faces)return
+  const n=ask(9,m=>{
+    const put=(i,v)=>{m[i]=v&255;m[i+1]=v>>8&255;m[i+2]=v>>16&255}
+    put(0,k);put(3,faces[0].length);put(6,faces[1].length)
+    m.set(faces[0],room-faces[0].length-faces[1].length);m.set(faces[1],room-faces[1].length)
+  })
+  if(n!==614400)return
+  const px=new Uint8ClampedArray(n);px.set(new Uint8Array(box.memory.buffer,at,n))
+  $('lcd').getContext('2d').putImageData(new ImageData(px,480,320),0,0)
+  $('lcd').hidden=false
+}
+// The drawn screen laid into the four corners that the picture leaves for it.
+function laid(q){
+  const [x0,y0,x1,y1,x2,y2,x3,y3]=q,a=x1-x2,b=x3-x2,c=x0-x1+x2-x3,e=y1-y2,f=y3-y2,g=y0-y1+y2-y3,t=a*f-b*e
+  const u=(c*f-b*g)/t,v=(a*g-c*e)/t,w=480,h=320
+  return 'matrix3d('+[(x1-x0+u*x1)/w,(y1-y0+u*y1)/w,0,u/w,(x3-x0+v*x3)/h,(y3-y0+v*y3)/h,0,v/h,0,0,1,0,x0,y0,0,1].join()+')'
+}
+// toldAt: the step on which he heard that nothing could be kept.
+let lost=[],saved=null,toldAt=-1,size={w:0,h:0,x:0,y:0,W:0,H:0}
+function fit(s){
+  const wide=matchMedia('(orientation:landscape) and (max-height:560px)').matches,v=$('view')
+  if(!wide)v.style.height=Math.round(Math.min(innerWidth*.75,innerHeight*(s.bed?.47:innerHeight<480?.28:.4)))+'px'
+  const W=v.clientWidth,H=v.clientHeight
+  // Upright the picture fills the width, and a little of its top and bottom
+  // may be cut. His own bed is never cut: he counts its nuts and his clamps.
+  let w=s.bed?Math.min(W,H*4/3):wide?Math.min(W*1.12,Math.max(W,H*4/3)):Math.min(Math.max(W,H*4/3),H*4/3/.74)
+  size={w,h:w*.75,x:(W-w)/2,y:(H-w*.75)/2,W,H}
+  Object.assign($('stage').style,{width:w+'px',height:size.h+'px',left:size.x+'px',top:size.y+'px'})
+}
+function tags(s,parts){
+  const near=parts&&s.bed&&s.counts.length?corners(s):null
+  const t=$('tags');t.textContent='';t.hidden=false
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');t.append(svg)
+  const put=(n,o)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',n);for(const i in o)e.setAttribute(i,o[i]);svg.append(e)}
+  const at=(v,i)=>i%2?size.y+v*size.h/100:size.x+v*size.w/100
+  const P='#f7f7f7',D='#171717',O='#ffac50',way=a=>a.map(at).join(' ')
+  // A line that stays visible on wood and on the dark bed.
+  const line=(a,w,dash)=>{for(const [c,n] of [[D,w+2.4],[P,w]])put('polyline',{points:way(a),fill:'none',stroke:c,'stroke-width':n,'stroke-linejoin':'round',...(dash&&c===P?{'stroke-dasharray':dash}:{})})}
+  if(s.path.length)line(s.path,2)
+  if(!near)for(const a of s.dashes)line(a,1.8,'6 5')
+  for(let i=0;i<s.dots.length;i+=2)put('circle',{cx:at(s.dots[i],0),cy:at(s.dots[i+1],1),r:6.5,fill:O,stroke:D,'stroke-width':1.8})
+  for(const [x,y,r] of s.rings){const o={cx:at(x,0),cy:at(y,1),r,fill:'none'};put('circle',{...o,stroke:D,'stroke-width':5});put('circle',{...o,stroke:O,'stroke-width':2.6})}
+  const counts=s.counts.map(c=>near?near.beside(c):c),used=[]
+  for(const [x,y,n,lit] of counts){
+    put('circle',{cx:at(x,0),cy:at(y,1),r:9.5,fill:lit?P:D,stroke:lit?D:P,'stroke-width':1.2})
+    const e=document.createElementNS('http://www.w3.org/2000/svg','text');for(const [a,b] of Object.entries({x:at(x,0),y:at(y,1)+4.3,fill:lit?D:P,'text-anchor':'middle','font-size':12,'font-weight':650}))e.setAttribute(a,b);e.textContent=n;svg.append(e)
+  }
+  if(s.corner)put('circle',{cx:at(s.corner[0],0),cy:at(s.corner[1],1),r:6,fill:'#8ab4f8',stroke:D,'stroke-width':1.8})
+  // What no words may cover: the numbers of the nuts, and the ring.
+  used.push(...counts.map(c=>[at(c[0],0)-10,at(c[1],1)-10,20,20]));lost=[]
+  for(const c of s.rings)used.push([at(c[0],0)-9,at(c[1],1)-9,18,18])
+  for(const [x,y] of [...s.rings,...counts])if(at(x,0)<0||at(y,1)<0||at(x,0)>size.W||at(y,1)>size.H)lost.push('a nut')
+  // A measure between two places. Its words stand below, beside or on it.
+  const cut=near&&near.show(s,parts,t,put,used);if(cut)used.push(cut)
+  for(const [x0,y0,x1,y1,say,where] of s.bars){
+    if(near&&where!==2)continue
+    const a=[at(x0,0),at(y0,1)],b=[at(x1,0),at(y1,1)]
+    // The cutout lies on the board's corner: the grain is shown beside it.
+    if(cut&&a[1]>-9&&Math.min(a[1],b[1])<cut[1]+cut[3]+18&&Math.min(a[0],b[0])-34<cut[0]+cut[2]){
+      const from=cut[0]+cut[2]+10,to=at(s.bed.at[0],0)+s.bed.w/2*s.bed.zoom*size.w/1200-10
+      if(Math.abs(a[0]-b[0])>Math.abs(a[1]-b[1])){a[0]=from;b[0]=Math.max(from+70,Math.min(Math.max(b[0],from+90),to))}else a[0]=b[0]=Math.max(a[0],(from+to)/2)
+    }
+    const n=Math.hypot(b[0]-a[0],b[1]-a[1])||1,u=[(b[1]-a[1])/n*5,(a[0]-b[0])/n*5],L=(p,q,c,w)=>put('line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],stroke:c,'stroke-width':w})
+    for(const [c,w] of [[D,4.4],[P,2]]){L(a,b,c,w);for(const p of [a,b])L([p[0]-u[0],p[1]-u[1]],[p[0]+u[0],p[1]+u[1]],c,w)}
+    const e=el('div','tag',say);t.append(e)
+    const w=e.offsetWidth,h=e.offsetHeight,mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2
+    // Below it there is no room on a phone: the front edge of the bed. Nor
+    // may it cover a nut that he has to count.
+    const keep=([x,y])=>[Math.max(6,Math.min(size.W-w-6,x)),Math.max(6,Math.min(size.H-h-6,y))],free=([x,y])=>!used.some(u=>x<u[0]+u[2]+3&&u[0]<x+w+3&&y<u[1]+u[3]+3&&u[1]<y+h+3)
+    const left=Math.min(a[0],b[0])-w-9,right=Math.max(a[0],b[0])+12,all=(where===0?[[right,my-h/2],[right,my-h-4],[right,my+4]]:where===1?[[left,my-h/2],[left,my-h-8],[left,my-h-26],[left,my-h-44]]:[[mx-w/2,my-h/2]]).map(keep),q=all.find(free)||all[0]
+    used.push([q[0],q[1],w,h]);e.style.left=q[0]+'px';e.style.top=q[1]+'px'
+  }
+  for(const g of [...s.tags].sort((a,b)=>b[5]-a[5])){
+    const x=size.x+g[0]*size.w/100,y=size.y+g[1]*size.h/100
+    if(x<-8||y<-8||x>size.W+8||y>size.H+8){lost.push(g[4]);continue}
+    const e=el('div','tag'+(g[5]?' look':''),g[4]);t.append(e)
+    const w=e.offsetWidth,h=e.offsetHeight,clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
+    const spot=(a,b)=>[clamp(x+a-w/2,6,size.W-w-6),clamp(y+b-h/2,6,size.H-h-6)],X=g[2]*.7,Y=g[3]*.72||44
+    const bad=p=>used.some(u=>p[0]<u[0]+u[2]+4&&u[0]<p[0]+w+4&&p[1]<u[1]+u[3]+4&&u[1]<p[1]+h+4)||(x>p[0]-4&&x<p[0]+w+4&&y>p[1]-4&&y<p[1]+h+4)
+    // Where the app puts it, or the nearest free place around it.
+    const p=[[X,Y],[X,-Y],[w/2+26,Y],[-w/2-26,Y],[w/2+26,0],[-w/2-26,0],[X,1.8*Y],[w/2+26,-Y],[-w/2-26,-Y],[X,-1.8*Y]].map(q=>spot(q[0],q[1])).find(q=>!bad(q))||(g[5]?spot(X,Y):null)
+    if(!p){e.remove();lost.push(g[4]);continue}
+    used.push([p[0],p[1],w,h]);e.style.left=p[0]+'px';e.style.top=p[1]+'px'
+    const c=g[5]?'#ffac50':'#f4f1e8',bx=clamp(x,p[0]+8,p[0]+w-8),by=p[1]+h/2
+    put('line',{x1:x,y1:y,x2:bx,y2:by,stroke:'#171717','stroke-width':4.5});put('line',{x1:x,y1:y,x2:bx,y2:by,stroke:c,'stroke-width':2.2})
+    put('circle',{cx:x,cy:y,r:4.5,fill:c,stroke:'#171717','stroke-width':1})
+  }
+}
+// The nut that he looks for and the corner of the board are a hair apart on a
+// phone. Both measures stand in a cutout of their own, several times larger.
+function corners(s){
+  const q=s.bed,mm=q.zoom*size.w/1200,far=(u,v)=>[(u-q.at[0])*size.w/100/mm,(v-q.at[1])*size.h/100/mm]
+  const nut=far(s.rings[0][0],s.rings[0][1]),X=-q.w/2,Y=q.h/2,gx=X-nut[0],gy=nut[1]-Y,bar=k=>{const b=s.bars.find(b=>b[5]===k);return b&&b[4]}
+  // The numbers stay off the nuts they belong to.
+  const beside=c=>{const p=far(c[0],c[1]),a=[...c];if(p[1]>nut[1]+5)a[1]=Math.min(s.rings[0][1]+Math.max(17*mm,19)/size.h*100,100-11/size.h*100);else a[0]=Math.max(c[0]+(22*mm-Math.max(22*mm,19))/size.w*100,11/size.w*100);return a}
+  function show(s,parts,t,put,used){
+    const small=size.w<300,F=small?12:15,T=small?26:38,R=small?28:44,font=`650 ${F}px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif`,c=el('canvas','near'),o=c.getContext('2d');o.font=font
+    const L=bar(1)?Math.ceil(o.measureText(bar(1)).width)+10+18:20,maxW=Math.max(size.w*.42,L+R+(small?24:34)),nx=size.x+s.rings[0][0]*size.w/100,ny=size.y+s.rings[0][1]*size.h/100
+    const z=Math.max(mm,Math.min((maxW-L-R)/Math.max(gx,1),(ny-28-T-F*2)/Math.max(gy,1),4)),W=Math.round(L+Math.max(gx*z,24)+R),H=Math.round(T+gy*z+F*2+8)
+    // Above the nuts on the left, or on the right where nothing is counted.
+    const over=(a,b)=>a[0]<b[0]+b[2]&&b[0]<a[0]+a[2]&&a[1]<b[1]+b[3]&&b[1]<a[1]+a[3],g=s.bars.find(b=>b[5]===2)
+    const busy=[...used];if(g){const x0=size.x+Math.min(g[0],g[2])*size.w/100,x1=size.x+Math.max(g[0],g[2])*size.w/100,y0=size.y+Math.min(g[1],g[3])*size.h/100,y1=size.y+Math.max(g[1],g[3])*size.h/100;busy.push([x0-4,y0-18,x1-x0+8,y1-y0+36])}
+    const left=Math.max(6,size.x+6),places=[[left,6,W,H],[Math.min(size.W,size.x+size.w)-W-6,6,W,H]],r=places.find(p=>!busy.some(b=>over(p,b)))||places[0]
+    t.append(c);const dpr=Math.min(devicePixelRatio||1,2.5);c.width=W*dpr;c.height=H*dpr;c.style.cssText=`left:${r[0]}px;top:${r[1]}px;width:${W}px;height:${H}px`
+    const x=L,y=T+gy*z,cx=x+gx*z,cy=T
+    bed({bed:{...q,zoom:z*1200/W,at:[(cx+q.w/2*z)/W*100,(cy-q.h/2*z)/H*100]}},c,parts)
+    o.setTransform(dpr,0,0,dpr,0,0);o.lineCap='round'
+    const P='#f7f7f7',D='#171717',O='#ffac50',line=(a,w,dash)=>{for(const [k,n] of [[D,w+2.4],[P,w]]){o.beginPath();o.moveTo(a[0],a[1]);o.lineTo(a[2],a[3]);o.strokeStyle=k;o.lineWidth=n;o.setLineDash(dash&&k===P?[5,5]:[]);o.stroke()}o.setLineDash([])}
+    const word=(w,mx,my)=>{o.font=font;const n=o.measureText(w).width+10,a=Math.max(3,Math.min(W-n-3,mx-n/2)),b=Math.max(3,Math.min(H-F-8,my-(F+5)/2));o.fillStyle='#f4f1e8';o.fillRect(a,b,n,F+5);o.fillStyle='#1d1d1d';o.textBaseline='middle';o.fillText(w,a+5,b+(F+6)/2)}
+    // The two edges drawn on, and how far the nut is from each.
+    if(gx>.01)line([cx,cy,cx,y+9],1.6,1);if(gy>.01)line([cx,cy,x-9,cy],1.6,1)
+    if(bar(0)){line([x,y,cx,y],2);line([cx,y-5,cx,y+5],2)}
+    if(bar(1)){line([x,y,x,cy],2);line([x-5,cy,x+5,cy],2)}
+    for(const [k,n] of [[D,5],[O,2.6]]){o.beginPath();o.arc(x,y,8,0,7);o.strokeStyle=k;o.lineWidth=n;o.stroke()}
+    if(bar(0))word(bar(0),(x+cx)/2+8,y+F+8);if(bar(1))word(bar(1),3,(cy+y)/2-3)
+    // From the nut in the picture to the same nut in the cutout.
+    const ex=Math.max(r[0]+10,Math.min(r[0]+W-10,nx)),ey=r[1]+H,n=Math.hypot(ex-nx,ey-ny)||1,at=[nx+(ex-nx)/n*10,ny+(ey-ny)/n*10]
+    if(ey<at[1])for(const [k,w] of [[D,4.4],[O,2]])put('line',{x1:at[0],y1:at[1],x2:ex,y2:ey,stroke:k,'stroke-width':w})
+    return [r[0],r[1],W,H]
+  }
+  return {beside,show}
+}
+// His board and his clamps, laid together from pieces that the app has drawn
+// from straight above. BED says where the middle of each piece is, in millimetres.
+const loaded=f=>pics[f]||(pics[f]=new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>{delete pics[f];no()};i.src=f}))
+const nearest=(all,v)=>Object.keys(all).sort((a,b)=>Math.abs(a-v)-Math.abs(b-v))[0]
+const wood=(name,t,turn)=>BED.boards[name+'-'+nearest(BED.clamps,t)+(turn?'t':'')]
+const strap=(q,c)=>{const all=BED.clamps[nearest(BED.clamps,q.t)];return all[nearest(all,c[3])]}
+const pieces=q=>[...new Set([BED.bed,q.lid?wood('base',q.t):wood(q.wood,q.t,q.turn),...(q.lid?[wood(q.wood,q.lid.t,q.turn)]:[]),...q.clamps.map(c=>strap(q,c).file)])]
+// A picture made of several. Until all of them are there, no picture at all:
+// another board or another bit must not stand in for his.
+async function joined(s,draw){
+  const c=$('bed'),me=view,late=setTimeout(()=>{if(me===view&&c.hidden)missing(s)},700)
+  let parts;try{parts=await Promise.all(urls(s).map(loaded))}catch(e){if(me===view){missing(s);setTimeout(()=>{if(me===view&&c.hidden)drawn=joined(s,draw)},4000)};return}
+  finally{clearTimeout(late)}
+  if(me!==view)return
+  $('stage').style.visibility='';$('nopic').hidden=true
+  const dpr=Math.min(devicePixelRatio||1,2.5);c.width=Math.round(size.w*dpr);c.height=Math.round(size.h*dpr);c.hidden=false
+  draw(s,c,parts);tags(s,parts)
+}
+// His bits in the tray: each place is a strip of the picture that has this
+// kind of bit in all its places.
+function tray(s,c,parts){
+  const g=c.getContext('2d'),cuts=[0,...s.tray.cuts,100]
+  s.tray.pics.forEach((n,i)=>{
+    const p=parts[urls(s).indexOf(PICS[n])],a=cuts[i]/100,b=cuts[i+1]/100
+    g.drawImage(p,a*p.width,0,(b-a)*p.width,p.height,a*c.width,0,(b-a)*c.width,c.height)
+  })
+}
+function bed(s,c,parts){
+  const q=s.bed,all=pieces(q),part=f=>parts[all.indexOf(f)]
+  const g=c.getContext('2d'),z=q.zoom*c.width/1200,S=BED.scale,G=BED.size/S*z,x=q.at[0]/100*c.width,y=q.at[1]/100*c.height
+  g.drawImage(part(BED.bed),x+q.bed[0]*z-G/2,y+q.bed[1]*z-G/2,G,G)
+  if(q.lid){lay(g,part(wood('base',q.t)),q.w,q.h,0);lay(g,part(wood(q.wood,q.lid.t,q.turn)),q.lid.w,q.lid.h,q.turn)}
+  else lay(g,part(wood(q.wood,q.t,q.turn)),q.w,q.h,q.turn)
+  for(const k of q.clamps){
+    // Drawn for the nearest of the four sides, and turned by what is left.
+    const side=Math.round(k[2]/90),one=strap(q,k),p=one.at[(side+4)%4]
+    g.save();g.translate(x+k[0]*z,y+k[1]*z);g.rotate((k[2]-side*90)*Math.PI/180)
+    g.drawImage(part(one.file),p[0],p[1],p[2],p[3],-p[4]/S*z,-p[5]/S*z,p[2]/S*z,p[3]/S*z);g.restore()
+  }
+  // Each quarter of the board comes from its own corner, so that edges and
+  // shadow are real. The halves melt into each other along the grain: left
+  // and right, or back and front on a board that lies turned.
+  function lay(g,board,w,h,turn){
+    const B=BED.x,D=BED.y,m=BED.margin,sheet=()=>{const e=document.createElement('canvas');e.width=c.width;e.height=c.height;return e},half=sheet(),whole=sheet(),sum=whole.getContext('2d')
+    const o=half.getContext('2d'),melt=Math.min((turn?h:w)/5,40),mx=turn?0:melt,my=turn?melt:0
+    for(const one of [-1,1]){
+      o.globalCompositeOperation='source-over';o.clearRect(0,0,half.width,half.height)
+      for(const two of [-1,1]){
+        const a=turn?two:one,b=turn?one:two,W=w/2+mx+m,H=h/2+my+m
+        o.drawImage(board,a<0?0:(2*B+2*m-W)*S,b<0?0:(2*D+2*m-H)*S,W*S,H*S,x+(a<0?-w/2-m:-mx)*z,y+(b<0?-h/2-m:-my)*z,W*z,H*z)
+      }
+      o.globalCompositeOperation='destination-in';const f=turn?o.createLinearGradient(0,y-melt*z,0,y+melt*z):o.createLinearGradient(x-melt*z,0,x+melt*z,0)
+      f.addColorStop(0,one<0?'#000':'rgba(0,0,0,0)');f.addColorStop(1,one<0?'rgba(0,0,0,0)':'#000');o.fillStyle=f;o.fillRect(0,0,half.width,half.height)
+      sum.globalCompositeOperation='lighter';sum.drawImage(half,0,0)
+    }
+    g.drawImage(whole,0,0)
+  }
+}
+function place(s){
+  fit(s);drawn=s.bed?joined(s,bed):s.tray?joined(s,tray):picture(s)
+  if(s.screen){
+    const q=s.screen.map((v,i)=>v/100*(i%2?size.h:size.w)),m=laid(q)
+    $('lcd').style.transform=m
+    const b=s.press[0],p=$('press');p.hidden=!b;p.setAttribute('aria-label',s.next)
+    if(b){p.style.transform=m;p.style.clipPath=`inset(${Math.max(0,b[1]-8)}px ${Math.max(0,472-b[0]-b[2])}px ${Math.max(0,312-b[1]-b[3])}px ${Math.max(0,b[0]-8)}px)`}
+  }
+}
+const pics={}
+const urls=s=>s.bed?pieces(s.bed):s.tray?[...new Set(s.tray.pics.map(n=>PICS[n]))]:[PICS[s.pic]].filter(Boolean)
+const ahead=s=>urls(s).forEach(f=>loaded(f).catch(()=>{}))
+// view counts what has been shown, so that a picture that comes late is not
+// put under another step.
+let view=0,drawn
+const missing=s=>{$('stage').style.visibility='hidden';$('pic').style.visibility='hidden';$('nopic').textContent=s.bed?d.words.nobed:d.words.nopic;$('nopic').hidden=false}
+async function picture(s){
+  const me=view,f=PICS[s.pic],p=$('pic')
+  // The picture of the step before goes away soon, and its labels at once.
+  const late=setTimeout(()=>{if(me===view)p.style.visibility='hidden'},150)
+  try{if(!f)throw 0;await loaded(f);if(me!==view)return;p.src=f;await p.decode().catch(()=>{})}
+  catch(e){if(me===view){missing(s);if(f)setTimeout(()=>{if(me===view)drawn=picture(s)},4000)};return}
+  finally{clearTimeout(late)}
+  if(me!==view)return
+  if(s.screen&&noletters)return missing(s)
+  $('stage').style.visibility='';p.style.visibility='visible';$('nopic').hidden=true;tags(s)
+}
+function show(again){
+  if(asking)return
+  const seen=again?$('body').scrollTop:0
+  const s=d.steps[k]
+  view++;warned=-1
+  $('lcd').hidden=true;$('press').hidden=true;$('bed').hidden=true
+  $('stage').style.visibility='';$('nopic').hidden=true;$('tags').textContent=''
+  if(s.bed||s.tray)$('pic').style.visibility='hidden'
+  $('where').textContent=d.title;$('count').textContent=`${s.part+1} of ${s.of}`
+  const bar=$('bar');bar.textContent=''
+  for(let i=0;i<s.of;i++){const c=el('i'),b=el('b');b.style.width=(i<s.part?100:i>s.part?0:s.share*100)+'%';c.append(b);bar.append(c)}
+  $('title').textContent=s.title
+  const say=$('say');say.textContent=''
+  for(const [kind,n,text] of s.lines){
+    const p=el('p',kind==1?'do':kind==2?'see':'')
+    if(kind==1){p.append(el('b','',n),el('span','',text))}else p.textContent=text
+    say.append(p)
+  }
+  const m=$('more');m.textContent=''
+  if(s.trial)m.append(el('p','plain',d.words.trial))
+  if(s.practice)m.append(el('p','plain',s.practice))
+  for(const f of s.facts||[]){const c=el('div','fact');c.append(el('span','',f[0]),f[1]);m.append(c)}
+  if(s.names){
+    m.append(el('p','plain',d.filesWords));const o=el('ol')
+    d.files.filter(f=>!f.fly).forEach((f,i)=>{const l=el('li',i==s.file?'now':'');l.append(el('b','',i+1),el('span','',f.name));o.append(l)});m.append(o)
+  }
+  if(s.skip){const b=el('button','quiet',d.words.skip);b.onclick=()=>{const from=k;go(s.skip);unflown=from};m.append(b)}
+  // As in the app: not once a file may have run, and with the plug in the
+  // motor his fingers must not go to the bit.
+  if(s.choice&&!ran){const b=el('button','quiet',d.swap);b.onclick=()=>{paper=d.paper?'r':'p';read();const n=d.steps.findIndex(x=>x.choice);k=n<0?k:n;if(power&&d.off<k)k=d.off;stepped=-1;keep();show()};m.append(b)}
+  $('back').textContent=d.words.back;$('back').disabled=!k
+  if(s.bed&&s.bed.reach){const b=el('button','quiet',d.words.photo);b.onclick=photo;m.append(b,el('p','plain',d.words.hold))}
+  // On the first step it stands on top: then he knows when he can walk off.
+  if(saved!==null&&(!s.part||k===toldAt)){const p=el('p','plain',saved?d.words.kept:d.words.loose);if(k)m.append(p);else say.prepend(p)}
+  $('body').scrollTop=seen
+  place(s);if(s.screen)screen()
+  tick();cue()
+  // The next pictures are on the phone before he needs them.
+  for(let i=1;i<4;i++)if(d.steps[k+i])ahead(d.steps[k+i])
+}
+// Its own row under the words, so that it never lies over them. A warning or
+// a thing to do that he hasn't seen comes first: until then the big button
+// leads to it.
+let warned=-1
+function cue(){
+  const b=$('body'),c=$('below'),rest=b.scrollHeight-b.clientHeight-b.scrollTop-(c.hidden?0:c.offsetHeight)
+  // The row takes its 40 points from the words, so a warning has to end above it.
+  const low=b.getBoundingClientRect().bottom+(c.hidden?0:c.offsetHeight)-(rest<14?0:40)
+  if([...b.querySelectorAll('.see,.do')].every(e=>e.getBoundingClientRect().bottom<=low+1))warned=k
+  c.hidden=rest<14||warned!==k
+  $('next').textContent=warned===k?d.steps[k].next:d.words.more
+}
+// A finger that bounces must not skip a step.
+let came=0
+const next=()=>{if(Date.now()-came<350)return;if(warned===k)go(k+1);else{came=Date.now();more()}}
+const more=()=>$('body').scrollBy({top:$('body').clientHeight*.8,behavior:'smooth'})
+// The time belongs to the step where the file runs.
+const clock=s=>{s=Math.max(0,Math.ceil(s/60));return s<60?`${s} min`:`${Math.floor(s/60)} h ${s%60} min`}
+function tick(){
+  if(!document.hidden&&Date.now()-marked>6e4)Date.now()-marked>HOUR?back():mark()
+  const s=d.steps[k],t=$('time');t.hidden=!s.runs
+  if(!s.runs)return
+  const from=runs[s.file],all=d.files[s.file].min*60,gone=(Date.now()-from)/1000,left=all-gone
+  const say=(a,b,c)=>{$('big').textContent=a;$('gone').style.width=Math.min(100,b)+'%';$('small').textContent=c}
+  if(!from)say(d.words.takes.replace('#',clock(all)),0,d.words.unknown)
+  else if(left>0)say(d.words.about.replace('#',clock(left)),gone/all*100,d.words.left)
+  else say(d.words.over,100,d.words.look)
+  $('still').hidden=!before[s.file]
+}
+// Who steps back to read the last step again hasn't started the file again.
+// Any other way past the check mark starts the time. If one was running he can
+// have that one back.
+let stepped=-1
+// Where he left the flight out. Back leads there again, and not to the questions
+// at the end of a flight that never was.
+let unflown=-1
+const backTo=()=>unflown>=0&&d.steps[unflown].skip===k?unflown:k-1
+const began=f=>{runs[f]=Date.now();if(!d.files[f].fly)ran=1;keep()}
+// Could the file that he started then still be running?
+const running=f=>runs[f]&&Date.now()-runs[f]<d.files[f].min*60000
+// A thumb on it by mistake must not cost him the time of a running file.
+function justNow(){const f=d.steps[k].file,old=before[f]||(running(f)&&Date.now()-runs[f]>6e4?runs[f]:0);before=old?{[f]:old}:{};began(f);tick()}
+function go(n){
+  if(n<0)return
+  // The next time begins at the beginning.
+  if(n>=d.steps.length){begin();keep();$('walk').hidden=true;return halt(d.words.end)}
+  const s=d.steps[k],to=d.steps[n]
+  if(n===k+1){
+    // Pulling the plug, and a new X and Y zero, which is another board.
+    if(k===d.off)power=0
+    if(!s.zeroed&&to.zeroed)ran=0
+    if(to.ran)ran=1
+  }
+  if(to.power)power=1
+  // The router starts with the check mark, and the time with it.
+  if(n===k+1&&s.starts&&stepped!==k){
+    before=running(s.file)?{[s.file]:runs[s.file]}:{}
+    began(s.file)
+  }
+  stepped=n===k-1&&s.runs?n:-1
+  if(unflown>=0&&n>=unflown&&n<d.steps[unflown].skip)unflown=-1
+  k=n;came=Date.now();keep();show();$('body').focus({preventScroll:true})
+}
+function steps(){
+  const l=$('list');l.textContent='';l.hidden=false
+  const c=el('button','close',d.words.close);c.onclick=()=>{l.hidden=true};l.append(c)
+  let part=-1
+  // Two steps with one name are told apart by the file they belong to.
+  const twice=s=>d.steps.some(o=>o.title===s.title&&o.file!==s.file)
+  d.steps.forEach((s,i)=>{
+    if(s.part!==part){part=s.part;l.append(el('h2','',`${part+1} of ${s.of}`))}
+    const b=el('button',i===k?'now':'',s.title+(twice(s)?', '+d.files[s.file].name:''));if(i===k)b.setAttribute('aria-current','step');b.onclick=()=>{l.hidden=true;go(i)};l.append(b)
+    if(i===k)setTimeout(()=>b.scrollIntoView({block:'center'}),0)
+  })
+}
+let awake
+async function wake(){try{if(navigator.wakeLock&&document.visibilityState==='visible')awake=await navigator.wakeLock.request('screen')}catch(e){}}
+// Another code scanned into the same tab is another job.
+addEventListener('hashchange',()=>location.reload())
+async function start(){
+  if(!code)return halt('Scan the code on your computer to get the steps for your job.')
+  // On a weak connection it may never end. If it comes after all it goes on.
+  const late=()=>halt('The steps did not load. Check the connection, then open the link again.'),slow=setTimeout(late,15000)
+  try{
+    const r=await fetch('lids.wasm');if(!r.ok)throw 0
+    box=await r.arrayBuffer()
+  }catch(e){return late()}finally{clearTimeout(slow)}
+  try{
+    box=(await WebAssembly.instantiate(box,{})).instance.exports
+    at=Number(box.blood_alloc(room,8))
+  }catch(e){document.documentElement.className='';return}
+  if(!read())return halt('This code is not whole. Scan it again on your computer.')
+  const asks=whereNow()
+  $('stop').hidden=true
+  $('below').textContent=d.words.more;document.title=d.title+' · '+d.words.at
+  $('next').onclick=next;$('back').onclick=()=>go(backTo());$('press').onclick=next;$('all').onclick=steps
+  $('below').onclick=more;$('began').textContent=d.words.began;$('began').onclick=justNow
+  $('still').textContent=d.words.still;$('still').onclick=()=>{const f=d.steps[k].file;runs[f]=before[f];before={};keep();tick()}
+  $('body').onscroll=cue
+  addEventListener('resize',()=>{place(d.steps[k]);cue()})
+  document.addEventListener('visibilitychange',()=>{wake();if(document.hidden)return mark();back();tick()})
+  addEventListener('pageshow',back);addEventListener('storage',back)
+  setInterval(tick,1000);wake();addEventListener('click',()=>{if(!awake||awake.released)wake()})
+  $('whole').textContent=d.words.all
+  asks?question():onward()
+  letters()
+  photoReady()
+  window.ready=true
+  store()
+  // Once there is a connection again it tries again.
+  addEventListener('online',()=>{if(saved===false)store()})
+}
+// The letters of the router's screen. Without them it would be an empty one.
+async function letters(){
+  try{
+    const g=await Promise.all(['font.ttf','font.kern'].map(async f=>{const r=await fetch(f);if(!r.ok)throw 0;return r.arrayBuffer()}))
+    faces=g.map(b=>new Uint8Array(b));const was=noletters;noletters=false
+    if(d.steps[k].screen)was?show(true):screen()
+  }catch(e){const was=noletters;noletters=true;if(!was&&d.steps[k].screen)show(true);setTimeout(letters,4000)}
+}
+// Everything this job needs goes onto the phone: his shop may have no internet.
+let newer=false,camera=false,heard=false
+const renew=()=>{if($('photo').hidden&&!camera)location.reload();else newer=true}
+// Both ways to set the height: he may change his mind in the shop.
+function every(){
+  const p=paper,all=new Set()
+  for(const q of d.steps.some(s=>s.choice)?['p','r']:[p]){paper=q;if(read())for(const s of d.steps)urls(s).forEach(f=>all.add(f))}
+  paper=p;read();return [...all]
+}
+async function store(){
+  const loose=()=>{if(saved===false)return;every().forEach(f=>loaded(f).catch(()=>{}));saved=false;toldAt=k;show(true)}
+  try{
+    if(!navigator.serviceWorker||!self.caches)return loose()
+    // A corrected page replaces the one that is open. His place is kept.
+    if(navigator.serviceWorker.controller&&!heard){heard=true;navigator.serviceWorker.addEventListener('controllerchange',renew)}
+    const reg=await navigator.serviceWorker.register('sw.js'),w=reg.installing,slow=setTimeout(loose,20000)
+    // If its files don't arrive it is thrown away, and ready would never come.
+    await Promise.race([navigator.serviceWorker.ready,new Promise((ok,no)=>{if(w)w.addEventListener('statechange',()=>{if(w.state==='redundant')no()})})]).finally(()=>clearTimeout(slow))
+    const c=await caches.open('lids-pics')
+    const got=await Promise.all(every().map(async f=>{try{if(!await c.match(f))await c.add(f);return true}catch(e){return false}}))
+    if(!got.every(Boolean))return loose()
+    saved=true;show(true)
+  }catch(e){loose()}
+}
+start()
+
+</script>
+<script>if(!window.begun)document.documentElement.className=''</script>
+</body>
+</html>

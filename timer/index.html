@@ -73,7 +73,7 @@ li[aria-current]{color:var(--yellow);font-weight:650}li i{font-style:normal;disp
 </div>
 </div>
 <p class="under" id="disclaimer">Estimated motion. Stay at the router. This page can’t see or control it.</p>
-<label id="bring" hidden><input type="file" id="localFile" multiple accept=".zip,.nc,application/zip"><span id="bringLabel">Show my lid from a router ZIP</span></label>
+<label id="bring" hidden><input type="file" id="localFile" multiple accept=".zip,.nc,application/zip"><span id="bringLabel">Show my lid from its router files</span></label>
 <p id="statusMsg" role="status"></p>
 </section>
 <section id="readout">
@@ -799,7 +799,7 @@ async function boot(){
 
  el('badge').textContent=demo?'Sample carving':job.shape?(shape.code?'Job '+shape.code.toUpperCase()+' · ':'')+what:'Sample lid';
 
- if(demo)el('disclaimer').textContent='Try a 30-second example or open your lid ZIP here. Your files stay on this device.';
+ if(demo)el('disclaimer').textContent='Try a 30-second example, or open all .nc files of your lid here. They stay on this device.';
  if(job?.shape)el('disclaimer').textContent=(pieces?'Your board':'Your relief')+' with estimated motion. Stay at the router. The phone can’t see or control it.';
  if(job?.packed&&!job.shape)el('disclaimer').textContent='This phone couldn’t read the relief. The sample lid uses your times. Stay at the router.';
  const segments=[],rows=[];
@@ -850,7 +850,7 @@ async function boot(){
  renderer();
  if(files.length<=96&&files.some(f=>f.k==='f')&&files.every(f=>'fr'.includes(f.k))){
   el('bring').hidden=false;
-  if(job?.shape)el('bringLabel').textContent='Replay moves from the lid ZIP';
+  if(job?.shape)el('bringLabel').textContent='Replay the cuts from the router files';
   el('localFile').onchange=async e=>{
    const field=e.currentTarget,chosen=Array.from(field.files);
    if(!chosen.length||field.disabled)return;
@@ -877,7 +877,7 @@ async function boot(){
     el('statusMsg').textContent=(path.after&&!job?.shape?'This is the second set. What the first set cut is not shown. ':'Replaying this file set locally. ')+'Reloading keeps the clock only.';
     refresh();
    }catch(error){
-    el('statusMsg').textContent=error.message.startsWith('Unzip ')?error.message:(demo?'Choose the ZIP of a lid carving':'Choose the ZIP that goes with this code')+', or all its numbered .nc files. Nothing is uploaded.'
+    el('statusMsg').textContent=error.message.startsWith('Unzip ')?error.message:(demo?'Choose all numbered .nc files of one lid':'Choose all numbered .nc files that go with this code')+', or its ZIP from an older Lids. Nothing is uploaded.'
    }finally{field.value='';field.disabled=false}
   }
  }
